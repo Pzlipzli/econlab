@@ -1,0 +1,950 @@
+{
+  "islm": {
+    "abstract": [
+      "Y=C_0+c(Y-T)+I_0-bi+G",
+      "M/P=kY-hi"
+    ],
+    "numeric": [
+      "Y=0.6(Y-{{p:tax}})+{{p:investment}}-10i+{{p:g}}",
+      "{{p:m}}=Y-20i",
+      "Y^*={{m:产出}},\\quad i^*={{m:利率}}\\%"
+    ],
+    "brief": "联立商品市场与货币市场的均衡式。先由 LM 表示利率，代入 IS 解产出，再回代求利率。",
+    "steps": [
+      {
+        "text": "将消费与投资函数代入商品市场均衡。",
+        "tex": "(1-c)Y+bi=C_0-cT+I_0+G"
+      },
+      {
+        "text": "从货币市场均衡解出利率。",
+        "tex": "i=(kY-M/P)/h"
+      },
+      {
+        "text": "代入 IS，收集产出项。",
+        "tex": "Y^*=\\frac{h(C_0-cT+I_0+G)+b(M/P)}{h(1-c)+bk}"
+      },
+      {
+        "text": "按同一组参数回代求利率及消费、投资。",
+        "tex": "i^*=(kY^*-M/P)/h"
+      }
+    ],
+    "definitions": "固定价格、封闭经济。C₀=0、c=0.6、b=10、k=1、h=20；i按百分数点输入，故利率系数已按此单位校准。"
+  },
+  "data:0": {
+    "abstract": [
+      "Y=C+I+G+NX",
+      "VA_j=\\text{产出价值}_j-\\text{中间投入}_j"
+    ],
+    "numeric": [
+      "C={{p:repairQ}}\\times{{p:repairP}}={{p:__c}}",
+      "I=({{p:breadQ}}-\\min({{p:delivered}},{{p:breadQ}})){{p:breadP}}={{p:__i}}",
+      "G=\\min({{p:delivered}},{{p:breadQ}}){{p:breadP}}={{p:__g}}",
+      "Y={{p:__c}}+{{p:__i}}+{{p:__g}}+0={{p:__nominal}}"
+    ],
+    "brief": "分别核算维修消费、未售成品的库存投资和已交付早餐的政府购买，再加总。",
+    "steps": [
+      {
+        "text": "只核算本组当日最终产品，原材料价值在增加值法中扣除以免重复。",
+        "tex": "Y=\\sum_j VA_j"
+      },
+      {
+        "text": "已生产未售出的产品记为存货投资。",
+        "tex": "I_{inventory}=\\Delta\\text{成品库存价值}"
+      },
+      {
+        "text": "支出法与增加值法保持相同生产边界，结果相等。",
+        "tex": "Y=C+I+G+NX"
+      }
+    ],
+    "definitions": "单位元/日。NX=0；G为政府购买，工资是收入分配，未作为额外最终支出再加一遍。"
+  },
+  "data:1": {
+    "abstract": [
+      "Y_N=\\sum_j p_jq_j,\\quad Y_R=\\sum_j p_j^0q_j",
+      "D=100Y_N/Y_R,\\quad CPI=100\\frac{\\sum_jp_jq_j^0}{\\sum_jp_j^0q_j^0}"
+    ],
+    "numeric": [
+      "Y_N={{p:breadP}}\\times{{p:breadQ}}+{{p:repairP}}\\times{{p:repairQ}}={{p:__nominal}}",
+      "Y_R=8\\times{{p:breadQ}}+40\\times{{p:repairQ}}={{p:__real}}",
+      "D=100\\times{{p:__nominal}}/{{p:__real}}={{p:__deflator}}",
+      "CPI=100(4\\times{{p:breadP}}+{{p:teaP}})/42={{p:__cpi}}"
+    ],
+    "brief": "当前数量分别按当前价格和基期价格计值，再构造价格指数；固定消费篮子另行核算。",
+    "steps": [
+      {
+        "text": "名义产出同时反映价格与数量；实际产出固定基期价格。",
+        "tex": "Y_R=\\sum_j p_j^0q_j"
+      },
+      {
+        "text": "GDP平减指数使用本地当期产出，CPI使用固定消费篮。",
+        "tex": "D=100Y_N/Y_R"
+      },
+      {
+        "text": "进口茶进入消费篮，但不进入本地生产的GDP。",
+        "tex": "CPI=100(4p_b+p_t)/42"
+      }
+    ],
+    "definitions": "早餐基期价8、维修基期价40；消费篮4份早餐和1包茶，基期篮子成本42。指数以基期=100。"
+  },
+  "data:2": {
+    "abstract": [
+      "LF=E+U,\\quad u=100U/LF",
+      "LFPR=100LF/N"
+    ],
+    "numeric": [
+      "E=60+{{p:hire}}={{p:__e}},\\quad U=10-{{p:exit}}-{{p:hire}}={{p:__u}}",
+      "u=100\\frac{ {{p:__u}} }{ {{p:__e}}+{{p:__u}} }={{p:__unemployment}}\\%",
+      "LFPR=100\\times{{p:__lf}}/100={{p:__participation}}\\%"
+    ],
+    "brief": "先按是否就业、是否求职划分样本，再以劳动力为分母算失业率、以成人样本为分母算参与率。",
+    "steps": [
+      {
+        "text": "就业与积极求职且可上岗的失业者组成劳动力。",
+        "tex": "LF=E+U"
+      },
+      {
+        "text": "退出求职减少U也减少LF，找到工作则从U转入E。",
+        "tex": "N=E+U+N_{outside}"
+      },
+      {
+        "text": "用各自的正确分母计算比率。",
+        "tex": "u=U/(E+U),\\quad LFPR=(E+U)/N"
+      }
+    ],
+    "definitions": "固定100名成人；初始就业60、失业10、非劳动力30。hire从原失业组转就业，exit退出劳动力。"
+  },
+  "income:0": {
+    "abstract": [
+      "Y=AK^\\alpha L^{1-\\alpha}",
+      "w=MPL,\\quad R=MPK"
+    ],
+    "numeric": [
+      "Y={{p:A}}\\times{{p:K}}^{0.3}\\times{{p:L}}^{0.7}={{p:__Y}}",
+      "wL=0.7\\times{{p:__Y}}={{p:__laborIncome}}",
+      "RK=0.3\\times{{p:__Y}}={{p:__capitalIncome}}"
+    ],
+    "brief": "给定资本与劳动计算产出；竞争性要素市场按边际产出付酬，乘投入量得到报酬份额。",
+    "steps": [
+      {
+        "text": "分别对生产函数求偏导。",
+        "tex": "MPL=(1-\\alpha)Y/L,\\quad MPK=\\alpha Y/K"
+      },
+      {
+        "text": "乘以对应投入，得到要素收入份额。",
+        "tex": "wL=(1-\\alpha)Y,\\quad RK=\\alpha Y"
+      },
+      {
+        "text": "规模报酬不变时，两类收入加总等于产出。",
+        "tex": "wL+RK=Y"
+      }
+    ],
+    "definitions": "α=0.3；充分利用资本与劳动，价格灵活；工资w、资本租金R均为实际报酬。"
+  },
+  "income:1": {
+    "abstract": [
+      "C=C_0+c(Y-T)",
+      "S=(Y-T-C)+(T-G)=Y-C-G"
+    ],
+    "numeric": [
+      "C=100+0.6({{p:__Y}}-{{p:T}})={{p:__C}}",
+      "S={{p:__Y}}-{{p:__C}}-{{p:G}}={{p:__S}}"
+    ],
+    "brief": "先求消费，分别加总私人储蓄和公共储蓄，得到可供投资的国民储蓄。",
+    "steps": [
+      {
+        "text": "私人储蓄为可支配收入减消费。",
+        "tex": "S_p=Y-T-C"
+      },
+      {
+        "text": "政府储蓄为税收减政府购买。",
+        "tex": "S_g=T-G"
+      },
+      {
+        "text": "两项相加，税收在加总中抵消。",
+        "tex": "S=S_p+S_g=Y-C-G"
+      }
+    ],
+    "definitions": "C₀=100、c=0.6；封闭经济的充分就业产出由生产函数决定。政府购买不含转移支付。"
+  },
+  "income:2": {
+    "abstract": [
+      "S=Y-C-G,\\quad I(r)=I_0-br",
+      "S=I(r)"
+    ],
+    "numeric": [
+      "{{p:__S}}={{p:I0}}-20r",
+      "r^*=({{p:I0}}-{{p:__S}})/20={{p:__r}}\\%"
+    ],
+    "brief": "由国民收入恒等式得到S=I，再与向下倾斜的投资需求联立，解实际利率。",
+    "steps": [
+      {
+        "text": "在封闭经济中，将消费和政府购买移到等式左边。",
+        "tex": "Y=C+I+G\\Rightarrow S=I"
+      },
+      {
+        "text": "投资需求随实际利率下降，均衡储蓄给定。",
+        "tex": "S=I_0-br"
+      },
+      {
+        "text": "移项求均衡利率，再验证投资等于储蓄。",
+        "tex": "r^*=(I_0-S)/b,\\quad I^*=S"
+      }
+    ],
+    "definitions": "b=20，r以百分数点计；Y、C、I、S是一期实际资源。"
+  },
+  "labor:0": {
+    "abstract": [
+      "U_{t+1}=U_t+s(L-U_t)-fU_t",
+      "u^*=s/(s+f)"
+    ],
+    "numeric": [
+      "U_{t+1}={{p:__U}}+({{p:s}}/100)({{p:L}}-{{p:__U}})-({{p:f}}/100){{p:__U}}",
+      "U^*={{p:L}}\\frac{ {{p:s}} }{ {{p:s}}+{{p:f}} }={{p:__steady}}"
+    ],
+    "brief": "当前失业加离职流入、减就业流出得到下一期；稳态令流入等于流出。",
+    "steps": [
+      {
+        "text": "每月同时计算从就业流入失业和从失业找到工作的人数。",
+        "tex": "\\Delta U=s(L-U)-fU"
+      },
+      {
+        "text": "稳态时失业人数不变。",
+        "tex": "s(L-U^*)=fU^*"
+      },
+      {
+        "text": "收集U项，得到失业率；总劳动力乘比率为人数。",
+        "tex": "U^*=Ls/(s+f),\\quad u^*=s/(s+f)"
+      }
+    ],
+    "definitions": "s、f滑条为每月百分率，L固定；小数人数表示期望值。若s=f=0则任一初始状态均不变，无唯一稳态比率。"
+  },
+  "labor:1": {
+    "abstract": [
+      "U_{t+1}=U_t+s(L-U_t)-fU_t",
+      "u^*=s/(s+f)"
+    ],
+    "numeric": [
+      "U_{t+1}={{p:__U}}+({{p:s}}/100)({{p:L}}-{{p:__U}})-({{p:f}}/100){{p:__U}}",
+      "U^*={{p:L}}\\frac{ {{p:s}} }{ {{p:s}}+{{p:f}} }={{p:__steady}}"
+    ],
+    "brief": "当前失业加离职流入、减就业流出得到下一期；稳态令流入等于流出。",
+    "steps": [
+      {
+        "text": "每月同时计算从就业流入失业和从失业找到工作的人数。",
+        "tex": "\\Delta U=s(L-U)-fU"
+      },
+      {
+        "text": "稳态时失业人数不变。",
+        "tex": "s(L-U^*)=fU^*"
+      },
+      {
+        "text": "收集U项，得到失业率；总劳动力乘比率为人数。",
+        "tex": "U^*=Ls/(s+f),\\quad u^*=s/(s+f)"
+      }
+    ],
+    "definitions": "s、f滑条为每月百分率，L固定；小数人数表示期望值。若s=f=0则任一初始状态均不变，无唯一稳态比率。"
+  },
+  "labor:2": {
+    "abstract": [
+      "L_D=A-bw,\\quad L_S=B+dw",
+      "w_D=w_S\\quad\\text{（无约束竞争均衡）}"
+    ],
+    "numeric": [
+      "w=\\max(5,{{p:w}})={{p:__wage}}",
+      "L_D=120-10\\times{{p:__wage}}={{p:__demand}}",
+      "L_S=20+10\\times{{p:__wage}}={{p:__supply}}"
+    ],
+    "brief": "先联立无约束供需得到工资5，再检查工资下限；生效时分别读出岗位需求和供给。",
+    "steps": [
+      {
+        "text": "无约束下劳动需求等于劳动供给。",
+        "tex": "120-10w=20+10w\\Rightarrow w^*=5"
+      },
+      {
+        "text": "工资下限高于均衡时，市场工资停在下限。",
+        "tex": "w=\\max(w^*,\\underline w)"
+      },
+      {
+        "text": "按此工资分别求数量，差额为该局部市场的岗位缺口。",
+        "tex": "\\text{缺口}=L_S(w)-L_D(w)"
+      }
+    ],
+    "definitions": "此页是独立局部市场；岗位缺口不与固定1000人的失业流动样本相加。"
+  },
+  "solow:0": {
+    "abstract": [
+      "k_{t+1}=\\frac{(1-\\delta)k_t+sf(k_t)}{(1+n)(1+g)}",
+      "sf(k^*)=[(1+n)(1+g)-1+\\delta]k^*"
+    ],
+    "numeric": [
+      "k_{t+1}=\\frac{(1-{{p:delta}}/100){{p:__k}}+({{p:s}}/100)\\sqrt{ {{p:__k}} }}{(1+{{p:n}}/100)(1+{{p:g}}/100)}",
+      "k^*=\\left(\\frac{ {{p:s}}/100 }{ {{p:__breakRate}} }\\right)^2={{p:__steady}}"
+    ],
+    "brief": "按年度资本积累式更新路径；令k下一期等于当期求稳态。黄金律另求使稳态消费最大的资本量。",
+    "steps": [
+      {
+        "text": "先把总资本更新除以下一期有效劳动，得到人均资本递推。",
+        "tex": "K_{t+1}=(1-\\delta)K_t+sY_t"
+      },
+      {
+        "text": "稳态令下一期人均资本等于当期，将增长与折旧一起计入维持资本需要。",
+        "tex": "s\\sqrt{k^*}=\\delta_{eff}k^*"
+      },
+      {
+        "text": "在δ_eff>0时解正稳态；黄金律最大化稳态消费。",
+        "tex": "k^*=(s/\\delta_{eff})^2,\\quad f\\prime(k_{GR})=\\delta_{eff}"
+      }
+    ],
+    "definitions": "f(k)=√k。滑条s、δ、n、g为百分率；δ_eff=(1+n)(1+g)−1+δ。教材连续时间近似用δ+n+g，本图按离散年度精确更新。技术增长时每名劳动者产出=有效劳动人均产出×效率E。"
+  },
+  "solow:1": {
+    "abstract": [
+      "k_{t+1}=\\frac{(1-\\delta)k_t+sf(k_t)}{(1+n)(1+g)}",
+      "sf(k^*)=[(1+n)(1+g)-1+\\delta]k^*"
+    ],
+    "numeric": [
+      "k_{t+1}=\\frac{(1-{{p:delta}}/100){{p:__k}}+({{p:s}}/100)\\sqrt{ {{p:__k}} }}{(1+{{p:n}}/100)(1+{{p:g}}/100)}",
+      "k^*=\\left(\\frac{ {{p:s}}/100 }{ {{p:__breakRate}} }\\right)^2={{p:__steady}}"
+    ],
+    "brief": "按年度资本积累式更新路径；令k下一期等于当期求稳态。黄金律另求使稳态消费最大的资本量。",
+    "steps": [
+      {
+        "text": "先把总资本更新除以下一期有效劳动，得到人均资本递推。",
+        "tex": "K_{t+1}=(1-\\delta)K_t+sY_t"
+      },
+      {
+        "text": "稳态令下一期人均资本等于当期，将增长与折旧一起计入维持资本需要。",
+        "tex": "s\\sqrt{k^*}=\\delta_{eff}k^*"
+      },
+      {
+        "text": "在δ_eff>0时解正稳态；黄金律最大化稳态消费。",
+        "tex": "k^*=(s/\\delta_{eff})^2,\\quad f\\prime(k_{GR})=\\delta_{eff}"
+      }
+    ],
+    "definitions": "f(k)=√k。滑条s、δ、n、g为百分率；δ_eff=(1+n)(1+g)−1+δ。教材连续时间近似用δ+n+g，本图按离散年度精确更新。技术增长时每名劳动者产出=有效劳动人均产出×效率E。"
+  },
+  "solow:2": {
+    "abstract": [
+      "k_{t+1}=\\frac{(1-\\delta)k_t+sf(k_t)}{(1+n)(1+g)}",
+      "sf(k^*)=[(1+n)(1+g)-1+\\delta]k^*"
+    ],
+    "numeric": [
+      "k_{t+1}=\\frac{(1-{{p:delta}}/100){{p:__k}}+({{p:s}}/100)\\sqrt{ {{p:__k}} }}{(1+{{p:n}}/100)(1+{{p:g}}/100)}",
+      "k^*=\\left(\\frac{ {{p:s}}/100 }{ {{p:__breakRate}} }\\right)^2={{p:__steady}}"
+    ],
+    "brief": "按年度资本积累式更新路径；令k下一期等于当期求稳态。黄金律另求使稳态消费最大的资本量。",
+    "steps": [
+      {
+        "text": "先把总资本更新除以下一期有效劳动，得到人均资本递推。",
+        "tex": "K_{t+1}=(1-\\delta)K_t+sY_t"
+      },
+      {
+        "text": "稳态令下一期人均资本等于当期，将增长与折旧一起计入维持资本需要。",
+        "tex": "s\\sqrt{k^*}=\\delta_{eff}k^*"
+      },
+      {
+        "text": "在δ_eff>0时解正稳态；黄金律最大化稳态消费。",
+        "tex": "k^*=(s/\\delta_{eff})^2,\\quad f\\prime(k_{GR})=\\delta_{eff}"
+      }
+    ],
+    "definitions": "f(k)=√k。滑条s、δ、n、g为百分率；δ_eff=(1+n)(1+g)−1+δ。教材连续时间近似用δ+n+g，本图按离散年度精确更新。技术增长时每名劳动者产出=有效劳动人均产出×效率E。"
+  },
+  "technology:0": {
+    "abstract": [
+      "k_{t+1}=\\frac{(1-\\delta)k_t+sf(k_t)}{(1+n)(1+g)}",
+      "sf(k^*)=[(1+n)(1+g)-1+\\delta]k^*"
+    ],
+    "numeric": [
+      "k_{t+1}=\\frac{(1-{{p:delta}}/100){{p:__k}}+({{p:s}}/100)\\sqrt{ {{p:__k}} }}{(1+{{p:n}}/100)(1+{{p:g}}/100)}",
+      "k^*=\\left(\\frac{ {{p:s}}/100 }{ {{p:__breakRate}} }\\right)^2={{p:__steady}}"
+    ],
+    "brief": "按年度资本积累式更新路径；令k下一期等于当期求稳态。黄金律另求使稳态消费最大的资本量。",
+    "steps": [
+      {
+        "text": "先把总资本更新除以下一期有效劳动，得到人均资本递推。",
+        "tex": "K_{t+1}=(1-\\delta)K_t+sY_t"
+      },
+      {
+        "text": "稳态令下一期人均资本等于当期，将增长与折旧一起计入维持资本需要。",
+        "tex": "s\\sqrt{k^*}=\\delta_{eff}k^*"
+      },
+      {
+        "text": "在δ_eff>0时解正稳态；黄金律最大化稳态消费。",
+        "tex": "k^*=(s/\\delta_{eff})^2,\\quad f\\prime(k_{GR})=\\delta_{eff}"
+      }
+    ],
+    "definitions": "f(k)=√k。滑条s、δ、n、g为百分率；δ_eff=(1+n)(1+g)−1+δ。教材连续时间近似用δ+n+g，本图按离散年度精确更新。技术增长时每名劳动者产出=有效劳动人均产出×效率E。"
+  },
+  "technology:1": {
+    "abstract": [
+      "k_{t+1}=\\frac{(1-\\delta)k_t+sf(k_t)}{(1+n)(1+g)}",
+      "sf(k^*)=[(1+n)(1+g)-1+\\delta]k^*"
+    ],
+    "numeric": [
+      "k_{t+1}=\\frac{(1-{{p:delta}}/100){{p:__k}}+({{p:s}}/100)\\sqrt{ {{p:__k}} }}{(1+{{p:n}}/100)(1+{{p:g}}/100)}",
+      "k^*=\\left(\\frac{ {{p:s}}/100 }{ {{p:__breakRate}} }\\right)^2={{p:__steady}}"
+    ],
+    "brief": "按年度资本积累式更新路径；令k下一期等于当期求稳态。黄金律另求使稳态消费最大的资本量。",
+    "steps": [
+      {
+        "text": "先把总资本更新除以下一期有效劳动，得到人均资本递推。",
+        "tex": "K_{t+1}=(1-\\delta)K_t+sY_t"
+      },
+      {
+        "text": "稳态令下一期人均资本等于当期，将增长与折旧一起计入维持资本需要。",
+        "tex": "s\\sqrt{k^*}=\\delta_{eff}k^*"
+      },
+      {
+        "text": "在δ_eff>0时解正稳态；黄金律最大化稳态消费。",
+        "tex": "k^*=(s/\\delta_{eff})^2,\\quad f\\prime(k_{GR})=\\delta_{eff}"
+      }
+    ],
+    "definitions": "f(k)=√k。滑条s、δ、n、g为百分率；δ_eff=(1+n)(1+g)−1+δ。教材连续时间近似用δ+n+g，本图按离散年度精确更新。技术增长时每名劳动者产出=有效劳动人均产出×效率E。"
+  },
+  "technology:2": {
+    "abstract": [
+      "Y_t=K_t^\\alpha[(1-u)L E_t]^{1-\\alpha}",
+      "E_{t+1}=E_t(1+\\beta u)"
+    ],
+    "numeric": [
+      "g=({{p:beta}}/100)({{p:u}}/100)={{p:__g}}",
+      "Y_t=\\sqrt{ {{p:__K}}(1-{{p:u}}/100){{p:__E}} }={{p:__perWorker}}",
+      "C_t=(1-{{p:s}}/100){{p:__perWorker}}={{p:__c}}"
+    ],
+    "brief": "研发占用当期生产劳动，同时提高后续效率增长；逐年更新资本和效率后比较消费路径。",
+    "steps": [
+      {
+        "text": "将总劳动分给生产与研发。",
+        "tex": "L_{production}=(1-u)L"
+      },
+      {
+        "text": "本实验额外假设效率增长率线性依赖研发比例。",
+        "tex": "g(u)=\\beta u"
+      },
+      {
+        "text": "逐期计算产出、储蓄投资，再更新资本与效率。",
+        "tex": "K_{t+1}=(1-\\delta)K_t+sY_t"
+      }
+    ],
+    "definitions": "α=1/2，L=1固定。βu为本实验的教学函数，并非从教材或数据识别的通用因果系数。"
+  },
+  "technology:3": {
+    "abstract": [
+      "g_Y\\approx\\alpha g_K+(1-\\alpha)g_L+g_A"
+    ],
+    "numeric": [
+      "g_A={{p:gy}}-0.3\\times{{p:gk}}-0.7\\times{{p:gl}}={{p:__residual}}"
+    ],
+    "brief": "对生产函数取对数并按时间求导，再把资本和劳动的增长贡献移到右边，得到剩余增长。",
+    "steps": [
+      {
+        "text": "从Cobb–Douglas生产函数出发，取对数。",
+        "tex": "\\ln Y=\\ln A+\\alpha\\ln K+(1-\\alpha)\\ln L"
+      },
+      {
+        "text": "求增长率关系并整理。",
+        "tex": "g_A=g_Y-\\alpha g_K-(1-\\alpha)g_L"
+      }
+    ],
+    "definitions": "α=0.3。增长率用百分数，贡献与残差用百分点。残差还可能含利用率和测量误差，核算不等于识别技术变革的原因。"
+  },
+  "fluctuations:0": {
+    "abstract": [
+      "D=MV=PY",
+      "Y_{LR}=\\bar Y"
+    ],
+    "numeric": [
+      "P_{SR}={{p:price}}(1+{{p:cost}}/100)={{p:__shortPrice}}",
+      "Y_{SR}={{p:demand}}/{{p:__shortPrice}}",
+      "Y_{LR}=100,\\quad P_{LR}={{p:demand}}/100"
+    ],
+    "brief": "短期固定价格，由总支出除以价格求产出；长期把产出固定在自然水平，反求价格。",
+    "steps": [
+      {
+        "text": "总需求由名义支出与价格联系产出。",
+        "tex": "Y=D/P"
+      },
+      {
+        "text": "短期水平供给曲线与总需求相交，求当前产出。",
+        "tex": "Y_{SR}=D/\\bar P_{SR}"
+      },
+      {
+        "text": "长期联立总需求和自然产出约束。",
+        "tex": "Y_{LR}=\\bar Y,\\quad P_{LR}=D/\\bar Y"
+      }
+    ],
+    "definitions": "自然产出100，初始物价指数1。成本冲击将短期价格乘以1+cost/100；时间按钮比较两种条件下的均衡，未给调整速度。"
+  },
+  "fluctuations:1": {
+    "abstract": [
+      "D=MV=PY",
+      "Y_{LR}=\\bar Y"
+    ],
+    "numeric": [
+      "P_{SR}={{p:price}}(1+{{p:cost}}/100)={{p:__shortPrice}}",
+      "Y_{SR}={{p:demand}}/{{p:__shortPrice}}",
+      "Y_{LR}=100,\\quad P_{LR}={{p:demand}}/100"
+    ],
+    "brief": "短期固定价格，由总支出除以价格求产出；长期把产出固定在自然水平，反求价格。",
+    "steps": [
+      {
+        "text": "总需求由名义支出与价格联系产出。",
+        "tex": "Y=D/P"
+      },
+      {
+        "text": "短期水平供给曲线与总需求相交，求当前产出。",
+        "tex": "Y_{SR}=D/\\bar P_{SR}"
+      },
+      {
+        "text": "长期联立总需求和自然产出约束。",
+        "tex": "Y_{LR}=\\bar Y,\\quad P_{LR}=D/\\bar Y"
+      }
+    ],
+    "definitions": "自然产出100，初始物价指数1。成本冲击将短期价格乘以1+cost/100；时间按钮比较两种条件下的均衡，未给调整速度。"
+  },
+  "fluctuations:2": {
+    "abstract": [
+      "g_Y=\\bar g-\\beta\\Delta u"
+    ],
+    "numeric": [
+      "\\Delta u=\\frac{ {{p:trend}}-{{p:growth}} }{ {{p:okun}} }={{p:__change}}",
+      "u={{p:unemployment0}}+{{p:__change}}={{p:__u}}\\%"
+    ],
+    "brief": "将奥肯关系移项，先求失业率变动，再加到初始失业率上。",
+    "steps": [
+      {
+        "text": "增长低于正常增长时，失业率的变动为正。",
+        "tex": "\\Delta u=(\\bar g-g_Y)/\\beta"
+      },
+      {
+        "text": "从变化量恢复失业率水平。",
+        "tex": "u_t=u_{t-1}+\\Delta u_t"
+      }
+    ],
+    "definitions": "增长率单位为百分数，失业率变动为百分点；β为教学关系系数，不是由本次小镇订单估出的参数。"
+  },
+  "inflation:0": {
+    "abstract": [
+      "Y=\\bar Y+\\alpha(P-P^e)"
+    ],
+    "numeric": [
+      "Y=100+{{p:alpha}}({{p:P}}-{{p:Pe}})={{p:__Y}}",
+      "Y-\\bar Y={{p:alpha}}({{p:P}}-{{p:Pe}})={{p:__gap}}"
+    ],
+    "brief": "给定预期价格，把实际价格与预期的差代入短期总供给；二者相等时产出回到自然水平。",
+    "steps": [
+      {
+        "text": "短期供给模型把产出偏离与未预期价格变化联系起来。",
+        "tex": "Y-\\bar Y=\\alpha(P-P^e)"
+      },
+      {
+        "text": "当预期实现时，差额为零。",
+        "tex": "P=P^e\\Rightarrow Y=\\bar Y"
+      }
+    ],
+    "definitions": "P和Pᵉ是价格水平指数，非通胀率；自然产出100，α>0为响应系数。"
+  },
+  "inflation:1": {
+    "abstract": [
+      "\\pi=\\pi^e-\\beta(u-u_n)+v"
+    ],
+    "numeric": [
+      "\\pi={{p:expected}}-{{p:beta}}({{p:u}}-{{p:natural}})+{{p:shock}}={{p:__inflation}}\\%"
+    ],
+    "brief": "在给定预期和供给冲击下，将失业缺口代入菲利普斯关系求通胀。",
+    "steps": [
+      {
+        "text": "把短期总供给的产出缺口，利用奥肯关系改写成失业缺口。",
+        "tex": "\\pi-\\pi^e=-\\beta(u-u_n)+v"
+      },
+      {
+        "text": "自然失业率且没有供给冲击时，通胀等于预期。",
+        "tex": "u=u_n,\\ v=0\\Rightarrow\\pi=\\pi^e"
+      }
+    ],
+    "definitions": "通胀、预期、失业率用百分数；v为百分点；β为正。"
+  },
+  "inflation:2": {
+    "abstract": [
+      "u_t=u_n+(\\pi_t^e+v_t-\\pi_t)/\\beta",
+      "\\pi_t^e=(1-\\lambda)\\pi_{t-1}+\\lambda\\pi_t"
+    ],
+    "numeric": [
+      "u_t={{p:natural}}+\\frac{ {{p:__expected}}+{{p:__shock}}-{{p:__inflation}} }{ {{p:beta}} }={{p:__u}}\\%",
+      "Ygap_t=-{{p:okun}}({{p:__u}}-{{p:natural}})={{p:__outputGap}}"
+    ],
+    "brief": "给定降通胀路径与预期规则，反解菲利普斯关系得到所需失业，再换算产出缺口。",
+    "steps": [
+      {
+        "text": "按初始通胀、目标和持续期数确定条件路径。",
+        "tex": "\\pi_t=\\pi_0+(\\pi^*-\\pi_0)\\min(t/T,1)"
+      },
+      {
+        "text": "由预期权重得到当期预期，并移项反解失业。",
+        "tex": "u_t=u_n+(\\pi_t^e+v_t-\\pi_t)/\\beta"
+      },
+      {
+        "text": "将各期产出缺口累加，和通胀下降幅度比较。",
+        "tex": "\\text{牺牲率}=\\frac{-\\sum_t Ygap_t}{\\pi_0-\\pi^*}\\quad(\\pi_0>\\pi^*)"
+      }
+    ],
+    "definitions": "λ=可信度滑条/100。第0期为初始状态；图中是给定路径的条件倒算，非政策实施的精确预测。"
+  },
+  "dynamics:0": {
+    "abstract": [
+      "x_t=-\\alpha(r_t-\\rho)+\\varepsilon_t",
+      "\\pi_t=\\pi_{t-1}+\\phi x_t+v_t",
+      "r_t=\\rho+\\theta_\\pi(\\pi_t-\\pi^*)+\\theta_Yx_t"
+    ],
+    "numeric": [
+      "x_t=\\frac{ {{p:__e}}-{{p:thetaPi}}({{p:__previous}}+{{p:__s}}-{{p:target}})}{1+{{p:thetaY}}+0.5\\times{{p:thetaPi}}}={{p:__gap}}",
+      "\\pi_t={{p:__previous}}+0.5\\times{{p:__gap}}+{{p:__s}}={{p:__pi}}\\%",
+      "Y_t=100+{{p:__gap}}={{p:__Y}},\\quad i_t={{p:__r}}+{{p:__pi}}={{p:__i}}\\%"
+    ],
+    "brief": "联立需求、供给和利率规则，消去实际利率与当期通胀，先解产出缺口，再逐期回代。",
+    "steps": [
+      {
+        "text": "采用适应性预期，通胀预期取上一期通胀。",
+        "tex": "\\pi_t^e=\\pi_{t-1}"
+      },
+      {
+        "text": "把利率规则代入需求方程。",
+        "tex": "(1+\\alpha\\theta_Y)x_t=\\varepsilon_t-\\alpha\\theta_\\pi(\\pi_t-\\pi^*)"
+      },
+      {
+        "text": "再代入供给关系，收集产出缺口项。",
+        "tex": "x_t=\\frac{\\varepsilon_t-\\alpha\\theta_\\pi(\\pi_{t-1}+v_t-\\pi^*)}{1+\\alpha\\theta_Y+\\alpha\\phi\\theta_\\pi}"
+      },
+      {
+        "text": "回代通胀、实际利率，再由费雪关系得到名义利率。",
+        "tex": "Y_t=\\bar Y+x_t,\\quad i_t=r_t+\\pi_t"
+      }
+    ],
+    "definitions": "α=1、φ=0.5、ρ=2、自然产出100。利率/通胀用百分数，冲击为百分点或产出指数。第0期为原稳态；以后按相同方程递推，不设置利率下限。"
+  },
+  "dynamics:1": {
+    "abstract": [
+      "x_t=-\\alpha(r_t-\\rho)+\\varepsilon_t",
+      "\\pi_t=\\pi_{t-1}+\\phi x_t+v_t",
+      "r_t=\\rho+\\theta_\\pi(\\pi_t-\\pi^*)+\\theta_Yx_t"
+    ],
+    "numeric": [
+      "x_t=\\frac{ {{p:__e}}-{{p:thetaPi}}({{p:__previous}}+{{p:__s}}-{{p:target}})}{1+{{p:thetaY}}+0.5\\times{{p:thetaPi}}}={{p:__gap}}",
+      "\\pi_t={{p:__previous}}+0.5\\times{{p:__gap}}+{{p:__s}}={{p:__pi}}\\%",
+      "Y_t=100+{{p:__gap}}={{p:__Y}},\\quad i_t={{p:__r}}+{{p:__pi}}={{p:__i}}\\%"
+    ],
+    "brief": "联立需求、供给和利率规则，消去实际利率与当期通胀，先解产出缺口，再逐期回代。",
+    "steps": [
+      {
+        "text": "采用适应性预期，通胀预期取上一期通胀。",
+        "tex": "\\pi_t^e=\\pi_{t-1}"
+      },
+      {
+        "text": "把利率规则代入需求方程。",
+        "tex": "(1+\\alpha\\theta_Y)x_t=\\varepsilon_t-\\alpha\\theta_\\pi(\\pi_t-\\pi^*)"
+      },
+      {
+        "text": "再代入供给关系，收集产出缺口项。",
+        "tex": "x_t=\\frac{\\varepsilon_t-\\alpha\\theta_\\pi(\\pi_{t-1}+v_t-\\pi^*)}{1+\\alpha\\theta_Y+\\alpha\\phi\\theta_\\pi}"
+      },
+      {
+        "text": "回代通胀、实际利率，再由费雪关系得到名义利率。",
+        "tex": "Y_t=\\bar Y+x_t,\\quad i_t=r_t+\\pi_t"
+      }
+    ],
+    "definitions": "α=1、φ=0.5、ρ=2、自然产出100。利率/通胀用百分数，冲击为百分点或产出指数。第0期为原稳态；以后按相同方程递推，不设置利率下限。"
+  },
+  "dynamics:2": {
+    "abstract": [
+      "x_t=-\\alpha(r_t-\\rho)+\\varepsilon_t",
+      "\\pi_t=\\pi_{t-1}+\\phi x_t+v_t",
+      "r_t=\\rho+\\theta_\\pi(\\pi_t-\\pi^*)+\\theta_Yx_t"
+    ],
+    "numeric": [
+      "x_t=\\frac{ {{p:__e}}-{{p:thetaPi}}({{p:__previous}}+{{p:__s}}-{{p:target}})}{1+{{p:thetaY}}+0.5\\times{{p:thetaPi}}}={{p:__gap}}",
+      "\\pi_t={{p:__previous}}+0.5\\times{{p:__gap}}+{{p:__s}}={{p:__pi}}\\%",
+      "Y_t=100+{{p:__gap}}={{p:__Y}},\\quad i_t={{p:__r}}+{{p:__pi}}={{p:__i}}\\%"
+    ],
+    "brief": "联立需求、供给和利率规则，消去实际利率与当期通胀，先解产出缺口，再逐期回代。",
+    "steps": [
+      {
+        "text": "采用适应性预期，通胀预期取上一期通胀。",
+        "tex": "\\pi_t^e=\\pi_{t-1}"
+      },
+      {
+        "text": "把利率规则代入需求方程。",
+        "tex": "(1+\\alpha\\theta_Y)x_t=\\varepsilon_t-\\alpha\\theta_\\pi(\\pi_t-\\pi^*)"
+      },
+      {
+        "text": "再代入供给关系，收集产出缺口项。",
+        "tex": "x_t=\\frac{\\varepsilon_t-\\alpha\\theta_\\pi(\\pi_{t-1}+v_t-\\pi^*)}{1+\\alpha\\theta_Y+\\alpha\\phi\\theta_\\pi}"
+      },
+      {
+        "text": "回代通胀、实际利率，再由费雪关系得到名义利率。",
+        "tex": "Y_t=\\bar Y+x_t,\\quad i_t=r_t+\\pi_t"
+      }
+    ],
+    "definitions": "α=1、φ=0.5、ρ=2、自然产出100。利率/通胀用百分数，冲击为百分点或产出指数。第0期为原稳态；以后按相同方程递推，不设置利率下限。"
+  },
+  "consumption:0": {
+    "abstract": [
+      "C_1+\\frac{C_2}{1+r}=Y_1+\\frac{Y_2}{1+r}",
+      "C_1=\\min\\{(Y_1+Y_2)/2,Y_1+B\\}"
+    ],
+    "numeric": [
+      "C_1=\\min\\{({{p:__y1}}+{{p:__y2}})/2,{{p:__y1}}+{{p:credit}}\\}={{p:__C1}}",
+      "C_2={{p:__y1}}+{{p:__y2}}-{{p:__C1}}={{p:__C2}}"
+    ],
+    "brief": "在零利率、两期相同偏好下先求消费平滑解，再检查第一期可用收入加借款额度的上限。",
+    "steps": [
+      {
+        "text": "跨期预算把两期资源放在同一时点比较。",
+        "tex": "C_1+C_2=Y_1+Y_2\\quad(r=0)"
+      },
+      {
+        "text": "两期同等对数偏好给出无约束平滑解；若借贷上限生效则取边界。",
+        "tex": "C_1^{free}=C_2^{free}=(Y_1+Y_2)/2"
+      },
+      {
+        "text": "确定第一期消费后，用剩余资源决定第二期消费。",
+        "tex": "C_2=Y_1+Y_2-C_1"
+      }
+    ],
+    "definitions": "无初始财富、不确定性或遗赠，r=0；本期收入=y1+新增收入，持续增加时第二期收入也提高同额。"
+  },
+  "consumption:1": {
+    "abstract": [
+      "C_1+\\frac{C_2}{1+r}=Y_1+\\frac{Y_2}{1+r}",
+      "C_1=\\min\\{(Y_1+Y_2)/2,Y_1+B\\}"
+    ],
+    "numeric": [
+      "C_1=\\min\\{({{p:__y1}}+{{p:__y2}})/2,{{p:__y1}}+{{p:credit}}\\}={{p:__C1}}",
+      "C_2={{p:__y1}}+{{p:__y2}}-{{p:__C1}}={{p:__C2}}"
+    ],
+    "brief": "在零利率、两期相同偏好下先求消费平滑解，再检查第一期可用收入加借款额度的上限。",
+    "steps": [
+      {
+        "text": "跨期预算把两期资源放在同一时点比较。",
+        "tex": "C_1+C_2=Y_1+Y_2\\quad(r=0)"
+      },
+      {
+        "text": "两期同等对数偏好给出无约束平滑解；若借贷上限生效则取边界。",
+        "tex": "C_1^{free}=C_2^{free}=(Y_1+Y_2)/2"
+      },
+      {
+        "text": "确定第一期消费后，用剩余资源决定第二期消费。",
+        "tex": "C_2=Y_1+Y_2-C_1"
+      }
+    ],
+    "definitions": "无初始财富、不确定性或遗赠，r=0；本期收入=y1+新增收入，持续增加时第二期收入也提高同额。"
+  },
+  "consumption:2": {
+    "abstract": [
+      "\\bar C_1=(1-h)C_1^{free}+hC_1^{constrained}",
+      "C_1^{constrained}=\\min(C_1^{free},Y_1)"
+    ],
+    "numeric": [
+      "C_1^{free}=({{p:__y1}}+{{p:__y2}})/2={{p:__free}}",
+      "\\bar C_1=(1-{{p:share}}/100){{p:__free}}+({{p:share}}/100){{p:__constrained}}={{p:__aggregate}}"
+    ],
+    "brief": "先分别求可借贷和不能借贷两组家庭的消费，再按家庭占比加权。",
+    "steps": [
+      {
+        "text": "可借贷家庭在两期平滑消费。",
+        "tex": "C_1^{free}=(Y_1+Y_2)/2"
+      },
+      {
+        "text": "不能借贷的家庭当期消费不超过当期收入。",
+        "tex": "C_1^{constrained}=\\min(C_1^{free},Y_1)"
+      },
+      {
+        "text": "用同一家庭数口径加权汇总。",
+        "tex": "\\bar C_1=(1-h)C_1^{free}+hC_1^{constrained}"
+      }
+    ],
+    "definitions": "h=无法借款家庭占比/100；两组收入相同，输出为每户平均消费，无一般均衡收入反馈。"
+  },
+  "consumption:3": {
+    "abstract": [
+      "C=(W+RY)/T"
+    ],
+    "numeric": [
+      "C=\\frac{ {{p:wealth}}+{{p:work}}\\times{{p:income}} }{10}={{p:__C}}",
+      "S_{work}={{p:income}}-{{p:__C}}={{p:__saving}}"
+    ],
+    "brief": "把初始财富和剩余工作期收入加总，在剩余生活期内均匀安排消费。",
+    "steps": [
+      {
+        "text": "计算剩余一生可用资源。",
+        "tex": "\\Omega=W+RY"
+      },
+      {
+        "text": "零利率、完全消费平滑时，每年消费为资源除以剩余年数。",
+        "tex": "C=\\Omega/T"
+      },
+      {
+        "text": "工作期储蓄为劳动收入减消费，退休期动用财富。",
+        "tex": "S_{work}=Y-C,\\quad S_{retired}=-C"
+      }
+    ],
+    "definitions": "T=10年、R为剩余工作年数，r=0、无遗赠。R=0或10时相应阶段不存在。"
+  },
+  "investment:0": {
+    "abstract": [
+      "c_K=(r+\\delta)P_K",
+      "I=\\max\\{0,\\delta K+\\eta(MPK-c_K)\\}"
+    ],
+    "numeric": [
+      "c_K=({{p:r}}/100+{{p:delta}}/100)100={{p:__cost}}",
+      "I=\\max\\{0,{{p:delta}}+10({{p:mpk}}-{{p:__cost}})\\}={{p:__desired}}",
+      "K_{t+1}=100+{{p:__desired}}-{{p:delta}}={{p:__capital}}"
+    ],
+    "brief": "先算资金机会成本与折旧之和，再比较边际产出和使用成本，最后把净投资加回资本存量。",
+    "steps": [
+      {
+        "text": "没有资本品价格变动时，持有资本的实际使用成本由利息与折旧构成。",
+        "tex": "c_K=(r+\\delta)P_K"
+      },
+      {
+        "text": "本实验用线性调整函数表示投资意愿，并设置总投资非负约束。",
+        "tex": "I^{desired}=\\max(0,\\delta K+\\eta(MPK-c_K))"
+      },
+      {
+        "text": "总投资先弥补折旧，剩余部分才增加资本。",
+        "tex": "K_{t+1}=(1-\\delta)K_t+I"
+      }
+    ],
+    "definitions": "资本K=100单位、资本品价格P_K=100；r、δ滑条为百分数，故折旧数量恰等于δ滑条值。η=10为教学调整系数。"
+  },
+  "investment:1": {
+    "abstract": [
+      "I^{actual}=\\min(I^{desired},cash+credit)"
+    ],
+    "numeric": [
+      "I^{actual}=\\min({{p:__desired}},{{p:cash}}+{{p:loan}})={{p:__actual}}",
+      "I^{net}={{p:__actual}}-{{p:delta}}={{p:__actualNet}}"
+    ],
+    "brief": "先按收益条件算投资意愿，再检查自有资金和信贷能购买多少资本，取较小值。",
+    "steps": [
+      {
+        "text": "项目有收益吸引力与有资金执行是两个约束。",
+        "tex": "F=cash+credit"
+      },
+      {
+        "text": "实际投资同时受意愿与购买能力限制。",
+        "tex": "I^{actual}=\\min(I^{desired},F)"
+      }
+    ],
+    "definitions": "现金、信贷均换算为可购买的资本单位；此页其他收益和成本条件固定。"
+  },
+  "investment:2": {
+    "abstract": [
+      "H_D=(A-br)/P,\\quad H_S=\\bar H",
+      "B=\\max\\{0,B_0+\\gamma(P-P_0)\\}"
+    ],
+    "numeric": [
+      "P^*=\\frac{ {{p:housingDemand}}-10\\times{{p:r}} }{100}={{p:__price}}",
+      "B=\\max\\{0,5+20({{p:__price}}-1)\\}={{p:__building}}"
+    ],
+    "brief": "当期住房存量固定，联立需求与存量先解房价，再由新建计划函数计算下一期新增住房。",
+    "steps": [
+      {
+        "text": "当期存量供给与需求相等。",
+        "tex": "(A-br)/P=\\bar H"
+      },
+      {
+        "text": "解得当前价格。",
+        "tex": "P^*=(A-br)/\\bar H"
+      },
+      {
+        "text": "新建需要时间，本期计划在下期进入存量。",
+        "tex": "H_{t+1}=H_t+B_t"
+      }
+    ],
+    "definitions": "H=100，b=10，B₀=5、γ=20、P₀=1；没有拆除，价格与需求为教学指数。"
+  },
+  "investment:3": {
+    "abstract": [
+      "\\Delta N=Q-S,\\quad N_{end}=N_0+Q-S",
+      "Q_{next}=\\max(0,S^e+N^{target}-N_{end})"
+    ],
+    "numeric": [
+      "\\Delta N={{p:production}}-{{p:sales}}={{p:__change}}",
+      "Q_{next}=\\max(0,{{p:sales}}+10-{{p:__stock}})={{p:__nextProduction}}"
+    ],
+    "brief": "生产减销售得到存货投资；下一期按预期销售和目标期末库存安排生产。",
+    "steps": [
+      {
+        "text": "存货按数量守恒更新，未卖出的产出也进入投资核算。",
+        "tex": "N_{end}=N_0+Q-S"
+      },
+      {
+        "text": "把现有库存从下一期的销售及期末目标中扣掉。",
+        "tex": "Q_{next}=\\max(0,S^e+N^{target}-N_{end})"
+      }
+    ],
+    "definitions": "初始库存和目标库存均10，下一期预期销售取当前销售；负库存投资表示去库存。"
+  },
+  "stabilization:0": {
+    "abstract": [
+      "t_{action}=t_0+\\ell_{inside}",
+      "t_{effect}=t_0+\\ell_{inside}+\\ell_{outside}"
+    ],
+    "numeric": [
+      "t_{action}=1+{{p:inside}}={{p:__action}}",
+      "t_{effect}=1+{{p:inside}}+{{p:outside}}={{p:__arrival}}"
+    ],
+    "brief": "从冲击发生期加上内部决策时滞，再加上传导时滞，检查生效时经济是否仍疲弱。",
+    "steps": [
+      {
+        "text": "内部时滞包括识别问题与决定行动的等待。",
+        "tex": "t_{action}=t_0+\\ell_{inside}"
+      },
+      {
+        "text": "外部时滞是行动后影响经济所需的时间。",
+        "tex": "t_{effect}=t_{action}+\\ell_{outside}"
+      },
+      {
+        "text": "与疲弱结束期比较，只能判断时间是否重合，不能算政策最优规模。",
+        "tex": "t_{effect}\\le t_{recovery}"
+      }
+    ],
+    "definitions": "冲击第1期发生，疲弱持续至设定期末；时序为条件演示。"
+  },
+  "stabilization:1": {
+    "abstract": [],
+    "numeric": [],
+    "qualitative": true,
+    "brief": "先区分新的预测信息与政策制度变化；制度改变时重新检查私人行为。",
+    "steps": [
+      {
+        "text": "核对新信息是否改变对当前经济状态的判断。"
+      },
+      {
+        "text": "若政策规则改变，家庭与企业可能重新安排消费、报价与投资。"
+      },
+      {
+        "text": "重新评估行为关系，保留适用的制度条件。"
+      }
+    ],
+    "definitions": "本页为条件判断。没有给定完整福利函数、策略收益和政策效果，不能据此计算唯一最优政策或数值均衡。"
+  },
+  "stabilization:2": {
+    "abstract": [],
+    "numeric": [],
+    "qualitative": true,
+    "brief": "比较事前承诺、事后激励与公众预期，判断承诺是否具有可信的执行条件。",
+    "steps": [
+      {
+        "text": "事前，决策者希望公众相信低通胀承诺。"
+      },
+      {
+        "text": "合同签订后，意外扩张可能带来短期诱因。"
+      },
+      {
+        "text": "公众若预见反悔，会提前调整工资和价格；承诺是否可信取决于后续激励与制度约束。"
+      }
+    ],
+    "definitions": "本页为条件判断。没有给定完整福利函数、策略收益和政策效果，不能据此计算唯一最优政策或数值均衡。"
+  }
+}

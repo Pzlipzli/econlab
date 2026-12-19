@@ -1,0 +1,515 @@
+{
+  "market": {
+    "abstract": [
+      "P_D=a-bQ,\\quad P_S=c+dQ",
+      "Q^*=\\max\\{0,(a-c)/(b+d)\\}"
+    ],
+    "numeric": [
+      "P_D={{p:a}}-{{p:b}}Q,\\quad P_S={{p:cost}}+0.2Q",
+      "Q^*=\\frac{ {{p:a}}-{{p:cost}} }{ {{p:b}}+0.2 }={{m:均衡数量}}",
+      "P^*={{p:cost}}+0.2\\times{{m:均衡数量}}={{m:均衡价格}}"
+    ],
+    "brief": "联立需求价格与供给价格，先解出成交数量，再代回任一条曲线求价格。",
+    "steps": [
+      {
+        "text": "竞争均衡满足买卖双方在同一数量上的报价相等。",
+        "tex": "a-bQ=c+dQ"
+      },
+      {
+        "text": "移项后，数量系数相加；内点要求需求截距高于供给截距。",
+        "tex": "(b+d)Q=a-c"
+      },
+      {
+        "text": "求出数量后代回供给曲线；若数量为零，应另检查无交易边界。",
+        "tex": "Q^*=(a-c)/(b+d),\\quad P^*=c+dQ^*"
+      }
+    ],
+    "definitions": "P：元/公斤，Q：公斤。a、c 为两条逆曲线截距，b、d 为斜率；本实验固定 d=0.2，参数范围内 a≥c。"
+  },
+  "elasticity": {
+    "abstract": [
+      "Q=Q_0(P/P_0)^{-e}",
+      "R(P)=PQ(P)"
+    ],
+    "numeric": [
+      "Q=20({{p:price}}/8)^{-{{p:e}}}={{m:销量}}",
+      "R={{p:price}}\\times{{m:销量}}={{m:收入}}"
+    ],
+    "brief": "将当前价格代入恒定弹性需求，再用价格乘销量得到营业收入。",
+    "steps": [
+      {
+        "text": "恒定弹性需求对数微分给出弹性。",
+        "tex": "\\frac{d\\ln Q}{d\\ln P}=-e"
+      },
+      {
+        "text": "对收入求导，涨价影响的符号取决于 1−e。",
+        "tex": "R\\prime(P)=Q(1-e)"
+      }
+    ],
+    "definitions": "基准 P₀=8 元/公斤、Q₀=20 公斤，e 是需求价格弹性绝对值；R 为收入，未扣成本。"
+  },
+  "choice": {
+    "abstract": [
+      "\\max_{x,y\\ge0}x^\\alpha y^{1-\\alpha}",
+      "p_xx+p_yy=I"
+    ],
+    "numeric": [
+      "x^*=\\frac{ {{p:alpha}}\\times{{p:income}}}{ {{p:px}} }={{m:即食餐}}",
+      "y^*=\\frac{(1-{{p:alpha}})\\times{{p:income}}}{5}={{m:食材包}}"
+    ],
+    "brief": "联立边际替代率等于价格比与预算等式，得到两种商品的最优数量。",
+    "steps": [
+      {
+        "text": "单调偏好使预算约束取等号；内点最优时边际效用之比等于价格比。",
+        "tex": "\\frac{MU_x}{MU_y}=\\frac{\\alpha y}{(1-\\alpha)x}=\\frac{p_x}{p_y}"
+      },
+      {
+        "text": "代入预算等式，得到按偏好权重分配支出。",
+        "tex": "x^*=\\alpha I/p_x,\\quad y^*=(1-\\alpha)I/p_y"
+      },
+      {
+        "text": "价格补偿实验保持原组合可负担，采用 Slutsky 补偿。",
+        "tex": "I^c=I+(p_x^{new}-p_x^{old})x_0"
+      }
+    ],
+    "definitions": "pᵧ=5，0<α<1。价格补偿页的原收入 I=120、原 pₓ=10；补偿预算用于另一个对照点，当前最优仍按120计算。可分商品，无储蓄选项。"
+  },
+  "compensation": {
+    "abstract": [
+      "\\max_{x,y\\ge0}x^\\alpha y^{1-\\alpha}",
+      "p_xx+p_yy=I"
+    ],
+    "numeric": [
+      "I^c=120+({{p:px}}-10)(12\\times{{p:alpha}})",
+      "\\Delta I=({{p:px}}-10)(12\\times{{p:alpha}})={{m:补偿金额}}",
+      "SE=x^c-x_0={{m:替代效应（即食餐）}}",
+      "IE=x^*-x^c={{m:收入效应（即食餐）}}"
+    ],
+    "brief": "联立边际替代率等于价格比与预算等式，得到两种商品的最优数量。",
+    "steps": [
+      {
+        "text": "单调偏好使预算约束取等号；内点最优时边际效用之比等于价格比。",
+        "tex": "\\frac{MU_x}{MU_y}=\\frac{\\alpha y}{(1-\\alpha)x}=\\frac{p_x}{p_y}"
+      },
+      {
+        "text": "代入预算等式，得到按偏好权重分配支出。",
+        "tex": "x^*=\\alpha I/p_x,\\quad y^*=(1-\\alpha)I/p_y"
+      },
+      {
+        "text": "价格补偿实验保持原组合可负担，采用 Slutsky 补偿。",
+        "tex": "I^c=I+(p_x^{new}-p_x^{old})x_0"
+      }
+    ],
+    "definitions": "pᵧ=5，0<α<1。价格补偿页的原收入 I=120、原 pₓ=10；补偿预算用于另一个对照点，当前最优仍按120计算。可分商品，无储蓄选项。"
+  },
+  "production": {
+    "abstract": [
+      "Q(L)=k(aL-bL^2)",
+      "\\Delta Q_L=Q(L)-Q(L-1)"
+    ],
+    "numeric": [
+      "Q({{p:workers}})={{p:capacity}}(45\\times{{p:workers}}-5\\times{{p:workers}}^2)",
+      "\\Delta Q_L={{p:capacity}}(50-10\\times{{p:workers}})"
+    ],
+    "brief": "先代入人员数求总产量，再与少一人的产量相减，得到新增一人的贡献。",
+    "steps": [
+      {
+        "text": "固定设备倍率 k，比较不同劳动投入的总产量。",
+        "tex": "Q(L)=k(45L-5L^2)"
+      },
+      {
+        "text": "离散人数用差分计算边际产量；随着 L 增加，差分逐步减少。",
+        "tex": "\\Delta Q_L=k(50-10L)"
+      }
+    ],
+    "definitions": "L 为四小时窗口内人数，k 为设备产能倍率；仅在 L=0…4 范围使用此教学生产函数。"
+  },
+  "inputs": {
+    "abstract": [
+      "\\min_{L,K}wL+rK",
+      "\\bar Q=A\\sqrt{LK}"
+    ],
+    "numeric": [
+      "L^*=\\frac{ {{p:target}} }{20}\\sqrt{\\frac{ {{p:rent}} }{ {{p:wage}} }}={{m:劳动}}",
+      "K^*=\\frac{ {{p:target}} }{20}\\sqrt{\\frac{ {{p:wage}} }{ {{p:rent}} }}={{m:设备}}",
+      "C^*={{p:wage}}\\times{{m:劳动}}+{{p:rent}}\\times{{m:设备}}={{m:最低成本}}"
+    ],
+    "brief": "联立技术约束与切点条件 MPL/MPK=w/r，求最低成本投入组合。",
+    "steps": [
+      {
+        "text": "给定产量时，等产量线与等成本线相切。",
+        "tex": "\\frac{MPL}{MPK}=K/L=w/r"
+      },
+      {
+        "text": "切点条件给出 wL=rK，再代入产量约束。",
+        "tex": "L^*=\\frac{\\bar Q}{A}\\sqrt{r/w},\\quad K^*=\\frac{\\bar Q}{A}\\sqrt{w/r}"
+      },
+      {
+        "text": "代回成本函数得到最小成本。",
+        "tex": "C^*=2\\bar Q\\sqrt{wr}/A"
+      }
+    ],
+    "definitions": "A=20，可分投入，劳动与设备价格均为正；这是长期成本最小化。"
+  },
+  "shutdown": {
+    "abstract": [
+      "\\pi(\\bar Q)=(P-v)\\bar Q-F",
+      "\\pi(0)=-F"
+    ],
+    "numeric": [
+      "\\pi(100)=100({{p:price}}-{{p:variable}})-{{p:fixed}}={{m:采收损益}}",
+      "\\pi(0)=-{{p:fixed}}={{m:不采损益}}"
+    ],
+    "brief": "比较接单与不接单的损益；不可避免费用同时存在，决策由增量贡献决定。",
+    "steps": [
+      {
+        "text": "分别计算两个可行决策的利润。",
+        "tex": "\\pi(\\bar Q)-\\pi(0)=(P-v)\\bar Q"
+      },
+      {
+        "text": "价格高于可避免单位成本时接单更有利，等于时无差异。",
+        "tex": "P>v\\Rightarrow\\pi(\\bar Q)>\\pi(0)"
+      }
+    ],
+    "definitions": "固定订单100箱，F 本期不可避免，v 每箱可避免成本。只有接单/拒单两种数量选择。"
+  },
+  "policy": {
+    "abstract": [
+      "P_D=a-bQ,\\quad P_S=c+dQ",
+      "P_b-P_s=t"
+    ],
+    "numeric": [
+      "P_b=\\max\\{12+{{p:tax}}/2,{{p:floor}}\\}={{m:买方价格}}",
+      "P_s={{m:买方价格}}-{{p:tax}}={{m:卖方净价}}",
+      "Q=\\min\\{\\max(0,\\frac{20-{{m:买方价格}}}{0.1}),\\max(0,\\frac{ {{m:卖方净价}}-4}{0.1})\\}={{m:成交量}}"
+    ],
+    "brief": "先联立税楔与供需求无最低价约束的均衡，再检查最低价是否生效及短边成交量。",
+    "steps": [
+      {
+        "text": "无约束均衡：买方价格等于卖方价格加单位税。",
+        "tex": "a-bQ=c+dQ+t"
+      },
+      {
+        "text": "解得数量与两边价格。",
+        "tex": "Q^*=(a-c-t)/(b+d)"
+      },
+      {
+        "text": "有效最低价可能造成供过于求；无政府收购时由较少一边决定成交量。",
+        "tex": "P_b=\\max(P_b^*,\\underline P),\\quad Q=\\min(Q_D,Q_S)"
+      }
+    ],
+    "definitions": "a=20、c=4、b=d=0.1。最低价约束买方含税价格；不设政府收购。福利按最低成本供应者先成交。"
+  },
+  "monopoly": {
+    "abstract": [
+      "\\pi(Q)=(a-bQ-c)Q",
+      "MR=a-2bQ=MC=c"
+    ],
+    "numeric": [
+      "Q^*=\\frac{ {{p:a}}-{{p:cost}} }{10}={{m:最优数量}}",
+      "P^*={{p:a}}-5\\times{{m:最优数量}}={{m:最优价格}}",
+      "\\pi({{p:q}})=(\\max(0,{{p:a}}-5\\times{{p:q}})-{{p:cost}}){{p:q}}={{m:计划利润}}"
+    ],
+    "brief": "令边际收益等于边际成本求最优数量，再代回需求曲线求最优价格。",
+    "steps": [
+      {
+        "text": "收入等于价格乘数量，对数量求导。",
+        "tex": "R(Q)=aQ-bQ^2,\\quad MR=a-2bQ"
+      },
+      {
+        "text": "利润一阶条件给出候选解；二阶导为负保证最大值。",
+        "tex": "Q^*=(a-c)/(2b),\\quad\\pi^{\\prime\\prime}=-2b<0"
+      },
+      {
+        "text": "最优价格从需求曲线读取，当前计划量可以偏离最优。",
+        "tex": "P^*=a-bQ^*"
+      }
+    ],
+    "definitions": "b=5，边际成本c固定，无固定成本。当前滑条 q 为计划量，图中同时标出最优量。"
+  },
+  "tariff": {
+    "abstract": [
+      "C_A=pn,\\quad C_B=F+mn",
+      "(p-m)n=F"
+    ],
+    "numeric": [
+      "C_A=100\\times{{p:n}}={{m:按次费用}}",
+      "C_B={{p:fee}}+{{p:member}}\\times{{p:n}}={{m:会员费用}}"
+    ],
+    "brief": "比较相同服务次数下的两份总费用；令两者相等可求费用交点。",
+    "steps": [
+      {
+        "text": "将固定会员费和按次费用加总。",
+        "tex": "pn=F+mn"
+      },
+      {
+        "text": "当 p>m 时，交点次数为 F/(p−m)；若 p=m，则比较固定费用。",
+        "tex": "n^*=F/(p-m)\\quad(p>m)"
+      }
+    ],
+    "definitions": "按次方案 p=100 元；两方案质量和服务范围相同。交点是连续次数比较，实际次数为整数。"
+  },
+  "matrix": {
+    "abstract": [
+      "BR_i(s_j)=\\arg\\max_{s_i}\\pi_i(s_i,s_j)",
+      "s_i^*\\in BR_i(s_j^*)\\quad\\forall i"
+    ],
+    "numeric": [
+      "\\pi_A=\\begin{pmatrix}400&250\\\\500-{{p:promo}}&300-{{p:promo}}\\end{pmatrix}",
+      "\\pi_B=\\begin{pmatrix}400&500-{{p:promo}}\\\\250&300-{{p:promo}}\\end{pmatrix}"
+    ],
+    "brief": "逐列找A的最佳反应、逐行找B的最佳反应；双方最佳反应重合的格子就是纯策略纳什均衡。",
+    "steps": [
+      {
+        "text": "固定另一方的选择，比较本人两个收益，允许相等时有多个最佳反应。",
+        "tex": "\\pi_i(s_i^*,s_j)\\ge\\pi_i(s_i,s_j)"
+      },
+      {
+        "text": "同时满足双方不愿单独偏离的格子构成均衡。",
+        "tex": "s_A^*\\in BR_A(s_B^*),\\quad s_B^*\\in BR_B(s_A^*)"
+      }
+    ],
+    "definitions": "行是George、列是Maya，第一行/列不促销，第二行/列促销。额外成本仅扣促销一方。"
+  },
+  "cournot": {
+    "abstract": [
+      "P=a-b(q_1+q_2)",
+      "BR_i(q_j)=\\max\\{0,(a-c-bq_j)/(2b)\\}"
+    ],
+    "numeric": [
+      "BR_1=\\max\\{0,\\frac{ {{p:a}}-{{p:cost}}-2\\times{{p:rival}} }{4}\\}={{m:对给定数量的最佳反应}}",
+      "q_1^*=q_2^*=\\frac{ {{p:a}}-{{p:cost}} }{6}={{m:均衡每家数量}}"
+    ],
+    "brief": "分别对各自利润求一阶条件，联立两条最佳反应；对称成本下两家的均衡产量相同。",
+    "steps": [
+      {
+        "text": "固定对手产量，对本店利润求导。",
+        "tex": "\\pi_i=(a-bq_i-bq_j-c)q_i"
+      },
+      {
+        "text": "一阶条件给出最佳反应，非负约束用零边界处理。",
+        "tex": "a-c-2bq_i-bq_j=0"
+      },
+      {
+        "text": "联立并利用对称性，解得每家产量，再计算市场价格。",
+        "tex": "q_1^*=q_2^*=(a-c)/(3b),\\quad P^*=(a+2c)/3"
+      }
+    ],
+    "definitions": "b=2，同质产品，两家单位成本相同；对手计划滑条不等于均衡产量。"
+  },
+  "work": {
+    "abstract": [
+      "\\Delta\\pi_h=MRP_h-w",
+      "H=\\min\\{H^{desired},H^{available}\\}"
+    ],
+    "numeric": [
+      "\\Delta\\pi_{1,2,3}=60\\times{{p:demand}}-{{p:wage}}",
+      "\\Delta\\pi_4=20\\times{{p:demand}}-{{p:wage}}",
+      "H=\\min\\{ {{m:企业严格愿购工时}},{{p:available}}\\}={{m:本次安排}}"
+    ],
+    "brief": "先逐小时比较边际贡献和工资，再与劳动者愿意提供的时间上限取较小值。",
+    "steps": [
+      {
+        "text": "扣除非劳动成本后的边际贡献与新增工资相比。",
+        "tex": "MRP_h>w"
+      },
+      {
+        "text": "仅计严格正贡献工时，相等时本实验不自动安排；再检查自愿时间上限。",
+        "tex": "H=\\min(\\#\\{h:MRP_h>w\\},H^{available})"
+      }
+    ],
+    "definitions": "前四小时贡献基数60、60、60、20元，乘订单倍率。"
+  },
+  "laborMarket": {
+    "abstract": [
+      "w_D=A-bL,\\quad w_S=B+dL",
+      "w_D=w_S"
+    ],
+    "numeric": [
+      "L^*=\\frac{ {{p:demand}}-{{p:supply}} }{4}={{m:总工时}}",
+      "w^*=\\frac{ {{p:demand}}+{{p:supply}} }{2}={{m:工资}}"
+    ],
+    "brief": "联立劳动需求与供给，解出工时，再代回求均衡工资。",
+    "steps": [
+      {
+        "text": "在相同工资下供需工时相等。",
+        "tex": "A-bL=B+dL"
+      },
+      {
+        "text": "移项解数量，再求价格。",
+        "tex": "L^*=(A-B)/(b+d),\\quad w^*=B+dL^*"
+      }
+    ],
+    "definitions": "b=d=2，工资单位元/小时，L为市场总工时；无搜索摩擦或最低工资。"
+  },
+  "risk": {
+    "abstract": [
+      "E[L]=pD",
+      "CE=\\frac{\\ln(1-p+pe^{aD})}{a}"
+    ],
+    "numeric": [
+      "E[L]=({{p:prob}}/100)\\times{{p:loss}}={{m:期望维修支出}}",
+      "CE=\\frac{\\ln[1-{{p:prob}}/100+({{p:prob}}/100)e^{({{p:aversion}}/1000){{p:loss}}}]}{ {{p:aversion}}/1000 }\\quad(a>0)",
+      "CE={{m:确定性等价损失}},\\quad CE-E[L]={{m:风险溢价}}"
+    ],
+    "brief": "将不确定损失的期望效用等同于确定损失的效用，求确定性等价；风险中性时取极限。",
+    "steps": [
+      {
+        "text": "使用常绝对风险厌恶效用，令两种财富安排的效用相同。",
+        "tex": "u(W)=-e^{-aW},\\quad u(W-CE)=E[u(W-L)]"
+      },
+      {
+        "text": "消去共同的财富项并取对数。",
+        "tex": "e^{aCE}=1-p+pe^{aD}"
+      },
+      {
+        "text": "a趋近零时采用风险中性极限，避免除零。",
+        "tex": "\\lim_{a\\to0}CE=pD"
+      }
+    ],
+    "definitions": "概率滑条为百分数；厌恶系数每千元，a=滑条/1000。a=0时主公式的比值不使用，CE=pD；保障费另与CE比较。"
+  },
+  "care": {
+    "abstract": [
+      "B_{private}=(p_0-p_1)D(1-s)",
+      "B_{social}=(p_0-p_1)D"
+    ],
+    "numeric": [
+      "B_{private}=(0.2-0.05)3000(1-{{p:cover}}/100)={{m:私人减少损失}}",
+      "B_{private}-C={{m:私人减少损失}}-{{p:careCost}}"
+    ],
+    "brief": "比较维护减少的自担损失与维护成本，再与总资源收益比较。",
+    "steps": [
+      {
+        "text": "维护降低损失概率，减少的预期总损失为概率差乘损失额。",
+        "tex": "\\Delta E[L]=(p_0-p_1)D"
+      },
+      {
+        "text": "使用者只承担未受保障的部分，私人激励随保障比例提高而减弱。",
+        "tex": "\\text{维护有严格私人收益}\\iff B_{private}>C"
+      }
+    ],
+    "definitions": "p₀=20%、p₁=5%、D=3000元。保障比例s；风险中性、保费固定、维护行为不可观察。"
+  },
+  "externality": {
+    "abstract": [
+      "MB=a-bQ,\\quad MPC=c+dQ",
+      "MSC=MPC+h"
+    ],
+    "numeric": [
+      "Q_p=\\max(0,\\frac{80-{{p:fee}}}{4})={{m:私人选择量}}",
+      "Q_s=\\max(0,\\frac{80-{{p:damage}}}{4})={{m:社会有效量}}"
+    ],
+    "brief": "私人选择联立 MB=MPC+收费；社会有效量联立 MB=MSC。",
+    "steps": [
+      {
+        "text": "私人决策把自己承担的收费加入成本。",
+        "tex": "a-bQ=c+dQ+t"
+      },
+      {
+        "text": "社会决策另计边际外部损害。",
+        "tex": "a-bQ=c+dQ+h"
+      },
+      {
+        "text": "若收费等于边际损害，两个数量条件一致。",
+        "tex": "t=h\\Rightarrow Q_p=Q_s"
+      }
+    ],
+    "definitions": "a=100、c=20、b=d=2，h为每单位外部损害。收费是转移，外部损害是福利损失。"
+  },
+  "commons": {
+    "abstract": [
+      "B_{light}=Nb,\\quad V_{pledge}=nb",
+      "Q_{water}=Nq"
+    ],
+    "numeric": [
+      "B_{light}-C=30\\times{{p:benefit}}-{{p:cost}}={{m:照明净收益}}",
+      "\\text{筹资缺口}=\\max(0,{{p:cost}}-{{p:pledges}}\\times{{p:benefit}})={{m:筹资缺口}}",
+      "Q_{water}=30\\times{{p:water}}={{m:取水需求}}"
+    ],
+    "brief": "公共照明比较总估值与资源成本，再单独核对自愿筹资；有限水池按总取水需求检查容量。",
+    "steps": [
+      {
+        "text": "公共品由多户共同享用，收益加总。",
+        "tex": "\\sum_i B_i\\ge C"
+      },
+      {
+        "text": "社会收益与自愿付款是不同的量，筹资可能仍不足。",
+        "tex": "\\text{缺口}=\\max(0,C-nb)"
+      },
+      {
+        "text": "竞争性资源有容量约束。",
+        "tex": "\\text{超额需求}=\\max(0,Nq-\\bar W)"
+      }
+    ],
+    "definitions": "N=30户，水池容量60桶；照明项目为离散选择。"
+  },
+  "allocation": {
+    "abstract": [
+      "X_A+X_B=\\bar X,\\quad Y_A+Y_B=\\bar Y",
+      "U_i=\\sqrt{X_iY_i}"
+    ],
+    "numeric": [
+      "U_A=\\sqrt{ {{p:x}}\\times{{p:y}} }={{m:A效用}}",
+      "U_B=\\sqrt{(10-{{p:x}})(10-{{p:y}})}={{m:B效用}}"
+    ],
+    "brief": "先核对资源约束，再比较双方各自效用；内点有效配置满足双方边际替代率相等。",
+    "steps": [
+      {
+        "text": "以A获得的商品数量确定B剩余的数量。",
+        "tex": "X_B=\\bar X-X_A,\\quad Y_B=\\bar Y-Y_A"
+      },
+      {
+        "text": "内点有效配置消除了双方继续交换的共同获益空间。",
+        "tex": "MRS_A=Y_A/X_A=MRS_B=Y_B/X_B"
+      },
+      {
+        "text": "两种商品总量同为10时，契约曲线是对角线；帕累托改进还须比较原效用。",
+        "tex": "Y_A=X_A,\\quad U_A\\ge4,\\ U_B\\ge4"
+      }
+    ],
+    "definitions": "原配置A(8,2)、B(2,8)，效用均4；至少一方严格提高才为严格帕累托改进。"
+  },
+  "feedback": {
+    "abstract": [
+      "Q_{D1}=A+s-bP_1+kP_2",
+      "Q_{D2}=A-bP_2+kP_1,\\quad Q_{Si}=dP_i"
+    ],
+    "numeric": [
+      "P_1=\\frac{8(60+{{p:shock}})+60\\times{{p:coupling}}}{64-{{p:coupling}}^2}={{m:市场一价格}}",
+      "P_2=\\frac{480+{{p:coupling}}(60+{{p:shock}})}{64-{{p:coupling}}^2}={{m:市场二价格}}"
+    ],
+    "brief": "分别令两个市场供需相等，联立两元一次方程求价格，再由供给曲线计算数量。",
+    "steps": [
+      {
+        "text": "每个市场都满足需求等于供给。",
+        "tex": "(b+d)P_1-kP_2=A+s"
+      },
+      {
+        "text": "第二个市场提供另一条方程。",
+        "tex": "-kP_1+(b+d)P_2=A"
+      },
+      {
+        "text": "消元求两个价格；当前参数下行列式为正，解唯一。",
+        "tex": "\\det=(b+d)^2-k^2>0"
+      }
+    ],
+    "definitions": "A=60、b=d=4。k为替代需求联系；部分均衡对照将另一市场价格固定在同参数无冲击基准。"
+  },
+  "framing": {
+    "abstract": [
+      "P_{total}=P_{base}+P_{extra}"
+    ],
+    "numeric": [
+      "P_{total}={{p:base}}+{{p:extra}}={{m:完整总价}}"
+    ],
+    "brief": "将所有必付项目加总，再比较服务、时点和风险相同的两份报价。",
+    "steps": [
+      {
+        "text": "拆分收费与一口价按相同的总价口径比较。",
+        "tex": "P_{split}=P_{base}+P_{extra}=P_{bundle}"
+      }
+    ],
+    "definitions": "单位：元。这里比较费用呈现，不据此推算心理偏误概率。"
+  }
+}

@@ -1,0 +1,4 @@
+Willow Creek exterior v3, composed for EconLab.
+Building, park and planter concepts: generated for this project with the built-in image generation tool and approved in the project conversation.
+Selected trees, municipal utility and community building sprites: purchased Modern Exteriors by LimeZu, https://limezu.itch.io/modernexteriors . Original license continues to apply.
+This is an integrated game scene, not a redistributable standalone LimeZu asset pack.

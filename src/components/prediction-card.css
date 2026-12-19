@@ -1,0 +1,48 @@
+
+.bread-choice{--ink:#233f35;--accent:#25634e;position:fixed;inset:50% auto auto 50%;margin:0;transform:translate(-50%,-50%) scale(var(--card-scale));width:944px;height:548px;max-width:none;max-height:none;box-sizing:border-box;border:1px solid #c4d1c1;border-radius:18px;padding:0;background:#fffef8;color:var(--ink);box-shadow:0 18px 68px #102b2670;font:16px/1.5 system-ui,"PingFang SC",sans-serif;overflow:hidden}
+.bread-choice::backdrop{background:#142a23a6}
+.bread-choice[open]{display:flex;flex-direction:column}
+.bread-choice header{display:flex;align-items:center;justify-content:space-between;padding:15px 22px 15px 26px;min-height:76px;border-bottom:1px solid #dde4d9;gap:20px}
+.bread-choice h2,.bread-choice h3,.bread-choice p{margin:0;color:var(--ink)}
+.bread-choice h2{outline:none;font-weight:650;font-size:22px;line-height:1.45;letter-spacing:0}
+.bread-choice h3{font-size:23px;font-weight:650;line-height:1.45}
+.bread-choice button{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;background:#fffef9;color:var(--ink);border:1px solid #c6d3c6;border-radius:8px;padding:8px 9px;font:inherit;white-space:nowrap;line-height:1.35}
+.bread-choice button:focus-visible,.bread-choice input:focus-visible{outline:3px solid #bb8942;outline-offset:3px}
+.bread-choice button:hover:enabled{background:#e8f0e8;border-color:#739e88}
+.bread-choice button.bread-close{border:none;background:transparent;flex-shrink:0}
+.bread-body{display:grid;flex:1;min-height:0;grid-template-columns:59% 41%}
+.bread-model{display:grid;grid-template-rows:26px minmax(0,1fr) 78px;gap:6px;padding:13px 20px 14px 22px;min-height:0;border-right:1px solid #dce3d6}
+.bread-figure{min-height:0}
+.bread-legend{display:flex;align-items:center;justify-content:center;gap:23px;font-size:14px;color:#246955}
+.bread-legend span{display:flex;gap:7px;align-items:center}
+.bread-legend span:before{content:'';width:21px;border-top:3px solid}
+.bread-legend span:nth-child(2){color:#a3572d}
+.bread-legend span:last-child{color:#677b73}
+.bread-legend span:last-child:before{border-top:2px dashed}
+.bread-adjust,.bread-totals{border-top:1px solid #dae3d9;padding:10px 6px 0}
+.bread-adjust.inactive{color:#74827c}
+.bread-adjust label,.bread-adjust>div,.bread-totals{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.bread-adjust b,.bread-totals b{font-variant-numeric:tabular-nums;color:var(--accent)}
+.bread-adjust>div{margin-top:5px}
+.bread-adjust input{flex:1;min-width:0;accent-color:var(--accent);cursor:pointer}
+.bread-adjust button{border:none;background:transparent;font-size:14px;padding:4px 0}
+.bread-totals>div{flex:1;display:grid;gap:2px;padding-left:10px}
+.bread-totals span,.bread-original{font-size:15px;color:#62776b}
+.bread-totals b{font-size:19px}
+.bread-guess{display:flex;flex-direction:column;gap:20px;background:#f3f6ef;padding:26px 25px;min-height:0}
+.bread-guess fieldset{margin:0;padding:0;border:0;min-width:0}
+.bread-guess legend{margin-bottom:8px;font-size:17px;font-weight:600}
+.bread-guess fieldset>div{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.bread-guess fieldset button{height:48px;padding:8px;font-size:16px}
+.bread-guess fieldset button[aria-pressed=true],.bread-choice .bread-next{background:var(--accent);border-color:var(--accent);color:white;opacity:1}
+.bread-guess fieldset button[aria-pressed=true]:hover:enabled,.bread-choice .bread-next:hover:enabled{background:#1c513f;color:white}
+.bread-guess .bread-prompt{color:#5c7465;font-size:15px;line-height:1.5}
+.bread-choice .bread-next{min-height:46px;font-weight:600;margin-top:auto;width:100%}
+.bread-choice button:disabled{cursor:default}
+.bread-choice .bread-next:disabled{background:#dee7de;border-color:#d4dfd3;color:#62766a;opacity:1}
+.bread-answer{gap:24px}
+.bread-original{padding-bottom:16px;border-bottom:1px solid #d1ded1}
+.bread-verdict{display:block;font-size:15px;color:#587060;margin-bottom:7px}
+.bread-answer h3{color:#1b5e47;font-size:25px}
+.bread-answer p{font-size:18px;line-height:1.8}
+.bread-answer p.bread-error{color:#973f23;font-size:14px}

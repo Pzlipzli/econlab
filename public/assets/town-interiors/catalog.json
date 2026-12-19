@@ -1,0 +1,662 @@
+{
+  "sofa-blue": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      16,
+      1152,
+      64,
+      1184
+    ],
+    "width": 48,
+    "height": 27
+  },
+  "sofa-cream": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      64,
+      1152,
+      112,
+      1184
+    ],
+    "width": 48,
+    "height": 27
+  },
+  "sofa-ochre": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      112,
+      1152,
+      144,
+      1184
+    ],
+    "width": 32,
+    "height": 26
+  },
+  "armchair": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      16,
+      1184,
+      32,
+      1216
+    ],
+    "width": 16,
+    "height": 28
+  },
+  "bookcase": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      160,
+      1088,
+      192,
+      1120
+    ],
+    "width": 32,
+    "height": 26
+  },
+  "bookcase-wide": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      192,
+      1088,
+      224,
+      1120
+    ],
+    "width": 32,
+    "height": 26
+  },
+  "desk": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      32,
+      784,
+      64,
+      816
+    ],
+    "width": 28,
+    "height": 25
+  },
+  "desk-wood": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      64,
+      784,
+      96,
+      816
+    ],
+    "width": 28,
+    "height": 25
+  },
+  "wardrobe": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      112,
+      768,
+      144,
+      816
+    ],
+    "width": 27,
+    "height": 39
+  },
+  "wardrobe-white": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      144,
+      784,
+      176,
+      816
+    ],
+    "width": 27,
+    "height": 27
+  },
+  "plant": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      192,
+      720,
+      208,
+      752
+    ],
+    "width": 14,
+    "height": 23
+  },
+  "palm": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      224,
+      704,
+      240,
+      736
+    ],
+    "width": 12,
+    "height": 31
+  },
+  "coffee-table": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      112,
+      208,
+      144,
+      240
+    ],
+    "width": 27,
+    "height": 21
+  },
+  "table": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      16,
+      160,
+      48,
+      208
+    ],
+    "width": 32,
+    "height": 37
+  },
+  "chair": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      32,
+      336,
+      48,
+      368
+    ],
+    "width": 16,
+    "height": 26
+  },
+  "chair-green": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      0,
+      608,
+      16,
+      624
+    ],
+    "width": 14,
+    "height": 7
+  },
+  "dining-chair": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      80,
+      336,
+      96,
+      368
+    ],
+    "width": 14,
+    "height": 22
+  },
+  "rug-red": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      112,
+      240,
+      176,
+      288
+    ],
+    "width": 60,
+    "height": 40
+  },
+  "rug-blue": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      208,
+      176,
+      240,
+      240
+    ],
+    "width": 28,
+    "height": 60
+  },
+  "shelf-food": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      80,
+      224,
+      112,
+      256
+    ],
+    "width": 32,
+    "height": 32
+  },
+  "fridge-shop": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      32,
+      288,
+      96,
+      336
+    ],
+    "width": 64,
+    "height": 32
+  },
+  "mailboxes": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      16,
+      256,
+      80,
+      288
+    ],
+    "width": 63,
+    "height": 25
+  },
+  "bench": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      128,
+      288,
+      176,
+      320
+    ],
+    "width": 48,
+    "height": 26
+  },
+  "window": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      112,
+      384,
+      144,
+      416
+    ],
+    "width": 25,
+    "height": 20
+  },
+  "window-curtain": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      64,
+      384,
+      112,
+      416
+    ],
+    "width": 35,
+    "height": 25
+  },
+  "painting": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      64,
+      208,
+      96,
+      224
+    ],
+    "width": 13,
+    "height": 7
+  },
+  "map": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      160,
+      1056,
+      192,
+      1088
+    ],
+    "width": 32,
+    "height": 19
+  },
+  "school-desk": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      32,
+      576,
+      64,
+      608
+    ],
+    "width": 32,
+    "height": 21
+  },
+  "school-chair": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      32,
+      608,
+      48,
+      624
+    ],
+    "width": 13,
+    "height": 15
+  },
+  "blackboard": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      208,
+      640,
+      240,
+      672
+    ],
+    "width": 28,
+    "height": 23
+  },
+  "globe": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      208,
+      576,
+      224,
+      608
+    ],
+    "width": 13,
+    "height": 21
+  },
+  "filing": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      192,
+      640,
+      208,
+      672
+    ],
+    "width": 15,
+    "height": 31
+  },
+  "cabinet": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      144,
+      816,
+      176,
+      848
+    ],
+    "width": 32,
+    "height": 28
+  },
+  "lamp": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      176,
+      848,
+      192,
+      880
+    ],
+    "width": 15,
+    "height": 24
+  },
+  "tv": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      64,
+      1088,
+      96,
+      1120
+    ],
+    "width": 32,
+    "height": 32
+  },
+  "sideboard": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      32,
+      816,
+      64,
+      848
+    ],
+    "width": 30,
+    "height": 18
+  },
+  "sideboard-cream": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      64,
+      816,
+      96,
+      848
+    ],
+    "width": 30,
+    "height": 18
+  },
+  "nightstand": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      0,
+      944,
+      16,
+      976
+    ],
+    "width": 16,
+    "height": 20
+  },
+  "fruit-basket": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      16,
+      848,
+      32,
+      880
+    ],
+    "width": 14,
+    "height": 18
+  },
+  "vegetable-basket": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      0,
+      848,
+      16,
+      880
+    ],
+    "width": 15,
+    "height": 17
+  },
+  "flower-basket": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      32,
+      848,
+      48,
+      880
+    ],
+    "width": 14,
+    "height": 18
+  },
+  "table-lamp": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      224,
+      816,
+      240,
+      848
+    ],
+    "width": 12,
+    "height": 17
+  },
+  "pot-plant": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      176,
+      720,
+      192,
+      752
+    ],
+    "width": 9,
+    "height": 24
+  },
+  "mirror": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      48,
+      1056,
+      64,
+      1088
+    ],
+    "width": 16,
+    "height": 22
+  },
+  "bookcase-oak": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      224,
+      1088,
+      256,
+      1120
+    ],
+    "width": 32,
+    "height": 26
+  },
+  "side-chair": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      192,
+      992,
+      208,
+      1024
+    ],
+    "width": 12,
+    "height": 22
+  },
+  "rug-green": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      0,
+      672,
+      48,
+      704
+    ],
+    "width": 43,
+    "height": 28
+  },
+  "rug-gold": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      48,
+      672,
+      96,
+      704
+    ],
+    "width": 48,
+    "height": 28
+  },
+  "noticeboard": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      0,
+      656,
+      32,
+      672
+    ],
+    "width": 26,
+    "height": 13
+  },
+  "wall-art": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      0,
+      1136,
+      16,
+      1152
+    ],
+    "width": 13,
+    "height": 9
+  },
+  "books-papers": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      208,
+      448,
+      240,
+      480
+    ],
+    "width": 28,
+    "height": 23
+  },
+  "basket": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      0,
+      1056,
+      16,
+      1088
+    ],
+    "width": 15,
+    "height": 16
+  },
+  "wastebasket": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      0,
+      1088,
+      16,
+      1120
+    ],
+    "width": 15,
+    "height": 16
+  },
+  "cup": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      176,
+      192,
+      192,
+      208
+    ],
+    "width": 9,
+    "height": 8
+  },
+  "plate": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      176,
+      208,
+      192,
+      224
+    ],
+    "width": 9,
+    "height": 9
+  },
+  "display-cabinet": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      0,
+      720,
+      32,
+      768
+    ],
+    "width": 26,
+    "height": 37
+  },
+  "floor-wood": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      176,
+      208,
+      192,
+      224
+    ],
+    "width": 16,
+    "height": 16
+  },
+  "floor-light": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      176,
+      112,
+      192,
+      128
+    ],
+    "width": 16,
+    "height": 16
+  },
+  "floor-tile": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      176,
+      144,
+      192,
+      160
+    ],
+    "width": 16,
+    "height": 16
+  },
+  "floor-carpet": {
+    "source": "LimeZu Modern Interiors Free v2.2",
+    "crop": [
+      224,
+      80,
+      240,
+      96
+    ],
+    "width": 16,
+    "height": 16
+  }
+}

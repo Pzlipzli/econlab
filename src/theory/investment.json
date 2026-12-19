@@ -1,0 +1,524 @@
+{
+  "claims": {
+    "abstract": [
+      "D_{paid}=\\min(V,D)",
+      "E=\\max(V-D,0)"
+    ],
+    "numeric": [
+      "D_{paid}=\\min({{p:cash}},{{p:promised}})={{m:债权实际收到}}",
+      "E=\\max({{p:cash}}-{{p:promised}},0)={{m:股权剩余}}"
+    ],
+    "steps": [
+      {
+        "text": "先按债权优先顺序支付，股权取得清偿债务后的剩余。"
+      },
+      {
+        "text": "逐状态检查资源守恒。",
+        "tex": "V=D_{paid}+E"
+      },
+      {
+        "text": "债权的未偿部分为承诺金额与实收金额之差。",
+        "tex": "Loss_D=D-D_{paid}"
+      }
+    ],
+    "definitions": "V为可分配现金，D为应付债券本息；单位元，无其他担保与清算费。",
+    "brief": "先按债权优先顺序支付，股权取得清偿债务后的剩余。"
+  },
+  "transfer": {
+    "abstract": [
+      "\\sum_i\\Delta Cash_i=0"
+    ],
+    "numeric": [
+      "\\Delta Cash_{buyer}=-{{p:amount}}",
+      "\\Delta Cash_{receiver}={{p:amount}}"
+    ],
+    "steps": [
+      {
+        "text": "先识别交易对象：新发行付给发行人，二级转让付给原持有人。"
+      },
+      {
+        "text": "新发行同时增加发行人的现金与债务；二级转让改变持有人，发行人的债务不变。"
+      },
+      {
+        "text": "现金与证券同步交割，逐主体的现金变动加总为零。"
+      }
+    ],
+    "definitions": "无交易费、无应计利息；primary=0为转让，1为新发行。",
+    "brief": "先识别交易对象：新发行付给发行人，二级转让付给原持有人。"
+  },
+  "orders": {
+    "abstract": [
+      "q_1=\\min(q,n_1)",
+      "Cost=P_1q_1+P_2q_2"
+    ],
+    "numeric": [
+      "q_1=\\min({{p:quantity}},20)",
+      "Cost=100\\min({{p:quantity}},20)+102(1-{{p:type}})\\min(30,\\max({{p:quantity}}-20,0))"
+    ],
+    "steps": [
+      {
+        "text": "沿卖盘从最低报价开始成交，再受限价和可售数量约束。"
+      },
+      {
+        "text": "市价单可继续使用第二档；限价100元时第二档为零。",
+        "tex": "q_2=\\begin{cases}\\min(30,\\max(q-20,0))&market\\\\0&limit\\ 100\\end{cases}"
+      },
+      {
+        "text": "未成交部分保留，不为它扣款。",
+        "tex": "q_{pending}=q-q_1-q_2"
+      }
+    ],
+    "definitions": "卖盘100元20股、102元30股；type=0市价单，1为限价100元。",
+    "brief": "沿卖盘从最低报价开始成交，再受限价和可售数量约束。"
+  },
+  "nav": {
+    "abstract": [
+      "NAV=(A-L)/N",
+      "Premium=P/NAV-1"
+    ],
+    "numeric": [
+      "NAV=({{p:assets}}-10000)/10000={{m:每份净值}}",
+      "Premium=100({{p:quote}}/{{m:每份净值}}-1)={{m:报价折溢价}}\\%"
+    ],
+    "steps": [
+      {
+        "text": "资产减负债得到基金净资产，再除以份额数。"
+      },
+      {
+        "text": "报价与每份净值比较得到折溢价；基金费用在独立收益比较中扣除。"
+      },
+      {
+        "text": "本实验净收益采用小费率近似。",
+        "tex": "r_{net}\\approx r_{gross}-f"
+      }
+    ],
+    "definitions": "负债10,000元，份额10,000，毛年回报6%；折溢价与费率按百分数显示。",
+    "brief": "资产减负债得到基金净资产，再除以份额数。"
+  },
+  "moments": {
+    "abstract": [
+      "\\mu=pr_g+(1-p)r_b",
+      "\\sigma=\\sqrt{p(r_g-\\mu)^2+(1-p)(r_b-\\mu)^2}"
+    ],
+    "numeric": [
+      "\\mu=\\frac{{{p:prob}}}{100}({{p:good}})+(1-\\frac{{{p:prob}}}{100})({{p:bad}})={{m:一年预期收益}}\\%",
+      "\\sigma=\\sqrt{\\frac{{{p:prob}}}{100}({{p:good}}-{{m:一年预期收益}})^2+(1-\\frac{{{p:prob}}}{100})({{p:bad}}-{{m:一年预期收益}})^2}"
+    ],
+    "steps": [
+      {
+        "text": "先按情景概率计算收益均值，再以偏离均值的平方计算方差。"
+      },
+      {
+        "text": "标准差为方差的平方根，和收益率使用相同单位。"
+      },
+      {
+        "text": "指定先好后坏的两年财富是复利路径，区别于一年预期收益。",
+        "tex": "W_2=W_0(1+r_g)(1+r_b),\\quad CAGR=(W_2/W_0)^{1/2}-1"
+      }
+    ],
+    "definitions": "p为好情景概率；均值和标准差用百分数数值计算，两年初始财富100元。",
+    "brief": "先按情景概率计算收益均值，再以偏离均值的平方计算方差。"
+  },
+  "portfolio": {
+    "abstract": [
+      "\\mu_p=w\\mu_A+(1-w)\\mu_B",
+      "\\sigma_p^2=w^2\\sigma_A^2+(1-w)^2\\sigma_B^2+2w(1-w)\\rho\\sigma_A\\sigma_B"
+    ],
+    "numeric": [
+      "\\mu_p=\\frac{{{p:weight}}}{100}8+(1-\\frac{{{p:weight}}}{100})12={{m:组合预期收益}}\\%",
+      "\\sigma_p=\\sqrt{100(\\frac{{{p:weight}}}{100})^2+400(1-\\frac{{{p:weight}}}{100})^2+400\\times({{p:rho}})\\frac{{{p:weight}}}{100}(1-\\frac{{{p:weight}}}{100})}"
+    ],
+    "steps": [
+      {
+        "text": "组合均值为加权平均；组合风险还取决于两资产的协方差。"
+      },
+      {
+        "text": "对方差关于w求导并令其为零，得到最小方差权重，再限制在不卖空区间。",
+        "tex": "w_{min}=\\operatorname{clip}_{[0,1]}\\frac{\\sigma_B^2-\\rho\\sigma_A\\sigma_B}{\\sigma_A^2+\\sigma_B^2-2\\rho\\sigma_A\\sigma_B}"
+      },
+      {
+        "text": "本实验的最低风险权重为：",
+        "tex": "w_{min}=\\operatorname{clip}_{[0,1]}\\frac{400-200\\rho}{500-400\\rho}"
+      },
+      {
+        "text": "同样风险下预期收益更高的一支是有效部分。"
+      }
+    ],
+    "definitions": "A均值8%、标准差10%；B均值12%、标准差20%；w为A权重，禁止卖空。",
+    "brief": "组合均值为加权平均；组合风险还取决于两资产的协方差。"
+  },
+  "allocation": {
+    "abstract": [
+      "E(r_c)=r_f+y[E(r_R)-r_f]",
+      "\\sigma_c=y\\sigma_R"
+    ],
+    "numeric": [
+      "E(r_c)={{p:safe}}+\\frac{{{p:risky}}}{100}(10-{{p:safe}})={{m:预期收益}}\\%",
+      "\\sigma_c=15\\frac{{{p:risky}}}{100}={{m:标准差}}\\%"
+    ],
+    "steps": [
+      {
+        "text": "安全资产的方差为零，收益按资金权重平均，风险只来自风险资产部分。"
+      },
+      {
+        "text": "消去风险资产比例y，可得资本配置线。",
+        "tex": "E(r_c)=r_f+\\frac{E(r_R)-r_f}{\\sigma_R}\\sigma_c"
+      },
+      {
+        "text": "个体最优配置还需要偏好和约束；这条线本身给出可行选择。"
+      }
+    ],
+    "definitions": "风险组合均值10%、标准差15%，0≤y≤1，不借款。",
+    "brief": "安全资产的方差为零，收益按资金权重平均，风险只来自风险资产部分。"
+  },
+  "capm": {
+    "abstract": [
+      "E(r_i)=r_f+\\beta_i[E(r_M)-r_f]",
+      "\\beta_i=\\operatorname{Cov}(r_i,r_M)/\\sigma_M^2"
+    ],
+    "numeric": [
+      "E(r_i)=3+{{p:beta}}({{p:market}}-3)={{m:CAPM要求收益}}\\%",
+      "\\sigma_i=\\sqrt{(15\\times{{p:beta}})^2+{{p:unique}}^2}={{m:总标准差}}\\%"
+    ],
+    "steps": [
+      {
+        "text": "CAPM均衡中，资产要求的风险补偿与其市场β成正比。"
+      },
+      {
+        "text": "将无风险回报与市场风险溢价代入证券市场线，得到当前要求回报。"
+      },
+      {
+        "text": "在单指数分解且残差与市场不相关时，总方差包含两部分。",
+        "tex": "\\sigma_i^2=\\beta_i^2\\sigma_M^2+\\sigma_{\\epsilon i}^2"
+      },
+      {
+        "text": "独有风险改变总波动；给定β时，它不改变CAPM要求回报。"
+      }
+    ],
+    "definitions": "无风险回报3%、市场标准差15%；所有回报与标准差按百分数显示。",
+    "brief": "CAPM均衡中，资产要求的风险补偿与其市场β成正比。"
+  },
+  "factors": {
+    "abstract": [
+      "E(r_i)=r_f+\\sum_j\\beta_{ij}\\lambda_j"
+    ],
+    "numeric": [
+      "E(r_i)=3+5\\times{{p:beta1}}+{{p:premium2}}\\times{{p:beta2}}={{m:模型要求收益}}\\%"
+    ],
+    "steps": [
+      {
+        "text": "把每个共同风险暴露乘以对应风险价格，再加无风险回报。"
+      },
+      {
+        "text": "APT的定价约束依赖充分分散及可交易条件；相同风险暴露的组合受到无套利约束。"
+      },
+      {
+        "text": "有卖空限制或明显残余风险时，模型价差不直接构成可实现的无风险利润。"
+      }
+    ],
+    "definitions": "无风险回报3%，市场因子风险价格5个百分点；第二因子价格可为负。",
+    "brief": "把每个共同风险暴露乘以对应风险价格，再加无风险回报。"
+  },
+  "information": {
+    "abstract": [],
+    "numeric": [],
+    "steps": [
+      {
+        "text": "信息集合依次扩展：历史交易信息、全部公开信息、包含私人信息。"
+      },
+      {
+        "text": "弱式、半强式、强式分别对应这些信息集合；先判断待检验消息是否在集合中。"
+      },
+      {
+        "text": "范围匹配后，再检查消息时点、风险基准、成本和完整样本。"
+      }
+    ],
+    "definitions": "本页是理论范围判断，不据此估计或证明有效性。",
+    "brief": "信息集合依次扩展：历史交易信息、全部公开信息、包含私人信息。",
+    "qualitative": true
+  },
+  "costs": {
+    "abstract": [
+      "r_{net}\\approx r_{gross}-c"
+    ],
+    "numeric": [
+      "r_{net}\\approx{{p:gross}}-{{p:cost}}={{m:近似净优势}}\\%"
+    ],
+    "steps": [
+      {
+        "text": "把毛优势和往返费用换算到同一本金、同一期限，再相减。"
+      },
+      {
+        "text": "净优势为正仍依赖毛收益估计是否可靠；交易频率增加会重复发生费用。"
+      }
+    ],
+    "definitions": "小额费用近似，不含税，输入以百分数表示。",
+    "brief": "把毛优势和往返费用换算到同一本金、同一期限，再相减。"
+  },
+  "event": {
+    "abstract": [
+      "HPR=\\frac{P_s-P_b+D}{P_b}",
+      "r_{net}\\approx100HPR-c"
+    ],
+    "numeric": [
+      "r_{gross}=100(\\frac{{{m:第6期卖出报价}}}{{{m:买入报价}}}-1)={{m:持有毛收益}}\\%",
+      "r_{net}={{m:持有毛收益}}-{{p:cost}}={{m:近似净收益}}\\%"
+    ],
+    "steps": [
+      {
+        "text": "先按选定的公告后买入时点读取实际可买价格，再使用第6期的卖价。"
+      },
+      {
+        "text": "无分红时，价差除以买价得到持有期毛收益，再扣往返成本。"
+      },
+      {
+        "text": "公告之前发生的涨幅不属于公告后买入者的收益。"
+      }
+    ],
+    "definitions": "D=0，t=0为公告，t=6出售；横坐标显示t+2。三条价格路径为合成示意。",
+    "brief": "先按选定的公告后买入时点读取实际可买价格，再使用第6期的卖价。"
+  },
+  "reference": {
+    "abstract": [
+      "x=W-R",
+      "v(x)=\\begin{cases}x^\\alpha&x\\ge0\\\\-\\lambda(-x)^\\alpha&x<0\\end{cases}"
+    ],
+    "numeric": [
+      "x={{p:wealth}}-{{p:reference}}={{m:相对参考点变化}}",
+      "v(x)=\\begin{cases}({{p:wealth}}-{{p:reference}})^{0.88}&{{p:wealth}}\\ge{{p:reference}}\\\\-{{p:lambda}}({{p:reference}}-{{p:wealth}})^{0.88}&{{p:wealth}}<{{p:reference}}\\end{cases}"
+    ],
+    "steps": [
+      {
+        "text": "先以终值减参考点，判断进入收益区还是损失区。"
+      },
+      {
+        "text": "在对应分支代入曲率与损失权重；改变参考点不改变客观财富。"
+      }
+    ],
+    "definitions": "α=0.88，价值是模型单位，财富与参考点是元。",
+    "brief": "先以终值减参考点，判断进入收益区还是损失区。"
+  },
+  "arbitrage": {
+    "abstract": [
+      "E=P-B-c",
+      "m=E/P"
+    ],
+    "numeric": [
+      "E={{p:price}}-40-{{p:interest}}={{m:当前权益}}",
+      "P_{min}=\\frac{40+{{p:interest}}}{1-{{p:margin}}/100}={{m:维持权益对应价格门槛}}"
+    ],
+    "steps": [
+      {
+        "text": "市值减借款本息得到权益，再除市值得到权益率。"
+      },
+      {
+        "text": "令权益率等于维持要求，移项求得价格门槛。",
+        "tex": "\\frac{P-B-c}{P}=m_{min}\\Rightarrow P_{min}=\\frac{B+c}{1-m_{min}}"
+      },
+      {
+        "text": "价格低于门槛时需要追加资金或减仓，即便估值最终正确也可能先退出。"
+      }
+    ],
+    "definitions": "初始买价80元、自有40元、借入40元；每股口径。",
+    "brief": "市值减借款本息得到权益，再除市值得到权益率。"
+  },
+  "joint": {
+    "abstract": [
+      "\\alpha=\\bar r-E_{model}(r)",
+      "E_{model}(r)=r_f+\\beta_M\\lambda_M+z\\beta_2\\lambda_2"
+    ],
+    "numeric": [
+      "E_{model}=3+1.2(8-3)+{{p:model}}\\times2\\times{{p:exposure}}={{m:当前模型预测}}\\%",
+      "\\alpha={{p:observed}}-{{m:当前模型预测}}={{m:模型残差}}"
+    ],
+    "steps": [
+      {
+        "text": "固定同一观察收益，先选择风险模型，再计算模型要求收益。"
+      },
+      {
+        "text": "观察收益减模型要求收益形成残差；基准变化使残差改变。"
+      },
+      {
+        "text": "有效性和资产定价模型受到联合检验；没有样本误差资料时，不能判统计显著。"
+      }
+    ],
+    "definitions": "z=model：CAPM为0，多因子为1；rf=3%，βM=1.2，市场溢价5%，第二因子价格2%。",
+    "brief": "固定同一观察收益，先选择风险模型，再计算模型要求收益。"
+  },
+  "search": {
+    "abstract": [
+      "P(\\ge1\\ false\\ positive)=1-(1-\\alpha)^N"
+    ],
+    "numeric": [
+      "P=100[1-0.95^{{{p:tests}}}]={{m:至少一次误报概率}}\\%"
+    ],
+    "steps": [
+      {
+        "text": "先计算所有独立检验都不误报的概率，再用1减去它。"
+      },
+      {
+        "text": "在用于选规则的同一数据上报告最好结果会受筛选影响；独立样本验证需先冻结规则。"
+      },
+      {
+        "text": "完整样本包含退出企业，避免幸存者偏差。"
+      }
+    ],
+    "definitions": "所有规则均无真实效果，检验独立，单次误报率5%；现实规则相关时该概率不直接适用。",
+    "brief": "先计算所有独立检验都不误报的概率，再用1减去它。"
+  },
+  "bond": {
+    "abstract": [
+      "P=\\sum_{t=1}^T\\frac{C}{(1+y)^t}+\\frac{F}{(1+y)^T}"
+    ],
+    "numeric": [
+      "P=\\sum_{t=1}^{{{p:years}}}\\frac{10\\times{{p:coupon}}}{(1+{{p:yield}}/100)^t}+\\frac{1000}{(1+{{p:yield}}/100)^{{{p:years}}}}",
+      "P={{m:债券现价}}"
+    ],
+    "steps": [
+      {
+        "text": "把每期票息和到期本金分别列出，并按相同到期收益率折现后相加。"
+      },
+      {
+        "text": "当期收益率只使用票息与当前价格。",
+        "tex": "Current\\ yield=C/P"
+      },
+      {
+        "text": "YTM由承诺现金流定义，提前卖出时实际收益还依赖卖价。"
+      }
+    ],
+    "definitions": "面值F=1,000元，年末付息，C=1000×票息率/100。",
+    "brief": "把每期票息和到期本金分别列出，并按相同到期收益率折现后相加。"
+  },
+  "duration": {
+    "abstract": [
+      "D_{mod}=-\\frac1P\\frac{\\partial P}{\\partial y}",
+      "\\frac{\\Delta P}{P}\\approx-D_{mod}\\Delta y+\\frac12Conv(\\Delta y)^2"
+    ],
+    "numeric": [
+      "\\frac{\\Delta P}{P}\\approx-{{m:修正久期}}\\frac{{{p:shift}}}{100}+\\frac12{{m:凸性}}(\\frac{{{p:shift}}}{100})^2",
+      "P_{new}=\\sum_{t=1}^{{{p:years}}}\\frac{10\\times{{p:coupon}}}{(1+(5+{{p:shift}})/100)^t}+\\frac{1000}{(1+(5+{{p:shift}})/100)^{{{p:years}}}}"
+    ],
+    "steps": [
+      {
+        "text": "对价格关于收益率求导，得到一阶敏感度，再用二阶项修正弯曲。"
+      },
+      {
+        "text": "麦考利久期以现金流现值占比为权重。",
+        "tex": "D_{Mac}=\\sum_t\\frac{tCF_t/(1+y)^t}{P},\\quad D_{mod}=D_{Mac}/(1+y)"
+      },
+      {
+        "text": "凸性来自二阶导数。",
+        "tex": "Conv=\\frac1P\\sum_t\\frac{t(t+1)CF_t}{(1+y)^{t+2}}"
+      },
+      {
+        "text": "精确新价格直接按新收益率重估全部现金流，和近似值分别比较。"
+      }
+    ],
+    "definitions": "基准YTM=5%，面值1,000元，shift是百分点，Δy=shift/100。",
+    "brief": "对价格关于收益率求导，得到一阶敏感度，再用二阶项修正弯曲。"
+  },
+  "matching": {
+    "abstract": [
+      "PV_A=F/(1+y)^T",
+      "PV_L=L/(1+y)^{T_L}"
+    ],
+    "numeric": [
+      "PV_A=\\frac{{{p:face}}}{(1+{{p:yield}}/100)^{{{p:maturity}}}}={{m:资产当前现值}}",
+      "PV_L=\\frac{1000}{(1+{{p:yield}}/100)^2}={{m:未来支出当前现值}}"
+    ],
+    "steps": [
+      {
+        "text": "分别折现资产和负债现金流，核对时点与金额。"
+      },
+      {
+        "text": "本例精确匹配要求资产两年后收到1,000元；提前到期有再投资风险，晚到期有出售价格风险。"
+      },
+      {
+        "text": "一般久期免疫还需现值匹配、适当凸性、小幅平行利率变化与再平衡。"
+      }
+    ],
+    "definitions": "负债两年后1,000元，资产为无违约零息债；零息债麦考利久期等于期限。",
+    "brief": "分别折现资产和负债现金流，核对时点与金额。"
+  },
+  "term": {
+    "abstract": [
+      "(1+s_2)^2=(1+s_1)(1+f_{1,2})"
+    ],
+    "numeric": [
+      "f_{1,2}=100[\\frac{(1+{{p:two}}/100)^2}{1+{{p:one}}/100}-1]={{m:隐含一年远期}}\\%",
+      "P=\\frac{50}{1+{{p:one}}/100}+\\frac{1050}{(1+{{p:two}}/100)^2}={{m:按即期曲线计价的两年债}}"
+    ],
+    "steps": [
+      {
+        "text": "将两年直接投资与先投一年、再按锁定远期滚动一年相等，解得隐含远期。"
+      },
+      {
+        "text": "每个期限的现金流用对应即期利率折现；远期是无套利价格关系，而非未来利率保证。"
+      }
+    ],
+    "definitions": "年复利，同信用且无摩擦；债券第1年付50元、第2年付1,050元。",
+    "brief": "将两年直接投资与先投一年、再按锁定远期滚动一年相等，解得隐含远期。"
+  },
+  "ddm": {
+    "abstract": [
+      "P_0=\\sum_{t=1}^{\\infty}\\frac{D_1(1+g)^{t-1}}{(1+k)^t}",
+      "P_0=D_1/(k-g),\\quad k>g"
+    ],
+    "numeric": [
+      "P_0=\\frac{{{p:dividend}}}{({{p:required}}-{{p:growth}})/100}\\quad({{p:required}}>{{p:growth}})",
+      "k-g={{p:required}}-{{p:growth}}={{m:k−g}}\\ \\text{百分点}"
+    ],
+    "steps": [
+      {
+        "text": "下一期股利开始按恒定增长率延伸，将现金流逐期折现。"
+      },
+      {
+        "text": "等比级数收敛要求增长低于贴现率。",
+        "tex": "\\left|\\frac{1+g}{1+k}\\right|<1"
+      },
+      {
+        "text": "求和得到D1/(k−g)；k≤g时本模型停止估值，应改用合理增长阶段。"
+      }
+    ],
+    "definitions": "D1已是下一期股利，不再乘一次增长；k与g代入时从百分数转为小数。",
+    "brief": "下一期股利开始按恒定增长率延伸，将现金流逐期折现。"
+  },
+  "multiple": {
+    "abstract": [
+      "PE=P/EPS",
+      "P_{relative}=EPS\\times PE_{peer}"
+    ],
+    "numeric": [
+      "PE={{p:price}}/{{p:earnings}}={{m:当前P/E}}",
+      "P_{relative}={{p:earnings}}\\times{{p:peer}}={{m:参考倍数对应价格}}"
+    ],
+    "steps": [
+      {
+        "text": "用可持续每股盈利除入股价得到市盈率，再按可比倍数构造参考价。"
+      },
+      {
+        "text": "比较前统一会计口径并核对增长和风险；倍数关系本身不证明低估。"
+      }
+    ],
+    "definitions": "每股价格与盈利单位元，PE为倍数。",
+    "brief": "用可持续每股盈利除入股价得到市盈率，再按可比倍数构造参考价。"
+  },
+  "cashflow": {
+    "abstract": [
+      "FCFE=NI+Dep-\\Delta NWC-Capex+\\Delta Debt"
+    ],
+    "numeric": [
+      "FCFE={{p:income}}+20-({{p:working}})-{{p:capex}}+0={{m:股权自由现金流}}"
+    ],
+    "steps": [
+      {
+        "text": "净利润加回非现金折旧，再扣营运资本新增占用和资本开支。"
+      },
+      {
+        "text": "加入净借款得到股权自由现金流，须以权益成本折现；企业自由现金流则配WACC。"
+      }
+    ],
+    "definitions": "单位万元；折旧20，净借款0，营运资本减少为现金释放。",
+    "brief": "净利润加回非现金折旧，再扣营运资本新增占用和资本开支。"
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "background": {
+    "file": "maple-bakery.png",
+    "width": 400,
+    "height": 256
+  },
+  "foreground": {
+    "file": "counter-foreground.png",
+    "width": 400,
+    "height": 256
+  },
+  "shop": "Maple Bakery",
+  "product": {
+    "en": "Bread",
+    "zh": "面包",
+    "file": "bread.png"
+  },
+  "shelf": {
+    "x": 160,
+    "y": 80,
+    "width": 64,
+    "height": 64
+  },
+  "counter": {
+    "x": 264,
+    "y": 103,
+    "width": 110,
+    "height": 40
+  },
+  "actors": {
+    "eric": {
+      "name": "Eric",
+      "file": "eric.png",
+      "walkFile": "eric-walk.png",
+      "width": 16,
+      "height": 32,
+      "x": 64,
+      "y": 160,
+      "walkFrameWidth": 16,
+      "walkFrameHeight": 32,
+      "framesPerDirection": 6,
+      "directions": {
+        "right": 0,
+        "up": 6,
+        "left": 12,
+        "down": 18
+      }
+    },
+    "maya": {
+      "name": "Maya",
+      "file": "maya.png",
+      "walkFile": "maya-walk.png",
+      "width": 16,
+      "height": 32,
+      "x": 112,
+      "y": 192,
+      "walkFrameWidth": 16,
+      "walkFrameHeight": 32,
+      "framesPerDirection": 6,
+      "directions": {
+        "right": 0,
+        "up": 6,
+        "left": 12,
+        "down": 18
+      }
+    },
+    "noah": {
+      "name": "Noah",
+      "file": "noah.png",
+      "walkFile": "noah-walk.png",
+      "width": 16,
+      "height": 32,
+      "x": 176,
+      "y": 176,
+      "walkFrameWidth": 16,
+      "walkFrameHeight": 32,
+      "framesPerDirection": 6,
+      "directions": {
+        "right": 0,
+        "up": 6,
+        "left": 12,
+        "down": 18
+      }
+    },
+    "olivia": {
+      "name": "Olivia",
+      "file": "olivia.png",
+      "walkFile": "olivia-walk.png",
+      "width": 16,
+      "height": 32,
+      "x": 304,
+      "y": 72,
+      "walkFrameWidth": 16,
+      "walkFrameHeight": 32,
+      "framesPerDirection": 6,
+      "directions": {
+        "right": 0,
+        "up": 6,
+        "left": 12,
+        "down": 18
+      }
+    }
+  },
+  "credits": {
+    "author": "LimeZu",
+    "url": "https://limezu.itch.io/",
+    "pack": "Modern Exteriors",
+    "room": "Original room and bread artwork composed for EconLab"
+  }
+}

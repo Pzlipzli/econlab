@@ -1,0 +1,15 @@
+/* Horizontal field cards: recognizable icon, prominent title, supporting description. */
+.landing .field-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.landing .field-tile{flex-direction:row;align-items:center;gap:24px;min-height:174px;padding:28px 30px}
+.landing .field-icon{display:flex;align-items:center;justify-content:center;flex:0 0 76px;margin:0;color:var(--green)}
+.landing .field-icon svg{width:68px;height:68px}
+.landing .field-copy{display:flex;flex-direction:column;justify-content:center;min-width:0;flex:1;gap:10px;margin:0;color:var(--ink)}
+.landing .field-copy strong{display:block;font-size:clamp(30px,3.2vw,40px);font-weight:650;letter-spacing:-.7px;line-height:1.25;overflow-wrap:break-word}
+.landing .field-description{display:block;font-size:17px;line-height:1.65;color:var(--muted)}
+.landing .field-tile .tile-arrow{top:16px;right:17px}
+:lang(en) .landing .field-copy strong{font-size:clamp(22px,2.4vw,30px);letter-spacing:-.6px}
+@media(max-width:950px){.landing .field-tile{padding:24px 22px;gap:18px;min-height:160px}.landing .field-icon{flex-basis:60px}.landing .field-icon svg{width:56px;height:56px}.landing .field-copy strong{font-size:30px}.landing .field-description{font-size:16px}}
+@media(max-width:700px){.landing .field-grid{grid-template-columns:1fr;gap:12px}.landing .field-tile{min-height:144px;padding:24px;gap:22px}.landing .field-icon{flex-basis:66px}.landing .field-icon svg{width:62px;height:62px}.landing .field-copy strong{font-size:34px}:lang(en) .landing .field-copy strong{font-size:28px}}
+@media(max-width:400px){.landing .field-tile{padding:22px 18px;gap:16px}.landing .field-icon{flex-basis:52px}.landing .field-icon svg{width:50px;height:50px}.landing .field-copy strong{font-size:29px}:lang(en) .landing .field-copy strong{font-size:24px}.landing .field-description{font-size:15px}}
+@media(max-width:520px){.app-frame:not(.workbench-mode) .brand span{display:none}.app-frame:not(.workbench-mode) .app-top{gap:8px}}
+.brand .internal-badge{display:inline-block;font-size:11px;border:1px solid #b8cbb4;border-radius:4px;padding:3px 5px;margin-left:7px;background:#eef4e6;white-space:nowrap}.brand{white-space:nowrap}@media(max-width:600px){.brand>span:not(.internal-badge){display:none}.brand .internal-badge{font-size:10px;margin-left:5px}}

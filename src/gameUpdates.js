@@ -1,0 +1,3 @@
+import {gameChapters,events} from './bankGame.js'
+export function updatesFor(chapter,index){if(chapter==='intro')return [];const out=[];gameChapters[chapter].slice(0,index+1).forEach((l,i)=>{const kinds=new Set();if(l.panel&&l.panel!=='flows')kinds.add(l.panel);if(l.event){kinds.add('flows');kinds.add('ledger');if(l.event==='sale')kinds.add('bonds')}if(l.rate)kinds.add('economy');for(const kind of kinds)out.push({id:`${chapter}:${i}:${kind}`,kind,zh:l.zh,en:l.en,event:l.event,amount:l.event?events[l.event].amount:null})});return out}
+export function unreadUpdates(updates,checked,kind){return updates.filter(u=>u.kind===kind&&!checked[u.id])}

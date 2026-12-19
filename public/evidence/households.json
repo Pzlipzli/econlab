@@ -1,0 +1,209 @@
+{
+  "country": "New Zealand",
+  "reference_currency": "NZD nominal; do not silently convert to USD",
+  "preferred_base_year": 2024,
+  "retrieved": "2026-11-17",
+  "sources": {
+    "wealth": {
+      "publisher": "Stats NZ",
+      "url": "https://www.stats.govt.nz/information-releases/household-net-worth-statistics-year-ended-june-2024/",
+      "publication_date": "2025-09-26",
+      "mirror_download": "https://figure.nz/table/P0aIEPWu91R31MUy/download-source-dataset",
+      "verified_local_workbook": "/private/tmp/nz-wealth2024.xlsx",
+      "method": "Read actual Stats NZ Excel workbook XML, not secondary summary. Figure.NZ mirror preserves source workbook.",
+      "raw_tables": "/private/tmp/nzwealth-tables.json"
+    },
+    "wages": {
+      "publisher": "Stats NZ",
+      "url": "https://www.stats.govt.nz/assets/Research/Evaluating-the-use-of-admin-data-as-a-substitute-for-Household-Labour-Force-Survey-income-variables/evaluating-the-use-of-admin-data-as-a-substitute-for-household-labour-force-survey-income-variables.pdf",
+      "publication_date": "2026-03",
+      "method": "Table7 page25 and Figure7 page28, HLFS column only. Reproduces June2024 HLFS baseline. Research document explicitly says research results are not official statistics; linked/admin alternatives must NOT be called official medians. For production source label use 2024 HLFS and cite this reproduction transparently.",
+      "release_url": "https://www.stats.govt.nz/information-releases/labour-market-statistics-income-june-2024-quarter/"
+    },
+    "rent": {
+      "publisher": "Stats NZ",
+      "url": "https://www.stats.govt.nz/assets/Reports/Housing-in-Aotearoa-New-Zealand-2025/Housing-in-aotearoa-new-zealand-2025.pdf",
+      "year": 2023,
+      "locator": "Figure2.14, printed page50"
+    }
+  },
+  "evidence": [
+    {
+      "id": "weekly_wages_occupation_2024",
+      "measure": "Median weekly gross main-job wage/salary earnings",
+      "period": "June2024 quarter",
+      "unit": "NZD/person/week before tax",
+      "population": "Wage and salary earners in broad occupation; full and part-time combined, not detailed job titles",
+      "values": {
+        "Managers": 1726,
+        "Professionals": 1726,
+        "Technicians and trades workers": 1283,
+        "Community and personal service workers": 1000,
+        "Clerical and administrative workers": 1247,
+        "Sales workers": 959,
+        "Machinery operators and drivers": 1260,
+        "Labourers": 1000
+      },
+      "source": "wages",
+      "limits": "Cannot call a bank clerk median an economist median. Broad categories are calibration anchors; owners self-employment profit is not employee salary."
+    },
+    {
+      "id": "weekly_wages_age_2024",
+      "measure": "Median weekly gross wage/salary earnings",
+      "period": "June2024 quarter",
+      "unit": "NZD/person/week before tax",
+      "population": "Wage/salary recipients, including part-time",
+      "values": {
+        "20-24": 1040,
+        "25-29": 1283,
+        "30-34": 1438,
+        "35-39": 1516,
+        "40-44": 1535,
+        "45-49": 1573,
+        "50-54": 1506,
+        "55-59": 1477
+      },
+      "source": "wages",
+      "limits": "Age and occupation are separate marginal statistics, not a joint age-by-job median. Do not add/multiply these anchors."
+    },
+    {
+      "id": "individual_networth_age",
+      "measure": "Median Total individual net worth",
+      "period": "year ended June2024",
+      "unit": "NZD/person",
+      "population": "All people aged15+ in private households within age group; zeros included",
+      "values": {
+        "15-24": 4000,
+        "25-34": 47000,
+        "35-44": 132000,
+        "45-54": 314000,
+        "55-64": 488000,
+        "65-74": 538000,
+        "75+": 590000
+      },
+      "source": "wealth",
+      "locator": "Table7.01 row26",
+      "limits": "Rounded to nearest1000; separate marginal medians do not add to median net worth; pensions are not spendable deposits."
+    },
+    {
+      "id": "individual_deposits_age",
+      "measure": "Median Currency and deposits",
+      "period": "year ended June2024",
+      "unit": "NZD/person",
+      "population": "All people aged15+ in private households within age group; zeros included",
+      "values": {
+        "15-24": 1000,
+        "25-34": 3000,
+        "35-44": 4000,
+        "45-54": 3000,
+        "55-64": 6000,
+        "65-74": 11000,
+        "75+": 16000
+      },
+      "source": "wealth",
+      "locator": "Table7.01 row15",
+      "limits": "Rounded to nearest1000; separate marginal medians do not add to median net worth; pensions are not spendable deposits."
+    },
+    {
+      "id": "individual_pensions_age",
+      "measure": "Median Pension funds",
+      "period": "year ended June2024",
+      "unit": "NZD/person",
+      "population": "All people aged15+ in private households within age group; zeros included",
+      "values": {
+        "15-24": 1000,
+        "25-34": 10000,
+        "35-44": 11000,
+        "45-54": 25000,
+        "55-64": 25000,
+        "65-74": 0,
+        "75+": 0
+      },
+      "source": "wealth",
+      "locator": "Table7.01 row16",
+      "limits": "Rounded to nearest1000; separate marginal medians do not add to median net worth; pensions are not spendable deposits."
+    },
+    {
+      "id": "household_networth_tenure",
+      "measure": "Median household net worth",
+      "period": "year ended June2024",
+      "unit": "NZD/household",
+      "population": "All households within tenure group, including zero net worth",
+      "values": {
+        "owned_or_part_owned_paying_mortgage": 727000,
+        "owned_or_part_owned_not_paying_mortgage": 1287000,
+        "dwelling_not_owned": 57000,
+        "held_in_family_trust": 1206000
+      },
+      "relative_sampling_error_percent": {
+        "owned_paying_mortgage": 5.0,
+        "owned_not_paying_mortgage": 4.5,
+        "not_owned": 11.2,
+        "trust": 17.6
+      },
+      "source": "wealth",
+      "locator": "Table5.01 C27:C30",
+      "limits": "Not-owned group includes rent-free households; no-mortgage-payments is exact source wording. Not age-adjusted or occupation-specific. Never assign whole household wealth to every resident."
+    },
+    {
+      "id": "household_stock_holders",
+      "measure": "Median asset or liability balance among holders",
+      "period": "year ended June2024",
+      "unit": "NZD/household",
+      "population": "Households with non-zero balance of each item (different populations for each item)",
+      "values": {
+        "owner_occupied_dwelling_excluding_trust": 765000,
+        "owner_occupied_residence_loans_excluding_trust": 312000,
+        "currency_and_deposits": 16000,
+        "pension_funds": 52000,
+        "education_loans": 20000
+      },
+      "source": "wealth",
+      "locator": "Table1.01 C10,C30,C15,C25,C33",
+      "limits": "Do not subtract765000-312000 and call result median home equity. Each median conditions on different holder population."
+    },
+    {
+      "id": "household_headline",
+      "measure": "Median household net worth",
+      "period": "year ended June2024",
+      "unit": "NZD/household",
+      "values": {
+        "nonzero_networth_households_Table1_01": 529000,
+        "all_households_including_zero_Table5_01": 525000
+      },
+      "source": "wealth",
+      "limits": "These are different denominators, not a revision discrepancy. Use Table5.01 when comparing tenure medians."
+    },
+    {
+      "id": "rent_bedrooms",
+      "measure": "Median weekly rent",
+      "period": "2023 Census",
+      "unit": "NZD/household/week",
+      "population": "Households in rented occupied private dwellings",
+      "values": {
+        "1bed": 310,
+        "2bed": 410,
+        "3bed": 500,
+        "4bed": 590,
+        "5plusbed": 690,
+        "all": 450
+      },
+      "source": "rent",
+      "limits": "2023 not2024. All landlord types; private-sector-only overall median490 from Stats NZ housing infographic. Do not charge full dwelling rent separately to each flatmate."
+    }
+  ],
+  "statistical_limits": [
+    "32 residents and21households are a synthetic educational economy, not a representative NZ sample. Show calibration and scenario assumptions separately.",
+    "Opening liquid deposits, property, pension, business equity and debt must be separate. Net worth is a stock; salary/rent are flows.",
+    "Annualizing weekly wage by52 or monthly by52/12 is an explicit modeling conversion, not an observed annual/monthly median. Taxes and pension contributions require separately sourced rules or visible educational simplifications.",
+    "No verified joint age-by-occupation wealth or job-title income medians. Do not fabricate these. Asset composition cannot be recovered from one net-worth median.",
+    "Occupation wage anchors must not be treated as business revenue or proprietors profits. Business equity held by resident must not be counted twice as town physical capital.",
+    "Household income median not fully verified in this bounded task. Original2024 HES release reports mean gross household income134599 (not median); avoid inserting it as typical individual salary.",
+    "Prefer existing age and occupation constraints over forcing every character to exact medians. Character variation and shock outcomes should be labeled fictional."
+  ],
+  "revision_notice": {
+    "url": "https://www.stats.govt.nz/reports/error-notification-for-household-income-and-living-survey-hils-data-for-year-ended-june-2025/",
+    "impact": "Errors affect2025 HILS, not earlier years; corrections dueFeb2027. Agency says data except highest qualification can still be used, so avoiding2025 is conservative calibration choice, not blanket invalidity."
+  },
+  "important_source_correction": "Figure.NZ generic note on Table2.01 chart incorrectly says asset medians are conditional on holding; actual original Table2.01 explicitly includes all households and zeros. Prefer original workbook definitions."
+}

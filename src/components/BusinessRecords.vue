@@ -1,0 +1,10 @@
+<script setup>
+import {ref,watch} from 'vue'
+const props=defineProps({records:{type:Array,default:()=>[]},seen:{type:Object,default:()=>({})}})
+const emit=defineEmits(['read']);const expanded=ref('');
+function toggle(r){expanded.value=expanded.value===r.key?'':r.key;if(expanded.value)emit('read',r.key)}
+watch(()=>props.records[0]?.key,()=>expanded.value='')
+const fmt=n=>Math.abs(n).toLocaleString('zh-CN',{maximumFractionDigits:2})
+</script>
+<template><section class="business-records"><h3>业务记录</h3><p v-if="!records.length">当前还没有新业务。</p><article v-for="r in records" :key="r.key"><button class="business-record-title" :aria-expanded="expanded===r.key" @click="toggle(r)"><strong>{{r.title}}</strong><i v-if="!seen[r.key]" class="unread-dot" aria-label="未查看业务"/><span>{{expanded===r.key?'−':'+'}}</span></button><div v-if="expanded===r.key" class="business-record-detail"><div v-for="s in r.summary" :key="s.entity"><strong>{{s.entity}}</strong><p>{{s.text}}</p></div><details><summary>查看完整记账明细</summary><section v-for="g in r.groups" :key="g.entity"><h4>{{g.entity}}</h4><p v-for="row in g.rows" :key="row.kind+row.label">{{row.kind}} · {{row.label}} <b :class="!row.journal&&(row.change>0?'number-up':'number-down')">{{row.journal?'':row.change>0?'+':'−'}}{{fmt(row.change)}} 元</b></p></section></details></div></article></section></template>
+<style scoped>.business-records{padding:8px;min-width:0}.business-records article{border:1px solid #d3ded5;border-radius:12px;background:#fffdf5;margin:12px 0;overflow:hidden}.business-record-title{display:flex;align-items:center;gap:12px;width:100%;padding:17px 20px;background:transparent;border:0;text-align:left;font-size:20px;color:#304c3d;cursor:pointer}.business-record-title>span{margin-left:auto}.business-record-detail{padding:0 20px 20px;font-size:17px;line-height:1.65}.business-record-detail>div{padding:12px 0;border-top:1px solid #e1e6dd}.business-record-detail p{margin:4px 0;overflow-wrap:anywhere}.business-record-detail details{margin-top:12px}.business-record-detail summary{cursor:pointer;color:#587363}.business-record-detail h4{margin:12px 0 4px}</style>

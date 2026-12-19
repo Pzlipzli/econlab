@@ -1,0 +1,86 @@
+{
+  "background": {
+    "file": "market-plaza.png",
+    "width": 400,
+    "height": 256
+  },
+  "door": {
+    "file": "market-door.png",
+    "x": 288,
+    "y": 144,
+    "frameWidth": 16,
+    "frameHeight": 32,
+    "frames": 14,
+    "closedFrame": 0,
+    "openFrame": 7
+  },
+  "actors": {
+    "resident-green": {
+      "file": "resident-green-walk.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "framesPerDirection": 6,
+      "directions": {
+        "right": 0,
+        "up": 6,
+        "left": 12,
+        "down": 18
+      }
+    },
+    "resident-blue": {
+      "file": "resident-blue-walk.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "framesPerDirection": 6,
+      "directions": {
+        "right": 0,
+        "up": 6,
+        "left": 12,
+        "down": 18
+      }
+    },
+    "shopkeeper": {
+      "file": "shopkeeper-walk.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "framesPerDirection": 6,
+      "directions": {
+        "right": 0,
+        "up": 6,
+        "left": 12,
+        "down": 18
+      }
+    }
+  },
+  "suggestedPositions": {
+    "residents": [
+      {
+        "x": 64,
+        "y": 160
+      },
+      {
+        "x": 96,
+        "y": 176
+      },
+      {
+        "x": 128,
+        "y": 160
+      }
+    ],
+    "shopkeeper": {
+      "x": 304,
+      "y": 176
+    },
+    "walkway": {
+      "xMin": 48,
+      "xMax": 288,
+      "y": 176
+    }
+  },
+  "credits": {
+    "author": "LimeZu",
+    "url": "https://limezu.itch.io/",
+    "pack": "Modern Exteriors",
+    "note": "Licensed artwork used as part of EconLab. Do not redistribute as a standalone asset pack."
+  }
+}

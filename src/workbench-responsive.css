@@ -1,0 +1,195 @@
+/* One desktop composition: 1440 × 800 workbench below the Mac-sized app chrome.
+   Only the enclosing stage scales. Panel geometry never follows device breakpoints. */
+.app-frame:has(.fixed-workbench){height:100dvh;min-height:0;overflow:hidden}
+.app-frame:has(.fixed-workbench) .app-footer{display:none}
+.app-frame:has(.fixed-workbench) .page-body{flex:1;min-height:0;overflow:hidden}
+.app-frame:has(.fixed-workbench) .content-pane{height:100%;min-height:0}
+.app-frame:has(.fixed-workbench) .model-page{height:100%!important;max-width:none;width:100%;padding:6px;display:flex;min-height:0;overflow:hidden}
+.app-frame .learning-module.compact-islm-lab:has(.fixed-workbench){height:100%;flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:0;scrollbar-gutter:auto}
+.workbench-stage-host{position:relative;flex:1;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden}
+.learning-module.compact-islm-lab .fixed-workbench{position:absolute;left:50%;top:0;margin-left:calc(var(--workbench-width,1440px) / -2);transform-origin:top center;box-sizing:border-box;width:var(--workbench-width,1440px);height:800px;min-height:800px;max-height:800px;padding:8px;display:grid;grid-template-rows:32px 1fr 46px;gap:8px;font-size:16px;line-height:1.6;--lab-small:13px;--lab-text:16px;--lab-gap:8px;overflow:visible}
+.learning-module.compact-islm-lab .fixed-workbench .islm-lab-grid{display:grid;grid-template-columns:minmax(0,2.15fr) minmax(436px,1fr);gap:14px;min-height:0;height:100%;align-items:stretch}
+.learning-module.compact-islm-lab .fixed-workbench .lab-left{display:grid;grid-template-rows:minmax(0,1fr) 218px;gap:10px;min-height:0;height:100%;overflow:visible;padding:0;scrollbar-gutter:auto}
+.learning-module.compact-islm-lab .fixed-workbench .lab-right{display:grid;grid-template-rows:46px minmax(0,1fr) auto;min-height:0;height:100%;overflow:visible;padding:0;margin:0;scrollbar-gutter:auto;border:1px solid #d6dfce;border-radius:12px;background:#fffdf7;box-sizing:border-box}
+.fixed-workbench .workbench-chart-region,.fixed-workbench .workbench-parameter-region{box-sizing:border-box;min-width:0;min-height:0;border:1px solid #d6dfce;border-radius:12px;background:#fffdf7;overflow:visible}
+.learning-module.compact-islm-lab .fixed-workbench .workbench-chart-region>.lab-main-chart{height:100%;min-height:0!important;max-height:none;margin:0;padding:12px 16px!important;border:0;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;overflow:visible}
+.learning-module.compact-islm-lab .fixed-workbench .lab-parameters{height:100%;box-sizing:border-box;margin:0;padding:10px 16px!important;border:0;display:grid;grid-template-columns:1fr auto;grid-template-rows:28px minmax(0,1fr) auto;gap:5px 14px;align-items:center}
+.fixed-workbench .lab-parameters>header{grid-column:1;grid-row:1;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:0}
+.learning-module .fixed-workbench :is(.lab-presets,.money-presets,.micro-presets){grid-column:2;grid-row:1;display:flex;flex-wrap:nowrap;gap:6px;margin:0}
+.learning-module .fixed-workbench :is(.lab-presets,.money-presets,.micro-presets) button{font-size:12px;padding:5px 8px;min-height:28px;white-space:nowrap}
+.learning-module .fixed-workbench .lab-slider-grid{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 22px!important;margin:0;align-items:center}
+.learning-module .fixed-workbench .lab-parameters>p{grid-column:1/-1;grid-row:3;font-size:12px;line-height:1.4;margin:0;color:#627467}
+.learning-module .fixed-workbench .slider-control{padding:0;min-width:0}
+.learning-module .fixed-workbench .slider-label{display:flex;justify-content:space-between;gap:12px;font-size:14px;line-height:1.5;align-items:start}
+.fixed-workbench .slider-label output{white-space:nowrap;font-variant-numeric:tabular-nums}
+.learning-module .fixed-workbench .slider-control input{width:100%;height:18px;margin:5px 0;display:block}
+.learning-module .fixed-workbench .slider-ends{display:flex;justify-content:space-between;gap:10px;font-size:11px;line-height:1.3}
+.fixed-workbench .money-select{display:flex;flex-direction:column;gap:5px;font-size:14px}
+.fixed-workbench .money-select select{width:100%;min-width:0;font:inherit;padding:6px;border-radius:6px}
+.learning-module .fixed-workbench .workbench-toolbar{margin:0;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto 74px;gap:14px;align-items:center;z-index:41}
+.fixed-workbench .workbench-toolbar.with-stage-tools>.lab-steps{display:contents}
+.fixed-workbench .workbench-toolbar.with-stage-tools>.lab-steps>nav{grid-column:1;grid-row:1;display:flex;gap:6px;flex-wrap:nowrap;overflow:visible;padding:0;align-items:center;margin:0}
+.fixed-workbench .lab-steps>small{display:none}
+.fixed-workbench .workbench-toolbar.with-stage-tools>.module-tool-host{grid-column:2;grid-row:1}
+.fixed-workbench .workbench-toolbar.with-stage-tools>.workbench-guide-trigger{grid-column:3;grid-row:1}
+.learning-module .fixed-workbench .workbench-toolbar button{font-size:13px;padding:6px 10px;line-height:1.4}
+.fixed-workbench .workbench-right-tabs{display:flex;align-items:center;gap:6px;padding:7px 10px;border-bottom:1px solid #d6dfce}
+.learning-module .fixed-workbench button{font-size:14px;line-height:1.5;white-space:normal;min-width:0;height:auto;flex-shrink:0}
+.fixed-workbench .workbench-right-tabs button{flex:1;padding:5px 8px;border:0;background:transparent;white-space:nowrap}
+.fixed-workbench button[aria-pressed=true]{background:#326b53;color:#fffdf7}
+.fixed-workbench .workbench-right-scroll{min-height:0;padding:14px;overflow:visible;position:relative}
+.fixed-workbench .workbench-pages{height:100%;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) 30px;gap:8px}
+.fixed-workbench .workbench-page-window{height:100%;min-height:0;overflow:hidden;position:relative}
+.fixed-workbench .workbench-page-flow{position:relative;height:100%;column-count:auto;column-fill:auto;column-gap:24px;overflow:visible}
+.fixed-workbench .workbench-page-controls{display:flex;justify-content:space-between;align-items:center;font-size:12px}
+.fixed-workbench .workbench-page-controls button{padding:3px 9px;font-size:12px}
+.fixed-workbench .workbench-page-flow :is(p,li,.math-formula,header,summary,tr,textarea,button){break-inside:avoid}
+.fixed-workbench .workbench-page-flow :is(.lab-explanation,.lab-derivation,.money-source,.micro-card,.money-reflection){display:block;overflow:visible!important;max-height:none!important;min-height:0;break-inside:auto;padding:0;border:0;margin:0 0 14px;background:transparent}
+.fixed-workbench .workbench-page-flow :is(.lab-derivation,.lab-explanation-text){height:auto;min-height:0}
+.fixed-workbench .workbench-context{margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #d6dfce}
+.learning-module .fixed-workbench :is(h2,h3,h4){font-size:18px;line-height:1.45;margin:0}
+.learning-module .fixed-workbench p{font-size:15px;line-height:1.7;margin:8px 0}
+.learning-module .fixed-workbench .lab-scope{font-size:12px;line-height:1.5}
+.fixed-workbench .workbench-page-flow :is(h2,h3,h4){margin-bottom:10px;break-after:avoid}
+.fixed-workbench .workbench-page-flow p+p{margin-top:12px}
+.fixed-workbench .lab-resources{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}
+.fixed-workbench .workbench-test{padding:0 14px 14px}
+.fixed-workbench .workbench-test>button{width:100%;margin:0;padding:8px 12px;min-height:38px}
+.fixed-workbench .workbench-dock{display:flex;align-items:center;justify-content:center;min-width:0;padding:0;z-index:10}
+.fixed-workbench .workbench-composer{width:800px;box-sizing:border-box;display:flex;align-items:center;gap:10px;background:#fffdf7;border:1px solid #c8d8ca;border-radius:16px;padding:5px 10px;box-shadow:0 5px 18px #254c3914}
+.fixed-workbench .workbench-composer textarea{flex:1;min-width:0;min-height:34px;height:34px;max-height:34px;resize:none;border:0;padding:5px 6px;background:transparent;color:#294b3b;font:inherit;line-height:24px;box-sizing:border-box}
+.fixed-workbench .workbench-composer button{flex:none;min-height:34px;padding:5px 10px;font-size:14px;white-space:nowrap}
+.fixed-workbench .workbench-composer button[type=submit]{background:#326b53;color:#fffdf7}
+.fixed-workbench .composer-context{font-size:12px;color:#52695b;white-space:nowrap}
+.fixed-workbench .workbench-composer.unavailable{justify-content:space-between;font-size:14px}
+.fixed-workbench .workbench-answer{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8}
+.fixed-workbench .math-formula{max-width:100%;font-size:15px;line-height:1.5;padding:3px 0}
+.fixed-workbench .math-formula .katex-display{margin:3px 0}
+.fixed-workbench summary{cursor:pointer;line-height:1.6}
+.fixed-workbench .lab-chat{margin:0}
+.fixed-workbench .lab-chat textarea{resize:none!important;min-height:74px;height:74px;font-size:15px}
+/* Charts share the same physical panel; SVGs use its remaining height. */
+.learning-module .fixed-workbench :is(.chart-toolbar,.lab-explanation header,.money-chart>header){display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:26px;flex:none}
+.learning-module .fixed-workbench .lab-main-chart .classic-plot{flex:1;min-height:0;height:auto!important;position:relative}
+.fixed-workbench .lab-main-chart .classic-plot>svg{position:absolute!important;inset:0;width:100%;height:100%}
+.learning-module .fixed-workbench .lab-main-chart .classic-formulas{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;min-height:0;margin:0;padding:0;flex:none}
+.learning-module .fixed-workbench :is(.growth-plot,.cycle-plot,.advanced-plot,.data-chart-canvas,.longrun-plot){flex:1;min-height:0!important;height:auto;position:relative;overflow:visible}
+.learning-module .fixed-workbench :is(.growth-plot,.cycle-plot,.advanced-plot,.data-chart-canvas,.longrun-plot)>svg{position:absolute;inset:0;width:100%;height:100%;min-height:0;max-height:none}
+.learning-module .fixed-workbench .micro-svg{flex:1;min-height:0;height:0;width:100%}
+.learning-module .fixed-workbench .money-visual{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
+.learning-module .fixed-workbench .money-svg{flex:1;width:100%;height:0!important;min-height:0;max-height:none}
+.learning-module .fixed-workbench :is(.micro-metrics,.money-metrics,.data-stats,.advanced-metrics){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0;flex:none}
+.learning-module .fixed-workbench :is(.micro-metrics,.money-metrics)>:is(div,article){padding:5px 8px;gap:2px}
+.learning-module .fixed-workbench :is(.micro-metrics,.money-metrics) strong{font-size:18px;line-height:1.4}
+.fixed-workbench :is(.micro-metrics,.money-metrics) small{font-size:12px;line-height:1.4}
+.learning-module .fixed-workbench :is(.money-plot-note,.micro-legend,.micro-result,.advanced-context,.advanced-note){font-size:12px;line-height:1.5;margin:0}
+.fixed-workbench :is(.money-series,.micro-series){font-size:12px;gap:10px;margin:0;flex:none}
+.fixed-workbench :is(.growth-stats,.cycle-stats){padding:4px 0;flex:none}
+.fixed-workbench :is(.international-link,.investment-link){margin:0;padding:6px 10px;gap:6px;flex:none}
+.fixed-workbench :is(.international-link,.investment-link)>div{gap:2px}
+.fixed-workbench :is(.international-link,.investment-link) :is(span,small){font-size:12px;line-height:1.4}
+.fixed-workbench :is(.international-link,.investment-link) strong{font-size:15px}
+.fixed-workbench :is(.international-quick,.investment-quick){margin:0;gap:6px}
+.fixed-workbench :is(.international-quick,.investment-quick) button{font-size:12px;min-height:26px;padding:4px 8px}
+.fixed-workbench .money-booking-steps{margin:0}
+.fixed-workbench .money-booking-steps button{font-size:12px;padding:3px 8px}
+.fixed-workbench .money-flows{padding:0;gap:6px;flex:none}
+.fixed-workbench .money-flow>strong{padding:6px;font-size:14px}
+.fixed-workbench .money-flow>div{font-size:12px}
+.fixed-workbench .result-visual{flex:1;min-height:0;gap:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
+.fixed-workbench .result-visual>.visual-group:only-child,.fixed-workbench .result-visual>.condition-map{grid-column:1/-1}
+.fixed-workbench .visual-group{padding:10px;min-width:0}
+.fixed-workbench .visual-group h3{font-size:15px;margin-bottom:3px}
+.learning-module .fixed-workbench .visual-key{font-size:11px;line-height:1.4;margin:3px 0}
+.fixed-workbench .bar-comparison{gap:5px}
+.fixed-workbench .comparison-label{font-size:13px;line-height:1.3}
+.fixed-workbench .comparison-label small{font-size:10px;margin-top:1px}
+.fixed-workbench .signed-track{height:20px;margin-top:3px}
+.fixed-workbench .signed-track .current-bar{height:10px;top:5px}
+.fixed-workbench .signed-track .base-bar{height:16px;top:2px}
+.fixed-workbench .comparison-axis{font-size:10px}
+.fixed-workbench .workbench-page-flow :is(.money-table-scroll,.advanced-table){width:100%;overflow:visible;table-layout:fixed;font-size:13px}
+.fixed-workbench .workbench-page-flow :is(td,th){padding:6px;overflow-wrap:anywhere}
+.fixed-workbench :is(.growth-evidence,.cycle-evidence){overflow:visible}
+.fixed-workbench .lab-pixel-strip,.fixed-workbench .lab-bubble{display:none}
+/* Fixed chart sheets replace long stacks of unrelated scales or balance sheets. */
+.learning-module .fixed-workbench .result-visual{display:flex;flex-direction:column;gap:8px;min-height:0}
+.fixed-workbench .visual-sheet-picker{display:flex;align-items:center;gap:10px;font-size:12px;flex:none}
+.fixed-workbench .visual-sheet-picker select{font:inherit;background:#fffdf7;color:#315c4a;border:1px solid #bacdbd;border-radius:6px;padding:4px 8px;max-width:500px}
+.fixed-workbench .visual-sheet-picker span{margin-left:auto}
+.fixed-workbench .visual-group{flex:1}
+.fixed-workbench .bar-comparison{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 22px}
+.fixed-workbench .comparison-axis{grid-column:1/-1}
+.fixed-workbench .condition-map{display:grid;grid-template-columns:1fr 38px 1fr;gap:6px 12px;align-content:start;min-height:0}
+.fixed-workbench .condition-map>h3,.fixed-workbench .condition-map>.visual-key,.fixed-workbench .condition-map>.visual-detail{grid-column:1/-1}
+.fixed-workbench .condition-inputs{grid-column:1;grid-row:3;gap:6px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fixed-workbench .condition-inputs section{padding:8px;border-radius:8px}
+.fixed-workbench .condition-inputs h4{font-size:13px;margin-bottom:4px}
+.learning-module .fixed-workbench .condition-inputs button{font-size:12px;padding:3px 6px;line-height:1.4}
+.fixed-workbench .condition-inputs section>div{gap:4px}
+.fixed-workbench .condition-connector{grid-column:2;grid-row:3;align-self:center;transform:rotate(-90deg);font-size:30px}
+.fixed-workbench .condition-outputs{grid-column:3;grid-row:3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:8px}
+.learning-module .fixed-workbench .condition-outputs button{min-height:75px;font-size:13px;padding:6px;gap:4px;border-radius:8px!important}
+.fixed-workbench .condition-symbol{width:24px;height:24px;font-size:16px}
+.fixed-workbench .condition-arrow{font-size:20px}
+.fixed-workbench .visual-detail{margin:0!important;padding:5px 10px;font-size:13px!important;line-height:1.5!important}
+.fixed-workbench .visual-flow-sheet{display:grid;gap:16px;align-content:center;flex:1}
+.fixed-workbench .corporate-quick{display:flex;gap:6px;margin:0}
+.fixed-workbench .corporate-quick button{font-size:12px;min-height:26px;padding:4px 8px}
+/* Policy evidence uses the same side-by-side reading order as the town tasks. */
+.learning-module .fixed-workbench .advanced-evidence{padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;align-content:start;min-height:0;font-size:14px;line-height:1.5}
+.fixed-workbench .advanced-evidence>nav{grid-column:1/-1}
+.fixed-workbench .advanced-evidence>svg{grid-column:1;grid-row:2 / span 3;width:100%;height:210px;align-self:center}
+.fixed-workbench .advanced-evidence>details,.fixed-workbench .advanced-evidence>fieldset,.fixed-workbench .advanced-evidence>button{grid-column:2}
+.fixed-workbench .advanced-evidence>fieldset{margin:0;padding:8px}
+.fixed-workbench .advanced-evidence label{padding:4px 0;font-size:13px;line-height:1.5}
+.fixed-workbench .advanced-evidence>p{grid-column:1/-1;font-size:13px;margin:0}
+.fixed-workbench .advanced-evidence>details p{font-size:13px;line-height:1.5}
+.fixed-workbench .advanced-evidence>.policy-check{grid-column:2}
+.learning-module .fixed-workbench .lr-visual{min-height:0;overflow:visible}
+.learning-module .fixed-workbench .lr-visual svg{min-height:0}
+.learning-module .fixed-workbench .lab-slider-grid:not(:has(>:nth-child(5))){grid-template-columns:repeat(2,minmax(0,1fr))}
+.learning-module .fixed-workbench .workbench-toolbar{grid-template-columns:620px 210px minmax(0,1fr)}
+.fixed-workbench .workbench-toolbar .workbench-guide-trigger{justify-self:end}
+.fixed-workbench :is(.growth-stats,.cycle-stats) strong{font-size:22px}
+.fixed-workbench .lab-main-chart .plot-area text{font-size:14px}
+.fixed-workbench .lr-metrics strong{font-size:23px}
+.fixed-workbench .lr-flow{min-height:200px}
+.fixed-workbench .policy-timeline{grid-template-columns:repeat(4,minmax(0,1fr))}
+.learning-module .fixed-workbench :is(.growth-evidence,.cycle-evidence){display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;align-content:start;min-height:0;padding:10px;margin:4px 0}
+.fixed-workbench :is(.growth-evidence,.cycle-evidence)>nav,.fixed-workbench :is(.growth-evidence,.cycle-evidence)>h3{grid-column:1/-1}
+.learning-module .fixed-workbench :is(.growth-evidence,.cycle-evidence) p{font-size:14px;line-height:1.6;margin:0}
+.fixed-workbench .cycle-evidence>p:not([role]){grid-column:1;grid-row:2 / span 3}
+.fixed-workbench .growth-evidence>p:not([role]){grid-column:1;grid-row:3 / span 3}
+.fixed-workbench .cycle-evidence>label{grid-column:2;grid-row:2}
+.fixed-workbench .growth-evidence>label{grid-column:2;grid-row:3}
+.fixed-workbench :is(.growth-evidence,.cycle-evidence)>select,.fixed-workbench :is(.growth-evidence,.cycle-evidence)>button{grid-column:2;margin:0;padding:5px 8px;font-size:13px}
+.fixed-workbench :is(.growth-evidence,.cycle-evidence)>label{margin:0;font-size:13px}
+.fixed-workbench :is(.growth-evidence,.cycle-evidence)>p[role]{grid-column:1/-1}
+.fixed-workbench :is(.growth-stats,.cycle-stats) strong{line-height:1.3}
+.fixed-workbench .cycle-okun{padding:10px}
+/* Keep document-level focus/resize from introducing a second scrolling surface. */
+html:has(.fixed-workbench),body:has(.fixed-workbench){height:100%;overflow:hidden}
+.app-frame:has(.fixed-workbench) :is(.app-top,.location-bar){flex-shrink:0}
+
+/* Compact toolbar and a single reading panel; the composition fills spare width. */
+.learning-module .fixed-workbench .workbench-toolbar{grid-template-columns:minmax(0,1fr) auto minmax(74px,1fr)}
+.learning-module .fixed-workbench .workbench-toolbar button{font-size:12px;padding:4px 8px;min-height:28px}
+.learning-module .fixed-workbench .workbench-tools-end{justify-self:end;display:flex;align-items:center}
+.learning-module .fixed-workbench .workbench-right-tabs{padding:5px 8px;gap:4px}
+.learning-module .fixed-workbench .workbench-test{display:grid;gap:7px;padding:0 12px 12px}
+.learning-module .fixed-workbench .workbench-test>button{min-height:32px;padding:5px 10px;margin:0}
+.learning-module .fixed-workbench .workbench-test>.theory-open{background:#edf2e7;border-color:#becfbc;font-size:13px}
+.learning-module .fixed-workbench .workbench-right-scroll{padding:12px;overflow:hidden}
+
+/* Stage navigation is anchored once by LearningModule in all three phases. */
+.learning-module .fixed-workbench .workbench-toolbar{grid-template-columns:minmax(0,1fr) 130px}
+.fixed-workbench .workbench-tools-end{grid-column:2;min-width:130px}
+.learning-module>.module-tool-host{height:0;min-height:0;z-index:60}
+.module-test{margin-top:62px}
+
+.app-frame .model-page:has(>.learning-module){padding:6px;max-width:none;width:100%}
+
+.app-frame:has(.learning-module) .app-top{height:32px;min-height:32px;padding:3px 14px}
+.app-frame:has(.learning-module) .location-bar{height:29px;min-height:29px;padding-top:0;padding-bottom:0}
+.learning-module.full-town-story{scrollbar-gutter:auto}

@@ -1,0 +1,13 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {replayLedger,settleEvent,auditLedger} from './settlementInfra.js'
+import {reportOrder,reportTransfers,cashLabels} from './reportLedger.js'
+import {reportLines,reportReachedEvents,reportAccount,reportBusiness} from './reportGame.js'
+const cash=(s,id)=>s.accounts[id].assets.filter(r=>cashLabels.includes(r[0])).reduce((n,r)=>n+r[1],0)
+test('report day uses shared exact-cent audit at every story line and balances every transfer',()=>{
+ for(let i=0;i<reportLines.length;i++)assert.equal(auditLedger(replayLedger(reportReachedEvents('data',i),'data')),true)
+ for(let i=0;i<reportOrder.length;i++){const before=replayLedger(reportOrder.slice(0,i),'data'),tx=settleEvent(reportOrder.slice(0,i),reportOrder[i],'data');for(const [from,to,n] of reportTransfers[reportOrder[i]]||[]){assert.equal(cash(tx.after,from)-cash(before,from),-n);assert.equal(cash(tx.after,to)-cash(before,to),n)}for(const row of tx.journal)assert.equal(row.postings.reduce((n,p)=>n+p.debitCents,0),0)}
+})
+test('cross-bank supplier settlement changes both banks reserves and deposits, never the base',()=>{const a=replayLedger(reportOrder.slice(0,3),'data'),b=replayLedger(reportOrder.slice(0,4),'data');for(const [id,delta] of [['Maple Bank',-20000],['其他银行',20000]]){assert.equal(b.accounts[id].assets.find(r=>r[0].includes('准备金'))[1]-a.accounts[id].assets.find(r=>r[0].includes('准备金'))[1],delta);assert.equal(b.accounts[id].liabilities.find(r=>r[0]==='客户存款')[1]-a.accounts[id].liabilities.find(r=>r[0]==='客户存款')[1],delta)}assert.equal(a.base,b.base)})
+test('payroll clears earned wages once; cost inventory and personal money stay separate',()=>{const end=replayLedger(reportOrder,'data'),initial=replayLedger([],'data');assert.equal(cash(end,'Maya'),cash(initial,'Maya'));assert.equal(cash(end,'Eric')-cash(initial,'Eric'),2000);assert.equal(end.accounts['Maple Bakery'].assets.find(r=>r[0]==='本日早餐存货（成本）')[1],6000);assert.equal(end.accounts['Maple Bakery'].equity-initial.accounts['Maple Bakery'].equity,16000);assert.equal(end.accounts.Eric.assets.find(r=>r[0]==='本日应收工资')[1],0);assert.equal(reportAccount('Maple Bakery',reportOrder).net,100);assert.equal(reportBusiness(reportOrder).length,7)})
+test('restart is deterministic and out-of-order or duplicate report events cannot settle',()=>{assert.deepEqual(replayLedger(reportOrder,'data'),replayLedger(reportOrder,'data'));assert.throws(()=>replayLedger(['report-wage'],'data'));assert.throws(()=>replayLedger([reportOrder[0],reportOrder[0]],'data'));assert.throws(()=>replayLedger(['unknown'],'data'))})
