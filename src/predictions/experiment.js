@@ -33,9 +33,12 @@ export function options(spec,k,en=false){
  return rows.slice(shift).concat(rows.slice(0,shift))
 }
 export const correct=(spec,k)=>spec.qualitative?1:delta(spec.read(0)[k],spec.read(spec.count)[k])
+export function responseParts(spec,guess,en=false){
+ if(spec.qualitative)return [pair(spec.alternatives[guess[0]],en)]
+ return spec.metrics.map((m,k)=>pair(m,en)+' '+({1:'↑',0:'→','-1':'↓'})[guess[k]])
+}
 export function response(spec,guess,en=false){
- if(spec.qualitative)return pair(spec.alternatives[guess[0]],en)
- return spec.metrics.map((m,k)=>pair(m,en)+' '+({1:'↑',0:'→','-1':'↓'})[guess[k]]).join(' · ')
+ return responseParts(spec,guess,en).join(' · ')
 }
 export function question(spec,en=false){
  const scenario=[0,spec.count].map(i=>format(spec.value(i),spec.control,en)).join(' → ')

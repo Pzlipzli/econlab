@@ -2,7 +2,8 @@
 import {computed,ref,onMounted,onBeforeUnmount} from 'vue'
 import {ArrowRight,X,ArrowUp,ArrowDown,Minus} from 'lucide-vue-next'
 import {t} from '../i18n.js'
-import {marketPoint,predictionLabel} from '../marketDay.js'
+import {marketPoint,signLabel} from '../marketDay.js'
+import PredictionVerdict from './PredictionVerdict.vue'
 import ReasoningChart from './ReasoningChart.vue'
 
 const props=defineProps({step:Object,error:String})
@@ -12,14 +13,10 @@ const fair=computed(()=>props.step.id==='fair')
 const ready=computed(()=>guess.value.price!==null&&guess.value.quantity!==null)
 const initial=computed(()=>marketPoint(props.step)),result=computed(()=>marketPoint(props.step,props.step.max))
 const actual=computed(()=>({price:Math.sign(result.value.price-initial.value.price),quantity:Math.sign(result.value.quantity-initial.value.quantity)}))
-const matches=computed(()=>['price','quantity'].every(k=>guess.value[k]===actual.value[k]))
-const verdict=computed(()=>{
- if(matches.value)return t('猜对了','You got it')
- if(guess.value.price===actual.value.price)return t('价格猜对了，再看销量','Right about price. Check sales.')
- if(guess.value.quantity===actual.value.quantity)return t('销量猜对了，再看价格','Right about sales. Check the price.')
- return t('再看交点','Look at the intersection')
-})
 const axes=computed(()=>[{id:'price',name:t('价格','Price')},{id:'quantity',name:t('销量','Sales')}])
+const predictions=computed(()=>axes.value.map(({id,name})=>({
+ label:name+' '+signLabel(guess.value[id]),correct:guess.value[id]===actual.value[id]
+})))
 const picks=computed(()=>[
  {v:1,icon:ArrowUp,label:t('上升','Up')},
  {v:0,icon:Minus,label:t('不变','Same')},
@@ -79,10 +76,8 @@ onBeforeUnmount(()=>{dialog.value?.close();window.removeEventListener('resize',f
    <button class="bread-next" :disabled="!tested" @click="reveal">{{t('看答案','Show answer')}}<ArrowRight :size="18"/></button>
   </section>
   <section v-else class="bread-guess bread-answer" aria-live="polite">
-   <div class="bread-original">{{t('你猜','You predicted')}} · {{predictionLabel(guess)}}</div>
-   <div><span class="bread-verdict">{{verdict}}</span>
-    <h3>{{step.answer}}</h3>
-   </div>
+   <PredictionVerdict :items="predictions"/>
+   <h3>{{step.answer}}</h3>
    <p>{{step.reason}}</p>
    <p v-if="error" class="bread-error" role="alert">{{error}}</p>
    <button class="bread-next" @click="emit('finish',{...guess})">{{step.payments?t('收货并支付 52 元','Collect and pay $52'):t('继续剧情','Continue')}}<ArrowRight :size="18"/></button>

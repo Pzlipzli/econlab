@@ -27,7 +27,7 @@
 .bread-adjust input{flex:1;min-width:0;accent-color:var(--accent);cursor:pointer}
 .bread-adjust button{border:none;background:transparent;font-size:14px;padding:4px 0}
 .bread-totals>div{flex:1;display:grid;gap:2px;padding-left:10px}
-.bread-totals span,.bread-original{font-size:15px;color:#62776b}
+.bread-totals span{font-size:15px;color:#62776b}
 .bread-totals b{font-size:19px}
 .bread-guess{display:flex;flex-direction:column;gap:20px;background:#f3f6ef;padding:26px 25px;min-height:0}
 .bread-guess fieldset{margin:0;padding:0;border:0;min-width:0}
@@ -40,9 +40,7 @@
 .bread-choice .bread-next{min-height:46px;font-weight:600;margin-top:auto;width:100%}
 .bread-choice button:disabled{cursor:default}
 .bread-choice .bread-next:disabled{background:#dee7de;border-color:#d4dfd3;color:#62766a;opacity:1}
-.bread-answer{gap:24px}
-.bread-original{padding-bottom:16px;border-bottom:1px solid #d1ded1}
-.bread-verdict{display:block;font-size:15px;color:#587060;margin-bottom:7px}
-.bread-answer h3{color:#1b5e47;font-size:25px}
+.bread-answer{gap:16px}
+.bread-answer h3{color:var(--ink);font-size:23px}
 .bread-answer p{font-size:18px;line-height:1.8}
 .bread-answer p.bread-error{color:#973f23;font-size:14px}

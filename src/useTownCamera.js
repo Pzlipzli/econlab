@@ -9,6 +9,11 @@ export function useTownCamera(){
  const put=c=>{zoom.value=c.zoom;offset.value={x:c.x,y:c.y}}
  function stop(){cancelAnimationFrame(frame);clearTimeout(timer)}
  function fitMap(){stop();const {w,h}=size(),z=limits(w,h).min;put(boundedCamera({zoom:z,x:0,y:0},w,h))}
+ function centerOn({x,y}){
+  stop()
+  const {w,h}=size(),z=zoom.value
+  put(boundedCamera({zoom:z,x:w/2-x*z,y:h/2-y*z},w,h))
+ }
  function settle(inertia=false){stop();const initial=size(),zoomTarget=boundedCamera(camera(),initial.w,initial.h).zoom;const v={x:inertia?clamp(velocity.x*.45,-900,900):0,y:inertia?clamp(velocity.y*.45,-900,900):0,zoom:0};let last=performance.now();const animate=now=>{const dt=Math.min((now-last)/1000,.025);last=now;const c=camera(),{w,h}=size(),target=boundedCamera(c,w,h);target.zoom=zoomTarget;let active=false
  for(const k of ['x','y','zoom']){const delta=target[k]-c[k];if(Math.abs(delta)>(k==='zoom'?.0001:.05)){v[k]+=(delta*220-v[k]*26)*dt}else v[k]*=Math.exp(-10*dt);c[k]+=v[k]*dt;if(Math.abs(delta)>(k==='zoom'?.0001:.08)||Math.abs(v[k])>(k==='zoom'?.001:2))active=true}
  put(c);if(active)frame=requestAnimationFrame(animate);else put(boundedCamera({...c,zoom:zoomTarget},w,h))};frame=requestAnimationFrame(animate)}
@@ -24,5 +29,5 @@ export function useTownCamera(){
  function key(e){const shifts={ArrowLeft:[60,0],ArrowRight:[-60,0],ArrowUp:[0,60],ArrowDown:[0,-60]};if(shifts[e.key]){e.preventDefault();stop();offset.value={x:offset.value.x+shifts[e.key][0],y:offset.value.y+shifts[e.key][1]};settle()}else if(['+','=','-'].includes(e.key)){e.preventDefault();scaleAt(e.key==='-'?1/1.16:1.16)}else if(e.key==='Home'){e.preventDefault();fitMap()}}
  onMounted(()=>{fitMap();observer=new ResizeObserver(()=>settle());observer.observe(viewport.value);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)})
  onBeforeUnmount(()=>{stop();clearTimeout(clickTimer);observer?.disconnect();window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up)})
- return {viewport,zoom,offset,moved,fitMap,scaleAt,wheel,down,move,up,key}
+ return {viewport,zoom,offset,moved,fitMap,centerOn,scaleAt,wheel,down,move,up,key}
 }

@@ -22,3 +22,9 @@ npm run preview
 ## 发布检查
 
 打开首页，进入第一个工作台，跳过引导，再切换到其他工作台。确认引导不会重复弹出，并可从设置重新打开。检查剧情、练习、手机布局、控制台和网络请求。确认页面未请求 /api/ 下的接口。
+
+## 界面与字体
+
+小镇的配色、按钮、弹窗和排版在 `src/willow.css`。标题、菜单和剧情使用 [Fusion Pixel 12px Proportional 简体中文](https://github.com/TakWolf/fusion-pixel-font/releases/tag/2026.11.10)，同一字体包含英文。字体原文件及各来源的授权文件随站点放在 `public/fonts/fusion-pixel/`。正文、账本和图表保留系统字体，公式由 KaTeX 排版。
+
+地图的地点列表与地图本身都从 `townPlaces` 生成。建筑外观通过 `exteriorImage` 读取。

@@ -1,0 +1,388 @@
+/* Willow Creek. One bilingual display face; dense text, tables and maths keep reading faces. */
+@font-face{
+  font-family:"Fusion Pixel";
+  src:url("/fonts/fusion-pixel/fusion-pixel-12px-proportional-zh_hans.ttf.woff2") format("woff2");
+  font-weight:400;
+  font-style:normal;
+  font-display:swap;
+}
+:root{
+  --reading:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
+  --pixel:"Fusion Pixel",var(--reading);
+  --pine:#193f3a;
+  --deep:#183632;
+  --ink:#253f39;
+  --green:#28624f;
+  --border:#bdc4ab;
+  --muted:#52675e;
+  --page:#e5eddd;
+  --soft:#e9efde;
+  --surface:#fffcf0;
+  --story-surface:#fff8e1;
+  --selected:#e0edce;
+  --amber:#ffd381;
+  --edge:#476256;
+  --paper:#fff9e6;
+  --rim:#cfc8a8;
+  --grid:radial-gradient(#4874501b 1px, transparent 1.25px) 0 0 / 16px 16px;
+  --panel:inset 0 -3px #e5e0c8,0 3px 0 #425d4e45;
+  --key:inset 0 2px #fffefa85,inset 0 -2px #2d473324,0 1px #24483533;
+  --press:inset 0 2px #b9e7be29,inset 0 -3px #102f3373,0 1px #193e3a38;
+  /* Three stepped strokes give windows a small, square cut at each corner. */
+  --frame:0 -3px var(--deep),0 3px var(--deep),-3px 0 var(--deep),3px 0 var(--deep),
+    0 7px #19363166,0 12px 32px #122c3233;
+  font-family:var(--reading);
+}
+body,select,textarea,dialog,.econ-design .walk-game,.econ-design .bank-game,
+.econ-design dialog.bread-choice,.econ-design .fixed-workbench{font-family:var(--reading)}
+.econ-design.app-frame,.econ-design .fixed-workbench,.econ-design .workbench-stage-host{background:var(--grid),var(--page)}
+.econ-design :is(h1,h2,h3),body dialog :is(h1,h2,h3),.econ-design button,
+body dialog button,.econ-design summary,.econ-design .brand,.term-popover strong{
+  font-family:var(--pixel);font-weight:400;letter-spacing:0
+}
+.econ-design button:focus-visible,body dialog button:focus-visible{outline:3px solid #cf771d;outline-offset:2px}
+.econ-design button svg.lucide,dialog button svg.lucide{stroke-linecap:square;stroke-linejoin:miter}
+
+/* Navigation */
+.econ-design.app-frame .app-top{
+  background:var(--pine);border:0;border-bottom:3px solid var(--deep);
+  box-shadow:inset 0 -1px #648172;gap:10px;padding:4px clamp(12px,2vw,32px);min-height:50px;height:50px
+}
+.econ-design .app-top .brand{gap:10px;letter-spacing:.6px;font-size:28px;line-height:1;color:#fff6d9;margin-right:auto;text-shadow:0 2px #102c2a}
+.econ-design .brand img{image-rendering:pixelated}
+.econ-design .app-top .menu-trigger{background:transparent;color:#fff7d8;border-radius:3px;font-size:16px;line-height:1.3;gap:8px;padding:5px 10px}
+.econ-design .app-top .menu-trigger:hover,.econ-design .app-top .menu-trigger[aria-expanded=true]{color:var(--amber);background:#31564a}
+.econ-design.app-frame .location-bar{
+  background:var(--paper);border-bottom:2px solid #aab69d;height:38px;min-height:38px;gap:12px
+}
+.econ-design .location-bar :is(button,.menu-trigger){color:var(--pine);font-size:16px}
+.econ-design :is(.location-bar,.hover-menu-content) .subject-icon{width:18px;height:18px;flex:none}
+.econ-design :is(.hover-menu-content,.phase-menu),body .term-popover{
+  border:2px solid var(--edge);border-radius:3px;box-shadow:0 4px 0 #28433848,0 8px 24px #14281922;background:var(--surface)
+}
+.econ-design :is(.hover-menu-content,.phase-menu) button{border-radius:2px;font-size:16px;line-height:1.4}
+.econ-design :is(.hover-menu-content,.phase-menu) button:is(:hover,[aria-current]){background:var(--selected);color:var(--pine)}
+.econ-design .phase-menu strong{color:var(--muted);font-size:14px}
+.econ-design .module-tool-stack>button{font-size:17px;line-height:1}
+/* The catalogue and module list */
+.econ-design .entry-layout.landing{grid-template-rows:58px minmax(0,1fr) 196px;gap:22px;padding:20px 30px 30px}
+.econ-design .catalog-layout.field-overview{grid-template-rows:64px minmax(0,1fr) 44px;gap:20px;padding:20px 30px 26px}
+.econ-design :is(.entry-layout,.catalog-heading) h1{display:flex;align-items:center;gap:16px;font-size:36px;color:var(--pine)}
+.econ-design .entry-layout h1:before{content:"";width:12px;height:12px;background:#e8a356;box-shadow:0 0 0 3px var(--deep),inset 3px 3px #ffda94;margin:0 4px}
+.econ-design :is(.entry-layout,.catalog-heading) h1:after{content:"";flex:1;height:5px;border-block:1px solid #a5b99e}
+.econ-design .entry-layout .field-grid{gap:22px}
+.econ-design :is(.field-tile,.town-home-entry,.resume,.catalog-sidebar,.catalog-lessons .model-row,
+.assessment-main,.assessment-sidebar),.econ-design .learning-module .fixed-workbench :is(.workbench-chart-region,.workbench-parameter-region,.lab-right){
+  border-radius:4px;border:2px solid var(--edge);background:var(--surface);box-shadow:var(--panel)
+}
+.econ-design .entry-layout .field-tile{gap:8px;padding:18px 23px 20px;justify-content:center;text-align:left}
+.econ-design .field-tile .field-icon{height:53px}
+.econ-design .field-icon .subject-icon{height:48px;width:48px}
+.econ-design .field-tile .tile-arrow{top:24px;right:22px;width:22px;height:22px;color:#687e6d}
+.econ-design :is(.field-tile,.town-home-entry,.resume,.catalog-lessons .model-row) strong,
+.econ-design :is(.course-count,.catalog-count,.resume-label,.town-home-entry small,.catalog-pagination>span){
+  font-family:var(--pixel);font-weight:400
+}
+.econ-design .field-tile strong{font-size:27px;line-height:1.12}
+.econ-design .field-tile .field-description{font:16px/1.45 var(--reading);color:var(--muted)}
+.econ-design .course-track{height:10px;background:#dbe3cf;border-radius:0;box-shadow:inset 0 2px #cbd3bf}
+.econ-design .field-tile .course-track{mask:repeating-linear-gradient(to right,#000 0 calc(100% / var(--parts) - 3px),transparent 0 calc(100% / var(--parts)))}
+.econ-design .course-track>span{background:#4a8860;box-shadow:inset 0 -3px #327058}
+.econ-design .course-count{font-size:18px;color:#426252}
+.econ-design .entry-layout .town-home-entry{grid-template-columns:52% 1fr;gap:28px;padding:10px}
+.econ-design .town-home-entry .town-home-preview{height:100%;border:2px solid #809671;border-radius:2px}
+.econ-design .town-home-entry>span{gap:10px}
+.econ-design .town-home-entry strong{font-size:30px;line-height:1.25}
+.econ-design .town-home-entry small,.econ-design .resume-label{font-size:18px;color:var(--green)}
+.econ-design .entry-layout .resume-empty{font:20px/1.4 var(--pixel);background:#f1f5e5;color:#5d7666;border-color:#879d82}
+.econ-design .catalog-sidebar{padding:26px}
+.econ-design .catalog-count{font-size:58px;line-height:1;color:var(--green)}
+.econ-design .catalog-lessons .model-row{padding-left:22px}
+.econ-design .catalog-lessons .model-copy>strong{font-size:23px;line-height:1.28}
+.econ-design .model-row .model-copy small{font:15px/1.42 var(--reading);margin-top:4px}
+.econ-design .catalog-lessons .model-row.lesson-complete{background:var(--pine);color:var(--surface);box-shadow:inset 0 -3px var(--deep)}
+.econ-design .catalog-lessons .model-row.lesson-complete:hover{background:#305649}
+.econ-design .catalog-pagination>span{font-size:18px}
+.econ-design :is(.entry-layout,.catalog-lessons) button:is(.field-tile,.town-home-entry,.resume,.model-row):enabled:hover{
+  border-color:#315646;background:#fff8d9;box-shadow:inset 0 -3px #efda98,0 4px #617e65
+}
+.econ-design .catalog-lessons button.model-row.lesson-complete:enabled:hover{background:var(--green)}
+.econ-design .field-tile:hover .tile-arrow{color:#925321}
+.econ-design :is(.field-tile,.town-home-entry,.resume,.model-row):enabled:active{translate:0 2px}
+
+/* Buttons share a pressed lower edge without resizing touch targets. */
+.econ-design :is(.town-header,.town-detail,.town-controls,.catalog-filters,.catalog-pagination,
+.walk-tools,.walk-profile,.walk-controls,.game-tools,.game-actions,.module-tool-stack,.assessment-layout,
+.workbench-test,.lab-steps nav,.workbench-right-tabs,.lab-parameters,.workbench-page-controls,
+.walk-modal-body,.task-window,.day-card,.story-history,.game-modal,.guide-picker) button,
+body :is(.bread-choice,.theory-dialog,.workbench-tour-card) button:not(.bread-close){
+  font-family:var(--pixel);font-weight:400;border:1px solid #97a38a;background-color:#fffbed;
+  border-radius:3px;box-shadow:var(--key);color:var(--ink)
+}
+.econ-design :is(.town-detail,.town-controls,.catalog-filters,.catalog-pagination,.walk-tools,.walk-controls,
+.module-tool-stack,.assessment-layout,.workbench-test,.lab-steps nav,.workbench-right-tabs,.lab-parameters,
+.walk-modal-body,.game-tools,.game-actions,.day-card,.story-history,.game-modal) button:enabled:hover,
+body :is(.bread-choice,.theory-dialog) button:not(.bread-close):enabled:hover{
+  background-color:#ffefbc;border-color:#87794d;color:var(--ink)
+}
+.econ-design :is(.town-groups,.catalog-filters,.workbench-right-tabs) button[aria-pressed=true],
+.econ-design .learning-module :is(.lab-steps button[aria-current],.workbench-test button:last-child,
+.assessment-primary,.question-correct,.question-answered,.mission-submit,.game-primary,button.primary),
+.econ-design .town-detail button.enter,body .bread-choice :is(button.bread-next,fieldset button[aria-pressed=true]),
+body .workbench-tour-card button.primary{
+  background:var(--green);border-color:var(--deep);box-shadow:var(--press);color:white
+}
+.econ-design .learning-module :is(button.primary,.game-primary,.mission-submit,.assessment-primary,.workbench-test button:last-child):enabled:hover,
+.econ-design .town-detail button.enter:hover,body .bread-choice button.bread-next:enabled:hover{
+  background:#1f5043;color:#fff5ce
+}
+.econ-design .module-tool-stack>button{border:2px solid var(--edge);box-shadow:var(--key);background:var(--paper)}
+.econ-design .module-tool-stack>button[aria-expanded=true]{background:#ffe5a4}
+.econ-design .catalog-group-label select,.econ-design select{border:1px solid #96a48c;border-radius:2px;background:var(--surface)}
+.econ-design .catalog-filters button,.econ-design .catalog-pagination button{font-size:18px}
+
+/* Town map, directory and accounts */
+.econ-design .internal-town{background:var(--page);color:var(--ink)}
+.econ-design .town-header{padding:8px clamp(12px,1.8vw,30px);background:var(--paper);border-bottom:2px solid var(--edge)}
+.econ-design .town-header h1{font-size:26px;line-height:1.2}
+.econ-design .town-header button,.econ-design .town-detail .back{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:16px;line-height:1.3}
+.econ-design .town-controls{
+  position:absolute;top:14px;left:14px;background:var(--paper);border:2px solid var(--edge);
+  border-radius:4px;padding:5px;gap:4px;box-shadow:0 3px #33544345
+}
+.econ-design .town-controls button{display:grid;place-items:center;width:34px;height:32px;padding:0;border-color:#b5bca3}
+.econ-design .town-controls span{min-width:52px;text-align:center;font:18px/1 var(--pixel)}
+.econ-design .town-detail{padding:16px;background:var(--surface);border-left:2px solid var(--edge);scrollbar-width:thin}
+.econ-design .town-detail p{font-size:15px}
+.econ-design .town-detail h2{margin:18px 0 10px;font-size:25px}
+.econ-design .town-detail h3{font-size:19px}
+.econ-design .town-detail button{font-size:16px}
+.econ-design .town-detail .person-row span{font:13px/1.5 var(--reading)}
+.econ-design .town-detail .person-row strong{font:18px/1.4 var(--pixel)}
+.econ-design .town-detail :is(td,th){font-family:var(--reading);font-variant-numeric:tabular-nums}
+.town-groups{position:sticky;top:-16px;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;background:var(--surface);padding:16px 0 12px;margin-top:-16px}
+.econ-design .town-groups button{padding:8px 2px}
+.town-places{display:grid;gap:8px}
+.econ-design .town-places button{display:grid;align-items:center;gap:14px;grid-template-columns:56px minmax(0,1fr) 16px;min-height:68px;padding:6px 10px;text-align:left;font-size:17px;background:#fffdf5;border-color:#c4c6ad;scroll-margin-block-start:80px}
+.town-places img{width:56px;height:50px;object-fit:contain;image-rendering:pixelated}
+.town-places svg{color:#667d61}
+.town-viewport .building-hit text{font-family:var(--pixel);font-size:17px}
+@media(max-width:760px){
+ .econ-design .town-header h1{font-size:20px}
+ .econ-design .town-header button{font-size:15px;gap:4px}
+ .econ-design .town-detail{border-left:0;border-top:2px solid var(--edge);overflow:visible}
+ .econ-design .town-groups{top:0}
+ .econ-design .app-top .menu-trigger{padding-inline:5px}
+ .econ-design .app-top .brand{font-size:22px;gap:6px}
+ .econ-design.app-frame .app-top{gap:2px;padding-inline:10px}
+}
+@media(max-width:480px){
+ .econ-design .app-top .menu-trigger>span{display:none}
+ .econ-design .town-controls{left:9px;top:9px}
+}
+
+/* Windows and the two story engines */
+body #app :is(dialog.bread-choice,dialog.story-history,dialog.task-window,dialog.guide-picker,dialog.lab-detail),body dialog.theory-dialog,
+.econ-design :is(.walk-modal,.game-modal,.day-card,.scene-loader>section,.workbench-tour-card){
+  background-color:var(--surface);color:var(--ink);border:2px solid #f1d497;border-radius:1px;box-shadow:var(--frame)
+}
+body :is(dialog.bread-choice,dialog.story-history,dialog.task-window,dialog.theory-dialog,dialog.guide-picker,dialog.lab-detail)::backdrop{background:#0b2926a6}
+.econ-design .walk-shade{background:#0b292687}
+body :is(dialog.bread-choice,dialog.story-history,dialog.task-window,dialog.theory-dialog,dialog.guide-picker,dialog.lab-detail)>header,
+.econ-design :is(.walk-modal,.game-modal)>header{
+  background:var(--pine);color:#fff6d9;border-bottom:3px solid #d5aa64;box-shadow:inset 0 -1px #101e1c
+}
+body #app :is(dialog.bread-choice,dialog.story-history,dialog.task-window,dialog.guide-picker,dialog.lab-detail)>header :is(h2,small),body dialog.theory-dialog>header :is(h2,small),
+.econ-design :is(.walk-modal,.game-modal)>header :is(h2,small){color:#fff6d9}
+body .bread-choice>header button.bread-close,.econ-design .walk-modal>header button{color:#fff6d9;border:none;background:transparent;box-shadow:none}
+body .bread-choice>header button.bread-close:hover,.econ-design .walk-modal>header button:hover{background:#2d6056}
+.econ-design .walk-modal-body{background:var(--surface);line-height:1.65}
+.econ-design .walk-modal-body h3{font:21px/1.45 var(--pixel)}
+.econ-design .walk-modal-body .intro-person{background:#e9efdb;border:1px solid #bfcbab;box-shadow:inset 0 -2px #d3dfbd;padding:8px 18px;gap:22px;margin-bottom:16px}
+.econ-design .intro-person p{color:var(--muted)}
+.econ-design .walk-modal-body .intro-person svg{height:92px}
+.econ-design .walk-modal-body:has(.intro-person)>ol{padding-left:24px;margin:12px 0}
+.econ-design .walk-modal-body:has(.intro-person)>ol li{padding:3px 6px}
+.econ-design .walk-modal-body:has(.intro-person) li::marker{font-family:var(--pixel);color:var(--green)}
+.econ-design .walk-modal-body .accept-work{padding:10px 20px;font-size:18px;display:flex;margin:12px 0 0 auto}
+.econ-design .scene-loader{background:var(--grid),var(--page)}
+.econ-design :is(.walk-task,.game-task,.walk-dialogue,.game-dialogue){
+  border:2px solid var(--edge);border-radius:3px;background:var(--story-surface);color:var(--ink);
+  box-shadow:inset 0 0 0 2px #fffef6,inset 0 0 0 4px #ded5b7,0 3px #17383545
+}
+.econ-design .walk-task .story-time{padding-bottom:6px;border-bottom:2px dotted #a9af93}
+.econ-design .walk-task .story-time :is(span,strong),.econ-design .bank-story-time{font-family:var(--pixel);font-weight:400}
+.econ-design :is(.walk-task,.game-task) button{font-size:16px;line-height:1.4}
+.econ-design .walk-task button{padding:0;display:flex;gap:8px;align-items:center}
+.econ-design .walk-profile strong,.econ-design .walk-speech header strong,.econ-design .game-dialogue header strong,
+.econ-design .game-dialogue .character-profile strong,.econ-design .game-task strong{font:20px/1.22 var(--pixel);color:var(--pine)}
+.econ-design .walk-profile small{color:#546656}
+.econ-design .walk-speech header small{color:#69765f}
+.econ-design :is(.walk-tools,.game-tools) button{background:var(--paper);border-color:var(--edge);font-size:16px}
+.econ-design .walk-controls button,.econ-design .game-actions button{font-size:16px}
+.econ-design .walk-speech-content,.econ-design .game-dialogue .typed-dialogue{font-family:var(--pixel)}
+.econ-design .walk-speech-content strong,.econ-design .game-dialogue .typed-dialogue strong{color:#166343;text-shadow:.5px 0 currentColor}
+.econ-design .walk-dialogue .walk-profile{border-color:#c6bd9f}
+.econ-design .walk-alert{border-radius:3px}
+body .bread-choice .bread-model{background:#fffdf4}
+body .bread-choice .bread-guess{background:#eef2e3}
+body .bread-choice :is(.bread-guess legend,.bread-adjust label,.bread-totals b){font-family:var(--reading)}
+body .bread-choice .bread-guess button{font-size:17px}
+body .bread-choice :is(.bread-next:disabled,button.bread-next:disabled:hover){background:#dce4d6;color:#516459;box-shadow:none;border-color:#c5d1bc}
+body .bread-choice .prediction-result .bread-verdict{font-family:var(--pixel);font-size:30px;line-height:1.25;text-shadow:1px 0 currentColor}
+body .bread-choice .bread-answer>h3{font:600 19px/1.42 var(--reading)}
+body .bread-choice .prediction-result .bread-verdict>span{border-radius:3px}
+@media(max-width:720px){
+  .econ-design .walk-profile strong,.econ-design .walk-speech header strong{font-size:15px}
+  .econ-design .walk-controls button,.econ-design .game-actions button,.econ-design .walk-task button{font-size:13px}
+}
+
+/* Experiments and practice share rails, numerical insets and status colors. */
+.econ-design .learning-module.compact-islm-lab .fixed-workbench{
+ grid-template-rows:36px minmax(0,1fr);padding-bottom:22px;gap:16px;background:var(--grid),var(--page)
+}
+.econ-design .learning-module .fixed-workbench :is(.lab-main-chart,.lab-parameters){border-radius:2px;background:transparent}
+.econ-design .learning-module .fixed-workbench .workbench-chart-region{background:#fffef7}
+.econ-design .learning-module .fixed-workbench .workbench-parameter-region{background:var(--surface)}
+.econ-design .fixed-workbench .lab-steps nav button,
+.econ-design .fixed-workbench .workbench-right-tabs button,.econ-design .fixed-workbench .workbench-test button{font-family:var(--pixel);font-weight:400;font-size:17px;line-height:1.25;border-radius:3px}
+.econ-design .fixed-workbench .workbench-right-tabs{background:#e2ead7;border-bottom:2px solid #abb996}
+.econ-design .fixed-workbench .lab-parameters button{font-size:14px;padding-block:3px}
+.econ-design .fixed-workbench .lab-parameters h3,.econ-design .fixed-workbench .lab-main-chart h3,.econ-design .fixed-workbench .theory-explanation h3{font:21px/1.2 var(--pixel)}
+.econ-design .fixed-workbench :is(.theory-numeric,.visual-group,.micro-metrics>div,.money-metrics>div,.explore-metric,.flow-item){border-radius:2px;background:#ebf0df}
+.econ-design .fixed-workbench .theory-numeric{box-shadow:inset 3px 0 #608265}
+.econ-design :is(.slider-label output,.slider-ends,.money-metrics,.micro-metrics,.theory-results,.bread-totals,table){font-variant-numeric:tabular-nums}
+.econ-design :is(.slider-control,.bread-adjust) input[type=range]{appearance:none;cursor:pointer;background:transparent;padding:0}
+.econ-design :is(.slider-control,.bread-adjust) input[type=range]::-webkit-slider-runnable-track{
+  height:8px;background:#dce6cb;border:1px solid #8da381;box-shadow:inset 0 2px #b7c9ab
+}
+.econ-design :is(.slider-control,.bread-adjust) input[type=range]::-webkit-slider-thumb{
+  appearance:none;width:16px;height:20px;border-radius:2px;border:2px solid var(--deep);background:#45846a;
+  box-shadow:inset 0 3px #81b897,inset 0 -3px #235c49;margin-top:-7px
+}
+.econ-design :is(.slider-control,.bread-adjust) input[type=range]::-moz-range-thumb{
+  width:13px;height:17px;border:2px solid var(--deep);border-radius:2px;background:#45846a
+}
+.econ-design :is(.slider-control,.bread-adjust) input[type=range]::-moz-range-track{height:7px;background:#dce6cb;border:1px solid #8da381}
+.econ-design .assessment-toolbar strong,.econ-design .assessment-question-number,.econ-design .assessment-score{font-family:var(--pixel);font-weight:400}
+.econ-design .assessment-toolbar strong{font-size:24px}
+.econ-design .assessment-question-number{font-size:21px;color:var(--green)}
+.econ-design .assessment-main .quiz-question label{border-radius:3px;border-color:#a4b79c;background:#fffef7;box-shadow:inset 0 -2px #ece9d5}
+.econ-design .assessment-main .quiz-question label:not(.quiz-right,.quiz-wrong):hover{background:#f9f1d3}
+.econ-design .assessment-main .quiz-question .quiz-selected,.econ-design .assessment-main .quiz-question .quiz-right{
+  border-color:#3d7959;background:#e0efd4;box-shadow:inset 4px 0 #3d7959
+}
+.econ-design .assessment-main .quiz-question .quiz-wrong,.econ-design .assessment-sidebar button.question-wrong{
+  color:#8b2831;border-color:#b54348;background:#f9e2d8;box-shadow:inset 4px 0 #b54348
+}
+.econ-design .assessment-layout .assessment-dots button{font-size:18px}
+.econ-design .assessment-layout .assessment-dots button[aria-current]{outline:2px solid var(--green);outline-offset:1px}
+.econ-design .assessment-actions button,.econ-design .assessment-back{font-size:18px}
+
+
+/* Building interiors and dialogue tools */
+.econ-design .room-header,.econ-design .room-caption{padding:10px 18px;background:var(--paper);border-color:var(--border)}
+.econ-design .room-caption strong,.econ-design .game-speaker{font:18px/1.3 var(--pixel)}
+.econ-design .room-caption p{margin:2px 0;color:var(--muted);font-size:14px}
+.econ-design .interior-view :is(.room-actions,.room-tabs) button,.econ-design .game-dialogue :is(.character-profile,.game-speaker) button{
+ background:var(--surface);box-shadow:var(--key);color:var(--ink);border:1px solid #98a386;border-radius:3px;font:15px/1.25 var(--pixel)
+}
+.econ-design .interior-view .room-tabs button.active{background:var(--green);color:white}
+.econ-design .town-detail .person-row:hover,.econ-design .interior-view button:hover{background:var(--selected)}
+.econ-design .town-header button:hover{background:#ffefbc}
+.econ-design .walk-game .walk-tools button,.econ-design .bank-game .game-tools button{
+ border-radius:3px;border:1px solid var(--edge);background:var(--paper);box-shadow:var(--key);font-family:var(--pixel)
+}
+.econ-design .game-dialogue .game-speaker,.econ-design .character-profile strong{font:19px/1.2 var(--pixel)}
+.econ-design .walk-speech-content .progressive-speech,.econ-design .bank-game .game-speech .typed-dialogue{font-family:var(--pixel)}
+.econ-design .walk-game .walk-modal-body .reading-note,.econ-design .theory-dialog-current{border-radius:3px}
+.econ-design .learning-module .fixed-workbench .workbench-toolbar .lab-steps button[aria-current],
+.econ-design .learning-module .fixed-workbench .workbench-right-tabs button[aria-pressed=true]{background:var(--green);border-color:var(--deep);color:white;box-shadow:var(--press)}
+.econ-design .fixed-workbench .workbench-parameter-region .lab-parameters button{font-family:var(--pixel);font-size:14px}
+.econ-design .fixed-workbench .workbench-parameter-region .lab-parameters .slider-control button{font-family:var(--reading);border:0;box-shadow:none;padding:0;background:transparent}
+.econ-design .app-top .brand:hover{color:var(--amber)}
+.econ-design .town-home-entry .town-home-preview{overflow:hidden}
+
+
+/* The bank story shares the same toolbar and map viewport as the other chapters. */
+.econ-design .learning-module.bank-story{height:100%;overflow:hidden;padding:0;scrollbar-gutter:auto}
+.bank-story .bank-game{position:relative;z-index:auto;inset:auto;width:100%;height:100%;background:var(--pine)}
+.bank-story .bank-game .game-task{top:16px;left:18px}
+.bank-story .bank-game .game-world{inset:0 0 calc(var(--speech-height) + 8px)}
+.bank-story .bank-game .game-dialogue{bottom:4px;left:4px;right:4px;outline:none}
+.bank-story .bank-game .game-scene-change{top:0;bottom:calc(var(--speech-height) + 8px)}
+.bank-story .bank-game .game-tools{
+  right:var(--story-tools-right,24px);top:var(--story-tools-top,64px);display:grid;gap:12px;
+  width:220px;transform:scale(var(--story-tools-scale,1));transform-origin:top right
+}
+.bank-story .bank-game .game-tools button{height:36px;width:100%;justify-content:center;padding:0 10px;min-width:0;font-size:16px;line-height:1}
+.bank-story .bank-game .game-tools button span{display:inline}
+.bank-story .bank-game .game-tools svg{width:20px;height:20px}
+.bank-story .bank-game .game-feature{top:16px;bottom:calc(var(--speech-height) + 22px);max-width:calc(100% - 24px)}
+.bank-story .bank-game .game-modal.game-feature{border:2px solid #f1d497;background:var(--surface);border-radius:1px;box-shadow:var(--frame)}
+.bank-story .bank-game .game-modal.game-feature>header{background:var(--pine);color:var(--paper);border-bottom:3px solid #d5aa64}
+.bank-story .game-modal.game-feature>header :is(h2,small,strong){color:var(--paper)}
+.bank-story .bank-game .task-window:has(.mission-brief){height:fit-content;width:min(740px,94vw);max-height:94dvh;overflow:auto}
+.bank-story .task-window .mission-brief{padding:22px 30px 30px;font:16px/1.6 var(--reading);max-width:100%;margin:0}
+.bank-story .task-window .mission-brief h3{font:22px/1.4 var(--pixel)}
+.bank-story .task-window .mission-brief .mission-submit{font:18px/1.3 var(--pixel)}
+.bank-story .game-task .bank-story-time{font-size:15px}
+.bank-story .game-task>span{font:14px/1.4 var(--pixel);color:#57694e;letter-spacing:0}
+.bank-story .game-task>strong{font-family:var(--pixel)}
+.bank-story .game-task>button{font:16px/1.3 var(--pixel);background:var(--green);color:white;border-radius:3px;box-shadow:var(--press)}
+.econ-design .learning-module .fixed-workbench .lab-presets button{flex:0 0 auto;width:auto;min-width:max-content}
+.econ-design .learning-module .fixed-workbench .micro-chart .micro-bars{
+  display:flex;flex-direction:column;justify-content:space-evenly;min-height:0;flex:1;padding:0;gap:4px
+}
+.econ-design .learning-module .fixed-workbench .micro-chart .micro-bar-row{
+  grid-template-columns:minmax(150px,23%) 1fr minmax(105px,16%);margin:0;gap:14px
+}
+.econ-design .learning-module .fixed-workbench .micro-chart:has(.micro-bars) .micro-metrics{flex:none;min-height:60px}
+.econ-design .learning-module .fixed-workbench .micro-chart:has(.micro-bars) .micro-bar-row strong{line-height:1.25}
+.econ-design .learning-module .fixed-workbench .micro-chart:has(.micro-bars) .micro-bar-track{height:30px}
+body #app dialog.bread-choice>header h2{font-family:var(--pixel);font-size:22px;line-height:1.3;font-weight:400}
+body #app dialog.bread-choice>header button.bread-close{color:var(--paper)}
+body #app dialog.bread-choice>header{border-bottom:3px solid #d5aa64}
+
+
+/* Keep the catalogue at reading size in portrait. The experiment canvas still scales as one unit. */
+@media(max-width:850px) and (orientation:portrait){
+ .catalog-mode .learning-canvas-host{overflow-y:auto}
+ .catalog-mode .learning-canvas{
+   position:relative;left:0;width:100%;height:auto!important;transform:none!important
+ }
+ .econ-design .entry-layout.landing,.econ-design .catalog-layout.field-overview{
+   grid-template-columns:minmax(0,1fr);grid-template-rows:auto;padding:14px;gap:12px
+ }
+ .econ-design :is(.entry-layout,.catalog-heading) h1{font-size:23px;gap:10px}
+ .econ-design .entry-layout .field-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,1fr);gap:11px}
+ .econ-design .entry-layout .field-tile{padding:10px;gap:5px;min-height:135px}
+ .econ-design .entry-layout .field-icon{height:30px;flex-basis:auto}
+ .econ-design .field-icon .subject-icon{width:30px;height:30px}
+ .econ-design .field-tile .tile-arrow{top:12px;right:10px;width:16px;height:16px}
+ .econ-design .entry-layout .field-tile strong{font-size:18px}
+ .econ-design .entry-layout .field-description{font-size:13px;line-height:1.35}
+ .econ-design .course-progress{gap:5px}
+ .econ-design .course-count{min-width:auto;font-size:14px}
+ .econ-design .course-track{height:6px}
+ .econ-design .entry-layout .town-home-entry,.econ-design .entry-layout .resume{grid-column:1;height:auto;gap:10px;padding:10px}
+ .econ-design .town-home-entry .town-home-preview{height:90px}
+ .econ-design .town-home-entry strong,.econ-design .resume strong{font-size:19px}
+ .econ-design .town-home-entry small,.econ-design .resume-label,.econ-design .entry-layout .resume-empty{font-size:15px}
+ .econ-design .entry-layout .resume-empty{flex-direction:row;min-height:58px}
+ .econ-design .resume-empty svg{width:18px}
+ .catalog-layout :is(.catalog-sidebar,.catalog-lessons,.catalog-pagination){grid-column:1;grid-row:auto}
+ .econ-design .catalog-sidebar{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:12px}
+ .econ-design .catalog-sidebar h2,.econ-design .catalog-sidebar .catalog-count{font-size:20px;margin:0}
+ .catalog-sidebar :is(.course-track,.catalog-filters,.catalog-group-label){grid-column:1/-1;margin:0}
+ .catalog-sidebar .catalog-filters{grid-template-columns:repeat(3,1fr);gap:6px}
+ .econ-design .catalog-filters button,.econ-design .catalog-pagination button{font-size:15px;text-align:center;padding:6px}
+ .catalog-sidebar .catalog-group-label{display:flex;align-items:center}
+ .catalog-sidebar .catalog-group-label select{width:auto;max-width:75%;font-size:14px;padding:5px}
+ .catalog-layout .catalog-lessons{grid-template-rows:auto;gap:10px}
+ .econ-design .catalog-lessons .model-row{padding:11px 10px}
+ .econ-design .catalog-lessons .model-row.lesson-complete{padding-right:81px}
+ .econ-design .catalog-lessons .model-copy>strong{font-size:18px}
+ .econ-design .model-row .model-copy small{font-size:13px}
+ .catalog-lessons .score-stamp{right:8px;transform:translateY(-50%) scale(.86) rotate(-12deg)}
+}

@@ -25,7 +25,7 @@ export function workbenchGuideSteps(id,language='zh'){
   {selector:'.lab-steps nav',title:pick(['先选一个实验','Choose an experiment']),body:pick(['这里列出本章的实验。按顺序体验，或直接切换到想验证的问题；每个实验的条件与观察指标会随之更新。','These tabs list the chapter’s experiments. Follow them in order or choose a question; conditions and observations update with the experiment.'])},
   {selector:'.workbench-chart-region',title:pick(['先看结果区的口径','Read the results carefully']),body:pick(topic.chart)},
   {selector:'.workbench-parameter-region',title:pick(['改变一个条件，再做对照','Change one condition and compare']),body:pick(topic.controls)},
-  {selector:'.workbench-dock',title:pick(['查看解读','Read the explanation']),body:pick(['改变参数后，点击底部的“查看解读”，对照图表核对自己的判断。','After changing a parameter, open Interpretation below to check your prediction against the chart.'])},
+  {selector:'.workbench-right-tabs',title:pick(['解读与资料','Interpretation and references']),body:pick(['调节参数后，到「解读」核对结果。','Use Interpretation to check the results after adjusting a parameter.'])},
   {selector:'.workbench-right-scroll',title:pick(['从一般公式到当前数字','Connect the model to the numbers']),body:pick(['“解读”先显示一般公式，再把当前参数代入框内；下方说明求解思路。“理论推导”打开完整步骤，窗口内可以上下滚动。右侧还可以查看参考资料。','Interpretation shows the general model, the current numerical substitution and a short solution. Open Theory derivation for full scrollable steps; the other tab contains References.'])},
   {selector:'.module-tool-stack',title:pick(['随时切换阶段，随时重看引导','Switch stages or revisit the guide']),body:pick(['“阶段跳转”可以回故事或进入练习。以后打开右上方“设置”菜单，选择“引导”即可重看；完成或跳过后，本章工作台不会再自动弹出引导。','Use Stage navigation to revisit the story or try the exercises. Reopen this guide from Tutorials in the Settings menu. Completing or skipping it stops automatic prompts for this workbench.'])}
  ]

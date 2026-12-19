@@ -1,5 +1,5 @@
 <script setup>
-import {language} from '../i18n.js'
+import {language,t} from '../i18n.js'
 import {ref,computed,watch} from 'vue'
 import ResultVisual from './ResultVisual.vue'
 import {useExploration} from '../useExploration.js'
@@ -30,7 +30,7 @@ watch(language,()=>{reply.value='';error.value=''})
 </script>
 <template><WorkbenchFrame class="money-lab" :speaker="unit.hero" :dialogue="unit.goal">
 <template #steps><div class="lab-steps"><nav aria-label="选择实验"><button v-for="(tab,i) in tabs" :key="tab.kind" :aria-current="i===index?'step':undefined" @click="select(i)">{{tab.name}}</button></nav></div></template>
-<template #chart><section class="lab-main-chart money-chart" :data-experiment="config.kind"><header><div><small>实验 {{index+1}} / {{tabs.length}}</small><h2>{{config.name}}</h2></div><span class="money-simulation">独立试算</span></header><p class="money-plot-note">{{config.axes?'实线：当前；虚线：对照。坐标范围固定，可直接比较。':'当前结果与所选方案对照；不会改动故事账本。'}}</p>
+<template #chart><section class="lab-main-chart money-chart" :data-experiment="config.kind"><header><div><small>实验 {{index+1}} / {{tabs.length}}</small><h2>{{config.name}}</h2></div><span class="money-simulation">独立试算</span></header><p v-if="config.axes" class="money-plot-note">{{t("实线为当前值，虚线为对照值。","Solid lines show current values. Dashed lines show the baseline.")}}</p>
 <div v-if="config.kind==='settlement'" class="money-booking-steps" aria-label="逐笔记账"><button v-for="(label,i) in ['期初','贷款到账','跨行付款','偿还本金']" :key="label" :aria-pressed="values.stage===i" @click="values.stage=i">{{i}} · {{label}}</button></div>
 <div class="money-visual">
 <div v-if="current.series.length&&current.flows.length" class="money-flows"><div v-for="(flow,i) in current.flows" :key="i" class="money-flow"><strong>{{flow[0]}}</strong><div><span>{{flow[1]}}</span><svg viewBox="0 0 120 20" aria-hidden="true"><path d="M2 10H114M104 3L114 10L104 17"/></svg></div><strong>{{flow[2]}}</strong></div></div>
@@ -40,7 +40,7 @@ watch(language,()=>{reply.value='';error.value=''})
 </div>
 <div v-if="current.series.length" class="money-metrics"><article v-for="m in current.metrics" :key="m.label" class="metric-selectable" :class="{'metric-focused':exploration.metric?.label===m.label}" role="button" tabindex="0" :aria-pressed="exploration.metric?.label===m.label" @click="exploration.focusMetric(m.label)" @keydown.enter.prevent="exploration.focusMetric(m.label)" @keydown.space.prevent="exploration.focusMetric(m.label)"><small>{{m.label}}</small><strong>{{fmt(m.value)}} <span>{{m.unit}}</span></strong><small v-if="baselineMetric(m.label)">对照 {{fmt(baselineMetric(m.label).value)}} {{m.unit}}</small><small v-else>对照条件下无此指标</small></article></div>
 </section></template>
-<template #parameters><section class="lab-parameters money-parameters"><header><h3>改变条件，观察机制</h3><button @click="preset('base')">重置本实验</button></header><div class="money-presets"><button @click="preset('change')">主要变化</button><button @click="preset('edge')">边界对照</button></div><div class="lab-slider-grid"><template v-for="control in config.controls" :key="control.key"><label v-if="control.options" class="money-select" @focusin="exploration.focusControl(control.key)">{{control.label}}<select :value="values[control.key]" @change="values[control.key]=Number($event.target.value)"><option v-for="(label,i) in control.options" :key="label" :value="i">{{label}}</option></select></label><ParameterSlider v-else :param="control" :label="control.label" :value="values[control.key]" @change="values[control.key]=$event"/></template></div><p>每个预设都从初始条件重新开始；连续调整多个控件则比较组合变化。</p></section></template>
+<template #parameters><section class="lab-parameters money-parameters"><header><h3>改变条件，观察机制</h3><button @click="preset('base')">重置本实验</button></header><div class="money-presets"><button @click="preset('change')">主要变化</button><button @click="preset('edge')">边界对照</button></div><div class="lab-slider-grid"><template v-for="control in config.controls" :key="control.key"><label v-if="control.options" class="money-select" @focusin="exploration.focusControl(control.key)">{{control.label}}<select :value="values[control.key]" @change="values[control.key]=Number($event.target.value)"><option v-for="(label,i) in control.options" :key="label" :value="i">{{label}}</option></select></label><ParameterSlider v-else :param="control" :label="control.label" :value="values[control.key]" @change="values[control.key]=$event"/></template></div></section></template>
 <template #chat><section class="lab-chat money-reflection"><h3>先预测，再核对</h3><label for="money-prediction">你预计哪个结果会变，为什么？</label><textarea id="money-prediction" v-model="prediction" rows="2" placeholder="写下变化方向和保持不变的条件"></textarea><button :disabled="!prediction.trim()" @click="checked=true">核对机制</button><p v-if="checked">{{current.note}} 对照初始值检查自己的理由；这里不自动判定自由回答对错。</p></section></template>
 
 

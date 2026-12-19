@@ -11,7 +11,7 @@ function roomLabel(room){if(room.id==='apartment-lobby')return '公共门厅';if
 </script>
 <template>
 <section class="interior-view" aria-label="建筑室内" @keydown.esc="emit('exit')">
- <header class="room-header"><div><small>{{room.kind==='home'?'LIVING SPACE':'WORK & COMMUNITY'}}</small><h2>{{room.name}}</h2></div><div class="room-actions"><button @click="emit('pause')">{{paused?'继续活动':'暂停活动'}}</button><button @click="emit('exit')">← 返回街道</button></div></header>
+ <header class="room-header"><div><h2>{{room.name}}</h2></div><div class="room-actions"><button @click="emit('pause')">{{paused?'继续活动':'暂停活动'}}</button><button @click="emit('exit')">← 返回街道</button></div></header>
  <nav v-if="rooms.length>1" class="room-tabs" aria-label="选择公寓房间"><button v-for="r in rooms" :key="r.id" :class="{active:r.id===room.id}" :aria-pressed="r.id===room.id" @click="emit('room',r.id)">{{roomLabel(r)}}</button></nav>
  <div class="room-stage">
   <svg :preserveAspectRatio="cinematic?'xMidYMid slice':'xMidYMid meet'" :viewBox="cinematic?'0 28 480 336':'0 0 480 336'" class="town-room" :aria-label="room.name+'，可点击家具、人物或出口'">
@@ -25,7 +25,7 @@ function roomLabel(room){if(room.id==='apartment-lobby')return '公共门厅';if
    <g role="button" tabindex="0" class="room-exit" aria-label="返回街道" @click="emit('exit')" @keydown.enter="emit('exit')" @keydown.space.prevent="emit('exit')"><rect x="220" y="312" width="40" height="24" fill="transparent"/><text x="240" y="330" font-size="8" text-anchor="middle" fill="#2c4e3a">出口</text></g>
   </svg>
  </div>
- <footer class="room-caption" aria-live="polite"><strong>{{selectedObject?.label||room.theme||'空间介绍'}}</strong><p>{{selectedObject?(selectedObject.detail||'室内陈设，可继续点击人物查看其背景与财务。'):room.description}}</p><small>点击家具查看用途 · 点击人物查看资料与财务 · Esc 返回街道</small></footer>
+ <footer class="room-caption" aria-live="polite"><strong>{{selectedObject?.label||room.theme||'空间介绍'}}</strong><p>{{selectedObject?(selectedObject.detail||''):room.description}}</p></footer>
 </section>
 </template>
 <style scoped>

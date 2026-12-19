@@ -6,7 +6,6 @@ import TheoryDialog from './TheoryDialog.vue'
 import {workbenchTheory} from '../workbenchTheory.js'
 import '../exploration.css'
 import WorkbenchPages from './WorkbenchPages.vue'
-import {t} from '../i18n.js'
 const exploration=inject('workbenchExploration',null)
 const rightTab=ref('explanation'),host=ref(null),scale=ref(0),designWidth=ref(1440),theoryDialog=ref(null)
 const theory=computed(()=>exploration?workbenchTheory(exploration.key,exploration.state,exploration.result):null)
@@ -42,7 +41,7 @@ const props=defineProps({speaker:String,dialogue:String})
 <WorkbenchPages v-show="rightTab==='resources'" :active="rightTab==='resources'" label="参考资料"><slot name="resources"/></WorkbenchPages>
 
 </div><div class="workbench-test"><button v-if="theory" class="theory-open" @click="theoryDialog.open()">理论推导与计算过程 ↗</button><slot name="test"/></div></aside></div>
-<footer class="workbench-dock"><div class="workbench-composer unavailable"><span>{{t('先调整参数，再核对结果与推导过程。','Adjust parameters, then compare the results with the explanation.')}}</span><button @click="rightTab='explanation'">{{t('查看解读','Interpretation')}}</button></div></footer><TheoryDialog v-if="theory" ref="theoryDialog" :theory="theory"><slot name="explanation"/></TheoryDialog><slot/></div></div></template>
+<TheoryDialog v-if="theory" ref="theoryDialog" :theory="theory"><slot name="explanation"/></TheoryDialog><slot/></div></div></template>
 <style>
 .tutor-chat-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:3px}.compact-islm-lab .tutor-chat-heading label{margin:0}.tutor-chat-heading .tutor-history-trigger{padding-top:0;padding-bottom:0}
 

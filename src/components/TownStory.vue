@@ -72,15 +72,17 @@ const hint=computed(()=>{
   if(!atTask.value)return t('从门口出去，去杂货店取原料。','Head out the door to pick up the ingredients.')
   return step.value.id==='fair'?t('点击 Henry，和他商量明早的备货。','Click Henry to plan tomorrow’s bake.'):t('点击 George，取订好的原料。','Click George to pick up your order.')
  }
- if(finished.value)return '本次工作已完成。可以通过右上角“阶段跳转”进入工作台或练习，也可以查看工作记录。'
- if(intro.value)return '先阅读人物与任务介绍，接下今天的工作。'
- if(dialogue.value)return '正在交谈 · 继续阅读并处理当前工作'
- const destination=placeById(step.value.place).name
- if(building.value)return '已抵达 '+destination+'。查看建筑信息后选择“进入建筑”，再寻找 '+target.value.label+'。'
- const next=outside.value?'点击“前往目的地”，或点击红色路线上的任意位置，沿道路前往 '+destination+'；到入口后查看建筑信息并进入。':atTask.value?(target.value.kind==='person'?'走近 '+target.value.label+'，点击人物开始交谈。':'走到 '+target.value.label+'，点击查看资料并处理工作。'):'先走到 '+room.value.name+' 的门口，点击出口；离开后前往 '+destination+'。'
- return (movement.value?'正在移动。':'下一步：')+next
+ if(finished.value)return t('今日任务已完成。','Work complete.')
+ if(intro.value)return story.goal
+ if(dialogue.value)return step.value.title
+ const destination=displayText(placeById(step.value.place).name)
+ const label=displayText(target.value.label)
+ if(building.value)return t('进入'+destination+'，寻找'+label+'。','Enter '+destination+' and find '+label+'.')
+ if(outside.value)return t('沿红色路线前往'+destination+'。','Follow the red route to '+destination+'.')
+ if(!atTask.value)return t('从门口出去，前往'+destination+'。','Go through the exit to '+destination+'.')
+ return target.value.kind==='person'?t('与 '+label+' 交谈。','Talk to '+label+'.'):t('查看'+label+'。','Inspect '+label+'.')
 })
-function notify(){feedback.value='请跟随当前任务：'+hint.value}
+function notify(){feedback.value=t('当前任务：','Task · ')+hint.value}
 function startMove(points,action){if(sceneLoading.value||movement.value||intro.value||dialogue.value)return;feedback.value='';if(outside.value)mapOverview.value=false;const total=routeLength(points);if(!total){action();return}movement.value={points,distance:0,total,action}}
 function targetClick(){if(!atTask.value||intro.value||movement.value||dialogue.value){if(!dialogue.value)notify();return}startMove(roomRoute(walkingRoom.value,position.value,target.value.stand),()=>{dialogue.value=true;line.value=0;markTime('conversation')})}
 function exitRoom(){if(dialogue.value||intro.value||movement.value)return;if(atTask.value){notify();return}startMove(roomRoute(walkingRoom.value,position.value,{x:240,y:316}),()=>{outside.value=true;mapOverview.value=false;position.value={...placeById(roomId.value).door};streetJourney.value={points:taskStreetRoute(roomId.value,step.value.place),distance:0};markTime('departure')})}
@@ -164,7 +166,7 @@ onBeforeUnmount(()=>clearInterval(timer))
 <g class="task-exit" role="button" tabindex="0" aria-label="走到门口，离开建筑" @click.stop="exitRoom" @keydown.enter="exitRoom"><rect x="218" y="306" width="44" height="30"  :fill="!atTask?'#ed493f':'#fff2c8aa'" :stroke="!atTask?'#171a17':'transparent'" stroke-width="1.5"/><text x="240" y="326" text-anchor="middle" font-size="9">出口 ↓</text></g>
 </svg>
 </div>
-<aside class="walk-task"><div class="story-time" aria-label="故事时间"><span>{{t('第 '+timeLabel.day+' 天','Day '+timeLabel.day)}}</span><strong>{{timeLabel.time}}</strong><small>剧情时间点</small></div><button @click="panel='tasks'" aria-label="查看当前任务"><ClipboardList :size="18"/><span>{{index+1}} / {{story.steps.length}} · {{step.title}}</span></button><p>{{hint}}</p></aside>
+<aside class="walk-task"><div class="story-time" aria-label="故事时间"><span>{{t('第 '+timeLabel.day+' 天','Day '+timeLabel.day)}}</span><strong>{{timeLabel.time}}</strong></div><button @click="panel='tasks'" aria-label="查看当前任务"><ClipboardList :size="18"/><span>{{index+1}} / {{story.steps.length}} · {{step.title}}</span></button></aside>
 <nav class="walk-tools" aria-label="故事工具"><button v-if="outside" :aria-label="mapOverview?'跟随人物':'查看全图'" :title="mapOverview?'跟随人物':'查看全图'" :aria-pressed="!mapOverview" @click="mapOverview=!mapOverview"><LocateFixed v-if="mapOverview"/><Map v-else/><span>{{mapOverview?'跟随人物':'查看全图'}}</span></button><button v-if="dialogue" @click="panel='evidence'" title="手边资料"><BookOpen/><span>手边资料</span></button><button @click="openAccount(hero.id)" title="人物与账本"><BookOpen/><span>人物与账本</span></button><button @click="openHistory" title="查看记录"><History/><span>查看记录</span></button><button @click="panel='records'" title="工作账本"><ClipboardList/><span>工作账本</span></button><button @click="fullscreen" title="全屏"><Maximize/><span>全屏</span></button></nav>
 <div v-if="feedback" class="walk-toast" role="status">{{feedback}}<button aria-label="关闭提示" @click="feedback=''">×</button></div>
 <footer class="walk-dialogue" :data-mode="dialogue?'dialogue':'task'">
@@ -179,8 +181,8 @@ onBeforeUnmount(()=>clearInterval(timer))
 <PredictionDialog v-if="!demoStory&&choiceOpen&&active" :key="step.id" :spec="experiment" :reason="approved.result" :action="settlementLabel" :error="choiceError" @cancel="closeChoices" @finish="finishExperiment"/>
 <div v-if="dayNotice" class="day-shade"><section class="day-card" role="dialog" aria-modal="true" aria-labelledby="day-title"><p>{{t('第 '+dayNotice.from+' 天 → 第 '+dayNotice.to+' 天','Day '+dayNotice.from+' → Day '+dayNotice.to)}}</p><h2 id="day-title">{{dayNotice.to===dayNotice.from+1?'新的一天开始了':'时间来到新的阶段'}}</h2><strong>{{t('第 '+timeLabel.day+' 天','Day '+timeLabel.day)}} · {{timeLabel.time}}</strong><p>{{step.time}} · {{step.title}}</p><button class="primary" @click="dayNotice=null">继续今天的任务 <ArrowRight :size="17"/></button></section></div>
 <div v-if="intro||panel||building" class="walk-shade" @click.self="!intro&&(panel=null,building=null)" @keydown.esc="!intro&&(panel=null,building=null)"><section class="walk-modal" role="dialog" aria-modal="true" :aria-label="intro?'人物与今日任务':building?'建筑信息':'任务资料'"><header><h2>{{intro?'今天，你是 '+hero.name:building?building.name:panel==='evidence'?'手边资料':panel==='tasks'?'任务安排':panel==='finance'?'人物与账本':panel==='finish'?'本次工作完成':panel==='records'?'工作记录':'怎样在小镇工作'}}</h2><button v-if="!intro" aria-label="关闭窗口" @click="panel=null;building=null"><X/></button></header><div class="walk-modal-body">
-<template v-if="intro"><div class="intro-person"><svg viewBox="288 0 16 32"><image :href="sprite(hero.id)" width="384" height="32"/></svg><div><h3>{{hero.job}} · {{hero.age}}{{t('岁',' years')}}</h3><p v-if="!demoStory">{{hero.story}}</p></div></div><h3>{{story.title}}</h3><p>{{story.goal}}</p><ol v-if="!demoStory"><li v-for="s in story.steps" :key="s.title">{{s.title}}</li></ol><p v-if="!demoStory">点击场景通道移动，沿箭头路线找到出口或任务对象。抵达目标建筑后查看资料、选择进入，再点击人物或物品处理工作。</p><button class="primary accept-work" @click="accept">接下今天的工作 →</button></template>
-<template v-else-if="building"><p>{{building.description}}</p><p>当前任务：{{step.title}}</p><p>已抵达入口。进入后寻找 {{target.label}}。</p><button class="primary enter-building" @click="enterBuilding">进入建筑 →</button></template>
+<template v-if="intro"><div class="intro-person"><svg viewBox="288 0 16 32"><image :href="sprite(hero.id)" width="384" height="32"/></svg><div><h3>{{hero.job}} · {{hero.age}}{{t('岁',' years')}}</h3><p v-if="!demoStory">{{hero.story}}</p></div></div><h3>{{story.title}}</h3><p>{{story.goal}}</p><ol v-if="!demoStory"><li v-for="s in story.steps" :key="s.title">{{s.title}}</li></ol><button class="primary accept-work" @click="accept">接下今天的工作 →</button></template>
+<template v-else-if="building"><p>{{building.description}}</p><p>{{t("寻找","Find")}} {{target.label}}</p><button class="primary enter-building" @click="enterBuilding">进入建筑 →</button></template>
 <template v-else-if="panel==='tasks'"><p>{{hero.name}} · {{hero.job}}</p><p>{{story.goal}}</p><ol><li v-for="(s,i) in story.steps" :key="s.title"><strong>{{run.records.some(r=>r.id===taskId(i))?'✓ ':i===index?'→ ':''}}{{s.title}}</strong><p>{{s.time}} · {{roomById(s.place).name}}</p></li></ol><p>{{hint}}</p></template>
 <template v-else-if="panel==='evidence'"><p class="material-context">{{step.title}} · 本幕所用的虚构记录与测算</p><article v-for="(doc,i) in step.documents" :key="i"><h3>{{doc.title}}</h3><p>{{doc.body}}</p></article><details class="reading-note"><summary>知识提示与计算口径</summary><p>{{step.preparation}}</p></details></template>
 <template v-else-if="panel==='finance'"><label>查看主体<select v-model="personId"><option v-for="p in [...townPeople,...townOrganizations,{id:'Pension Fund',name:'养老金基金'},...(story.international?[{id:'Overseas Partner',name:'境外贸易商'},{id:'Overseas Bank',name:'境外结算银行'}]:[])]" :key="p.id" :value="p.id">{{p.name}}</option></select></label><TownFinance :id="personId" :accounts="run.accounts"/></template>

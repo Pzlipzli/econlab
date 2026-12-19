@@ -1,25 +1,23 @@
 <script setup>
-import {computed,ref,onMounted,onBeforeUnmount,nextTick} from 'vue'
+import {computed,ref,onMounted,onBeforeUnmount} from 'vue'
 import {X,ArrowRight,ArrowDown,ArrowUp,Minus} from 'lucide-vue-next'
 import {language,displayText,t} from '../i18n.js'
-import {pair,format,options,correct,response,question} from '../predictions/experiment.js'
+import {pair,format,options,correct,responseParts,question} from '../predictions/experiment.js'
+import PredictionVerdict from './PredictionVerdict.vue'
 import PredictionPlot from './PredictionPlot.vue'
 const props=defineProps({spec:{type:Object,required:true},reason:String,action:String,error:String})
 const emit=defineEmits(['finish','cancel'])
-const dialog=ref(null),verdict=ref(null),position=ref(0),tested=ref(false),revealed=ref(false),scale=ref(1)
+const dialog=ref(null),position=ref(0),tested=ref(false),revealed=ref(false),scale=ref(1)
 const guesses=ref(props.spec.metrics.map(()=>null))
 const en=computed(()=>language.value==='en')
 const ready=computed(()=>!guesses.value.includes(null))
 const name=v=>pair(v,en.value)
 const amount=i=>format(props.spec.value(i),props.spec.control,en.value)
 const explanation=computed(()=>props.spec.reason?name(props.spec.reason):displayText(props.reason))
-const misses=computed(()=>props.spec.metrics.filter((m,k)=>guesses.value[k]!==correct(props.spec,k)))
 const outcome=computed(()=>props.spec.metrics.map((m,k)=>props.spec.qualitative?name(props.spec.read(1)[0]):name(m)+' '+(['↓','→','↑'][1+correct(props.spec,k)])).join(' · '))
-const feedback=computed(()=>{
- if(!misses.value.length)return t('猜对了','You got it')
- if(misses.value.length===2||props.spec.qualitative)return t('对照两种情况','Compare the cases')
- return t('再看一下','Check')+' '+name(misses.value[0])
-})
+const predictions=computed(()=>responseParts(props.spec,guesses.value,en.value).map((label,k)=>({
+ label,correct:guesses.value[k]===correct(props.spec,k)
+})))
 function pick(k,v){
  if(tested.value)return
  guesses.value[k]=v
@@ -29,12 +27,10 @@ function adjust(i){
  position.value=Math.min(props.spec.count,Math.max(0,i))
  if(position.value>0)tested.value=true
 }
-async function reveal(){
+function reveal(){
  if(!tested.value)return
  position.value=props.spec.count
  revealed.value=true
- await nextTick()
- verdict.value?.focus()
 }
 function resize(){
  const b=window.visualViewport
@@ -78,8 +74,8 @@ onBeforeUnmount(()=>{dialog.value?.close();window.removeEventListener('resize',r
    <button class="bread-next" :disabled="!tested" @click="reveal">{{t('看答案','Show answer')}}<ArrowRight :size="18"/></button>
   </section>
   <section v-else class="bread-guess bread-answer" aria-live="polite">
-   <div class="bread-original">{{t('你猜','Your call')}} · {{response(spec,guesses,en)}}</div>
-   <div><span class="bread-verdict">{{feedback}}</span><h3 ref="verdict" tabindex="-1">{{outcome}}</h3></div>
+   <PredictionVerdict :items="predictions"/>
+   <h3>{{outcome}}</h3>
    <p>{{explanation}}</p>
    <p v-if="error" class="bread-error" role="alert">{{error}}</p>
    <button class="bread-next" @click="emit('finish',[...guesses])">{{action||t('继续剧情','Continue')}}<ArrowRight :size="18"/></button>
@@ -105,6 +101,5 @@ onBeforeUnmount(()=>{dialog.value?.close();window.removeEventListener('resize',r
 .prediction-card .bread-totals b{font-size:16px;line-height:1.3}
 .prediction-card .bread-totals span{font-size:14px}
 .prediction-card .bread-answer{gap:13px}
-.prediction-card .bread-original{padding-bottom:10px}
 .prediction-card .bread-guess .bread-next{white-space:normal;flex-shrink:0}
 </style>
