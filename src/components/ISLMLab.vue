@@ -40,7 +40,7 @@ const equations=computed(()=>[
 ])
 onBeforeUnmount(cancelRequest)
 watch(language,()=>{cancelRequest();clearAnswer();error.value=''})
-const exploration=useExploration({key:()=> 'islm',title:()=> '商品与货币市场',controls:()=>cfg.params,read:()=>({...params}),initial:()=>({...cfg.base}),apply:p=>{cancelRequest();clearAnswer();Object.assign(params,p);step.value=2},solve:p=>{const r=solveISLM(p);return {metrics:[{label:'产出',value:r.y,unit:'教学单位'},{label:'利率',value:r.i,unit:'%'},{label:'消费',value:r.c,unit:'教学单位'},{label:'投资',value:r.investment,unit:'教学单位'}]}}})
+const exploration=useExploration({key:()=> 'islm',title:()=> 'IS–LM · '+content.value.label,controls:()=>cfg.params,read:()=>({...params}),initial:()=>({...cfg.base}),apply:p=>{cancelRequest();clearAnswer();Object.assign(params,p);step.value=2},solve:p=>{const r=solveISLM(p);return {metrics:[{label:'产出',value:r.y,unit:'教学单位'},{label:'利率',value:r.i,unit:'%'},{label:'消费',value:r.c,unit:'教学单位'},{label:'投资',value:r.investment,unit:'教学单位'}]}}})
 watch(()=>exploration.reference.id,()=>{cancelRequest();clearAnswer()})
 </script>
 <template>

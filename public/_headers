@@ -2,4 +2,4 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
-  Content-Security-Policy: connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'
+  Content-Security-Policy: script-src 'self'; connect-src 'self' https://api.openai.com/v1/responses https://api.anthropic.com/v1/messages https://api.deepseek.com/chat/completions https://generativelanguage.googleapis.com/v1beta/openai/chat/completions https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions https://openrouter.ai/api/v1/chat/completions; object-src 'none'; base-uri 'none'; form-action 'none'

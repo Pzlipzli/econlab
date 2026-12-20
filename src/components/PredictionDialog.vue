@@ -3,6 +3,7 @@ import {computed,ref,onMounted,onBeforeUnmount} from 'vue'
 import {X,ArrowRight,ArrowDown,ArrowUp,Minus} from 'lucide-vue-next'
 import {language,displayText,t} from '../i18n.js'
 import {pair,format,options,correct,responseParts,question} from '../predictions/experiment.js'
+import StoryTutorButton from './StoryTutorButton.vue'
 import PredictionVerdict from './PredictionVerdict.vue'
 import PredictionPlot from './PredictionPlot.vue'
 const props=defineProps({spec:{type:Object,required:true},reason:String,action:String,error:String})
@@ -38,11 +39,17 @@ function resize(){
 }
 onMounted(()=>{resize();dialog.value.showModal();window.addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',resize)})
 onBeforeUnmount(()=>{dialog.value?.close();window.removeEventListener('resize',resize);window.visualViewport?.removeEventListener('resize',resize)})
+const lesson=computed(()=>({
+ task:question(props.spec,en.value),prediction:predictions.value,outcome:outcome.value,reasoning:explanation.value,
+ change:{parameter:name(props.spec.control),before:amount(0),after:amount(props.spec.count)},
+ results:props.spec.metrics.map((m,i)=>({label:name(m),before:format(props.spec.read(0)[i],m,en.value),after:format(props.spec.read(props.spec.count)[i],m,en.value)}))
+}))
 </script>
 <template>
 <dialog class="bread-choice prediction-card" ref="dialog" aria-labelledby="prediction-question" @cancel.prevent="emit('cancel')" @keydown.stop :style="{'--card-scale':scale}">
  <header>
   <h2 id="prediction-question" autofocus tabindex="-1">{{question(spec,en)}}</h2>
+  <StoryTutorButton v-if="revealed" :lesson="lesson"/>
   <button class="bread-close" :aria-label="t('回看对话','Back to dialogue')" @click="emit('cancel')"><X :size="20"/></button>
  </header>
  <div class="bread-body">

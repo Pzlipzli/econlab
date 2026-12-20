@@ -3,6 +3,7 @@ import {computed,ref,onMounted,onBeforeUnmount} from 'vue'
 import {ArrowRight,X,ArrowUp,ArrowDown,Minus} from 'lucide-vue-next'
 import {t} from '../i18n.js'
 import {marketPoint,signLabel} from '../marketDay.js'
+import StoryTutorButton from './StoryTutorButton.vue'
 import PredictionVerdict from './PredictionVerdict.vue'
 import ReasoningChart from './ReasoningChart.vue'
 
@@ -42,10 +43,15 @@ function fit(){
 }
 onMounted(()=>{fit();dialog.value.showModal();window.addEventListener('resize',fit);window.visualViewport?.addEventListener('resize',fit)})
 onBeforeUnmount(()=>{dialog.value?.close();window.removeEventListener('resize',fit);window.visualViewport?.removeEventListener('resize',fit)})
+const lesson=computed(()=>({
+ task:props.step.question, prediction:predictions.value, outcome:props.step.answer, reasoning:props.step.reason,
+ before:initial.value, after:result.value
+}))
 </script>
 <template>
 <dialog class="bread-choice" ref="dialog" aria-labelledby="bread-question" @cancel.prevent="cancel" :style="{'--card-scale':scaled}">
  <header><h2 id="bread-question" tabindex="-1" autofocus>{{step.question}}</h2>
+  <StoryTutorButton v-if="revealed" :lesson="lesson"/>
   <button class="bread-close" :aria-label="t('回看对话','Back to dialogue')" @click="cancel"><X :size="20"/></button>
  </header>
  <div class="bread-body">
