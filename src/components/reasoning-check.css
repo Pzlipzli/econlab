@@ -19,8 +19,8 @@ button.et-link{font-weight:550;color:var(--green);font-size:14px;padding-block:7
 .et-ribbon strong{font-weight:400}
 .et-ribbon button{margin-left:auto;padding:4px}
 .et-pad{padding:clamp(17px,3vw,28px)}
-.et-context{font-size:15px;line-height:1.7;color:#59685b}
-.et-sheet h2{font-size:20px;line-height:1.55;color:var(--pine);margin:8px 0 18px;font-weight:660;outline:none}
+.et-context{font-size:15px;line-height:1.7;color:#59685b;margin:0 0 18px}
+.et-sheet h2{text-wrap:balance;font-size:20px;line-height:1.55;color:var(--pine);margin:0 0 8px;font-weight:660;outline:none}
 .et-options{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr));padding:0;border:0;margin:0 0 20px;min-width:0}
 .et-options:has(label:nth-of-type(4)){grid-template-columns:1fr 1fr}
 .et-options label{display:flex;gap:8px;align-items:center;justify-content:flex-start;background:var(--surface);border:1.5px solid #b9bda7;padding:11px;border-radius:6px;cursor:pointer;font-size:15px;line-height:1.45}
@@ -37,7 +37,6 @@ button.et-link{font-weight:550;color:var(--green);font-size:14px;padding-block:7
 .et-comparison .et-key{background:#e6efdb;border-color:#b4c9a6}
 .et-comparison h3,.et-ai h3{gap:6px;font-size:14px;font-weight:650;color:var(--muted)}
 .et-comparison .et-key h3{color:var(--green)}
-.et-comparison h3:not(:first-child){border-top:1px dashed #c9c4a7;margin-top:11px;padding-top:10px}
 .et-comparison strong{font-size:17px;display:block;margin:5px 0}
 .et-comparison p,.et-ai p,.et-proof p{line-height:1.65;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
 .et-proof{margin:11px 0 17px;color:#446050;font-size:14px}
@@ -54,6 +53,6 @@ button.et-link{font-weight:550;color:var(--green);font-size:14px;padding-block:7
 .et-sheet .et-options label{overflow-wrap:anywhere}
 @media(max-width:680px){
 .et-options,.et-options:has(label:nth-of-type(4)){grid-template-columns:1fr;gap:5px;margin-bottom:13px}.et-options label{padding:8px 11px}
-.et-sheet h2{font-size:18px;margin-bottom:11px}.et-context{font-size:14px}.et-ribbon{padding:9px 15px}
+.et-sheet h2{font-size:18px;margin-bottom:6px}.et-context{font-size:14px;margin-bottom:13px}.et-ribbon{padding:9px 15px}
 .et-comparison{grid-template-columns:1fr;gap:8px}.et-comparison>div{padding:11px 13px}.et-comparison p{font-size:14px}.et-sheet textarea{font-size:16px;min-height:78px;margin-bottom:10px;height:82px}.et-foot .et-link{font-size:13px}
 }

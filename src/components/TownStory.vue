@@ -30,7 +30,7 @@ import {useSceneLoading} from '../useSceneLoading.js'
 import {townSceneAssets} from '../sceneAssets.js'
 const props=defineProps({curriculum:String,active:Boolean,demoStory:Object}),emit=defineEmits(['complete','progress'])
 const story=props.demoStory||withReasoning(props.curriculum,townStories[props.curriculum])
-const study=ref(false),response=ref(blankResponse())
+const response=ref(blankResponse())
 const hero=townPeople.find(p=>p.id===story.hero),index=ref(0),line=ref(0),roomId=ref(hero.work),outside=ref(false),dialogue=ref(false),intro=ref(true),panel=ref(null),personId=ref(hero.id),feedback=ref(''),run=ref(createTownRun({international:!!story.international})),finished=ref(false),root=ref(null),playing=ref(false),clock=ref(0)
 const mapOverview=ref(false),streetJourney=ref(null)
 const speechContent=ref(null)
@@ -51,7 +51,7 @@ const lines=computed(()=>prompt.value
 const choiceLabel=computed(()=>{
  if(!typedSpeech.value.complete)return t('显示全文','Show full text')
  if(!response.value.initial)return t('作出判断','Make a prediction')
- return study.value&&!response.value.revised?t('再次判断','Think again'):t('对照答案','Compare answers')
+ return t('对照答案','Compare answers')
 })
 const experiment=computed(()=>experiments[props.curriculum][index.value])
 const approved=computed(()=>step.value.choices?.find(c=>c.ok))
@@ -119,27 +119,25 @@ function enterBuilding(){markTime('enter');roomId.value=step.value.place;outside
 function accept(){intro.value=false}
 function submitReasoning(){
  if(!choiceOpen.value||record.value||!prompt.value)return
- const next=captureResponse(prompt.value,response.value,study.value)
+ const next=captureResponse(prompt.value,response.value)
  if(!next)return
- const entry=next.revised||next.initial
+ const entry=next.initial
  const option=prompt.value.options[entry.option]
  historyEntries.value=appendStoryEntry(historyEntries.value,{
   kind:'choice',time:historyTime(storyMinutes.value),place:room.value.name,speaker:hero.name,
-  text:prompt.value.question,answer:option,studentReason:entry.reason,afterStory:!!next.revised,
+  text:prompt.value.question,answer:option,studentReason:entry.reason,
   snapshot:storySnapshot()
  })
  response.value=next
- if(!next.revised){
-  line.value=0
-  playing.value=false
-  choiceOpen.value=false
-  choiceError.value=''
-  markTime('dialogue')
- }
+ line.value=0
+ playing.value=false
+ choiceOpen.value=false
+ choiceError.value=''
+ markTime('dialogue')
 }
 function finishReasoning(openLab){
  const p=prompt.value, a=response.value.initial
- if(!choiceOpen.value||record.value||!p||!a||study.value&&!response.value.revised)return
+ if(!choiceOpen.value||record.value||!p||!a)return
  try{
   const event={id:taskId(index.value),title:step.value.title,choice:p.options[a.option],result:p.logic,payments:approved.value.payments}
   run.value=recordTownTask(run.value,event)
@@ -224,7 +222,7 @@ onBeforeUnmount(()=>clearInterval(timer))
 <div v-if="outside&&!dialogue&&!intro&&!finished" class="walk-controls"><button class="primary destination-button" :disabled="sceneLoading||!!building" @click="selectBuilding(placeById(step.place).id)">前往目的地</button></div>
 </div></footer>
 <MarketPrediction v-if="demoStory&&choiceOpen&&active" :key="step.id" :step="step" :error="choiceError" @cancel="closeChoices" @finish="finishPrediction"/>
-<ReasoningCheck v-if="prompt&&choiceOpen&&active" :key="step.id" :prompt="prompt" :task="step.id" v-model:response="response" :study="study" :action="settlementLabel" :error="choiceError" @submit="submitReasoning" @cancel="closeChoices" @finish="finishReasoning"/>
+<ReasoningCheck v-if="prompt&&choiceOpen&&active" :key="step.id" :prompt="prompt" v-model:response="response" :action="settlementLabel" :error="choiceError" @submit="submitReasoning" @cancel="closeChoices" @finish="finishReasoning"/>
 <PredictionDialog v-if="!demoStory&&!prompt&&choiceOpen&&active" :key="step.id" :spec="experiment" :reason="approved.result" :action="settlementLabel" :error="choiceError" @cancel="closeChoices" @finish="finishExperiment"/>
 <div v-if="dayNotice" class="day-shade"><section class="day-card" role="dialog" aria-modal="true" aria-labelledby="day-title"><p>{{t('第 '+dayNotice.from+' 天 → 第 '+dayNotice.to+' 天','Day '+dayNotice.from+' → Day '+dayNotice.to)}}</p><h2 id="day-title">{{dayNotice.to===dayNotice.from+1?'新的一天开始了':'时间来到新的阶段'}}</h2><strong>{{t('第 '+timeLabel.day+' 天','Day '+timeLabel.day)}} · {{timeLabel.time}}</strong><p>{{step.time}} · {{step.title}}</p><button class="primary" @click="dayNotice=null">继续今天的任务 <ArrowRight :size="17"/></button></section></div>
 <div v-if="intro||panel||building" class="walk-shade" @click.self="!intro&&(panel=null,building=null)" @keydown.esc="!intro&&(panel=null,building=null)"><section class="walk-modal" role="dialog" aria-modal="true" :aria-label="intro?'人物与今日任务':building?'建筑信息':'任务资料'"><header><h2>{{intro?'今天，你是 '+hero.name:building?building.name:panel==='evidence'?'手边资料':panel==='tasks'?'任务安排':panel==='finance'?'人物与账本':panel==='finish'?'本次工作完成':panel==='records'?'工作记录':'怎样在小镇工作'}}</h2><button v-if="!intro" aria-label="关闭窗口" @click="panel=null;building=null"><X/></button></header><div class="walk-modal-body">
@@ -238,13 +236,7 @@ onBeforeUnmount(()=>clearInterval(timer))
   </div>
  </div>
  <h3>{{story.title}}</h3>
- <template v-if="prompt">
-  <p>{{t('点击带红色感叹号的人物，听完对话后选出你的判断，写一两句理由。剧情继续后，再对照答案。','Click the person with a red exclamation mark. Choose an answer and explain it briefly. Watch what happens, then compare answers.')}}</p>
-  <label class="reasoning-mode">
-   <input type="checkbox" v-model="study"/>
-   {{t('评估模式（剧情后先复判，可导出本题作答，关闭本题 AI）','Study mode (answer again after the story, export responses, no AI in these questions)')}}
-  </label>
- </template>
+ <p v-if="prompt">{{t('点击带红色感叹号的人物，听完对话后选出你的判断，写一两句理由。剧情继续后，再对照答案。','Click the person with a red exclamation mark. Choose an answer and explain it briefly. Watch what happens, then compare answers.')}}</p>
  <template v-else>
   <p>{{story.goal}}</p>
   <ol v-if="!demoStory"><li v-for="s in story.steps" :key="s.title">{{s.title}}</li></ol>
@@ -298,9 +290,4 @@ onBeforeUnmount(()=>clearInterval(timer))
 .prediction-story .walk-speech-content>p{margin:0;font-size:clamp(15px,1.45vw,20px);line-height:1.48}
 .prediction-story .walk-speech-content>.walk-payment{font-size:13px}
 .prediction-story .walk-controls button{padding-block:7px}
-</style>
-
-<style scoped>
-.reasoning-mode{display:flex;align-items:center;gap:8px;font:15px/1.5 var(--reading);color:var(--muted);margin:12px 0 16px;cursor:pointer}
-.reasoning-mode input{width:18px;height:18px;flex:none;accent-color:var(--green)}
 </style>

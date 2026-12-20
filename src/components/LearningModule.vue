@@ -51,8 +51,8 @@ function returnToStory(){playing.value=false;storyVisited.value=true;phase.value
 
 const storyLab=ref(null)
 function toLab(preset){
- const kind={'micro-strategy':'cournot',solow:'solow'}[props.id]
- storyLab.value=kind && preset?.kind===kind ? preset : null
+ const kinds={'micro-strategy':['cournot','matrix'],solow:['solow']}[props.id]
+ storyLab.value=kinds?.includes(preset?.kind) ? preset : null
  switchPhase(1)
 }
 provide('moduleNavigation',{phase,jumpOpen,switchPhase,openGuide})

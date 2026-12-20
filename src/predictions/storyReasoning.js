@@ -55,31 +55,55 @@ const growth = {
 // The rest of each chapter keeps its original story events. Only neutral
 // information can appear in the brief, title or supporting documents.
 const hold=say('不变','Unchanged')
-const offers=say('两家都按原价卖，各赚 400 元。只有一家促销时，促销方赚 500 元，另一家赚 250 元。两家都促销则各赚 300 元。','At regular prices both earn $400. A lone promoter earns $500 and the other shop $250. If both promote, each earns $300.')
 const promo = [
   {
-    title:say('周末的促销单','Weekend promotion'),
-    opening:[alice('现在换成周末促销。包装早餐和面包可以互相替代，店员列了四种利润预测。','Now consider weekend promotions. Packaged breakfasts and bread are substitutes. Our team estimated profits in four cases.'),george('先假定 Maya 按原价卖。要是只有咱们贴出促销海报呢？','Imagine Maya keeps her regular price. What if we alone put up a sale sign?')],
-    context:offers, question:say('Maya 不促销，George 单独促销，和都不促销相比会怎样？','If only George promotes, how do profits change compared to neither promoting?'),
-    options:[say('两家都多赚','Both earn more'),say('George 多赚，Maya 少赚','George earns more, Maya less'),say('两家都少赚','Both earn less'),uncertain],answer:1,
-    reveal:[alice('我把她那列保持在原价。咱们店从 400 元变成 500 元，面包坊只剩 250 元。','Holding her price fixed, our profit goes from $400 to $500. The bakery gets only $250.'),george('原来我们多赚的同时，她那边也受了影响。','So changing our price affects her profit too.')],
-    logic:say('只改变 George 的选择，两店的利润都变了。George 增加 100 元，Maya 减少 150 元。','Changing only George’s action changes both profits. George gains $100, Maya loses $150.')
+    title:say('周末的优惠券','Weekend coupons'),
+    opening:[
+      alice('周末早市，大家常在我们的早餐和 Maya 的面包之间选一份。Maya 这次按原价卖，咱们要不要发一元优惠券？','At the weekend market, people often choose between our breakfast and Maya’s bread. She’s keeping her regular price. Should we offer a $1 coupon?'),
+      george('我看了试订名单。发券的话，有些平时去 Maya 那儿的客人就改来咱们店了。','I looked at the trial orders. With a coupon, some of Maya’s regulars would switch to us.'),
+      alice('可咱们的老顾客也能用券。订单确实多了，我还没数完。','Our regulars get the discount too. There are more orders, but I haven’t finished counting.')
+    ],
+    question:say('George 说「卖得更多，今天肯定就能赚得更多。」你怎么看？','George says, “We’re selling more, so we’re sure to earn more today.” Do you agree?'),
+    context:say('Maya 按原价卖。George 平时卖 80 份早餐，每份赚 5 元。发券后每份赚 4 元，订单已超过 80 份。','Maya keeps her regular price. George normally sells 80 breakfasts at $5 profit each. With coupons he earns $4 each and has more than 80 orders.'),
+    options:[say('卖得更多，就会多赚','More sales mean more profit'),say('每份少赚，肯定少赚','Less per order means less profit'),say('得看多卖了多少份','It depends on how many more he sells'),uncertain],answer:2,
+    reveal:[
+      alice('数到第 100 份的时候，我算了一下。每份赚 4 元，一共正好 400 元，跟以前卖 80 份一样。','At 100 orders I did the math. At $4 each, we’d earn exactly $400, just like selling 80 at our regular price.'),
+      george('最后数出来有 125 份，那就是 500 元。Maya 的试订单从 80 份降到 50 份，每份还是赚 5 元，只剩 250 元了。','We counted 125 orders, so we’d earn $500. Maya’s orders fell from 80 to 50. At $5 each, she’d earn just $250.')
+    ],
+    logic:say('每份少赚 1 元，老顾客也享受折扣。多卖的早餐得先补回这部分差额。刚好卖到 100 份时利润持平，超过 100 份才能多赚。','Even regular customers pay $1 less. The additional orders must first make up that loss. At 100 orders George earns the same profit as before. Only sales above 100 raise his profit.'),
+    math:say('原价卖 80 份赚 80 × 5 = 400 元。发券后卖 100 份赚 100 × 4 = 400 元，卖 125 份赚 125 × 4 = 500 元。','At regular prices, 80 × $5 = $400. With coupons, 100 × $4 = $400 and 125 × $4 = $500.')
   },
   {
-    title:say('面包坊也贴出了海报','The bakery puts up a sign'),
-    opening:[alice('再试一遍，这次假定 Maya 已经打折。','Try again with Maya already offering a discount.'),george('那我还值得跟着打折吗？','Is a discount still worth it for me?')],
-    context:offers, question:say('Maya 已经促销，George 选哪种方案更赚钱？','With Maya promoting, which choice earns George more?'),
-    options:[say('按原价卖','Keep the regular price'),say('也促销','Promote as well'),say('利润一样','Same profit'),uncertain],answer:1,
-    reveal:[alice('她打折、咱们按原价卖，咱们赚 250 元。一起促销能赚 300 元。','When she cuts prices and we do not, we earn $250. With both promoting we earn $300.'),george('我刚才还在看 500 元那格，可那只在她不打折时才成立。','I was looking at $500, but that only applies if she keeps the regular price.')],
-    logic:say('固定 Maya 促销，George 比较的是 250 元和 300 元。此时跟进促销多赚 50 元。','Given Maya’s promotion, the relevant profits are $250 and $300. Matching her promotion gains $50.')
+    title:say('明天还要发券吗？','Should we offer coupons tomorrow?'),
+    opening:[
+      alice('Maya 也打算发券了。两家一起发券，咱们一天预计只能赚 300 元。','Maya plans to offer coupons too. With both shops offering coupons, we expect to earn just $300 a day.'),
+      george('以前两家都不发券，我一天能赚 400 元。那我明天干脆停发，能把少赚的 100 元拿回来吗？','I earned $400 a day when neither shop offered coupons. Could I get that $100 back by stopping tomorrow?'),
+      alice('Maya 明天的券已经发出去了。如果只有咱们停发，照预订看，明天还能卖出 50 份。','Maya has already sent out tomorrow’s coupons. If only we stop, the preorders suggest we’ll sell 50 breakfasts.')
+    ],
+    question:say('以前两家都不发券时，George 能赚 400 元。为了让自家明天多赚一点，你会怎么选？','George earned $400 when neither shop offered coupons. What would you do to maximize his profit tomorrow?'),
+    context:say('Maya 明天继续发券。George 继续发券预计赚 300 元。若只有他停发，预计能卖 50 份，每份赚 5 元。','Maya will keep offering coupons tomorrow. George expects to earn $300 if he continues. If he alone stops, he expects to sell 50 breakfasts at $5 profit each.'),
+    options:[say('停发，恢复原价','Stop and charge full price'),say('继续发券','Keep offering coupons'),say('两种做法赚得一样多','Both pay the same'),uncertain],answer:1,
+    reveal:[
+      alice('要是只有咱们停发，50 份，每份赚 5 元，一共就 250 元。','If we alone stop, 50 breakfasts at $5 profit each give us just $250.'),
+      george('我惦记着以前那 400 元，可那时候 Maya 也没发券。明天我一个人停发，反而还要再少赚 50 元。','I had that $400 in mind, but Maya wasn’t offering coupons then either. If I stop alone tomorrow, I’ll earn another $50 less.')
+    ],
+    logic:say('Maya 明天仍会发券。George 能选的是继续发券赚 300 元，或独自停发赚 250 元。两家都停发时的 400 元，靠 George 一个人做不到。','With Maya still offering coupons, George can earn $300 by continuing or $250 by stopping alone. He cannot reach the $400 outcome by himself.')
   },
   {
-    title:say('两家店的合计利润','Combined profit'),
-    opening:[sam('两家都不促销，总共赚得最多。','Together we earn the most with no promotion.'),george('假如两家各自决定，有人想先改主意吗？','If we choose independently, would either of us want to change?')],
-    context:offers,question:say('两家都不促销时，有没有一家能靠自己改变策略多赚钱？','If neither promotes, could either earn more by changing alone?'),
-    options:[say('两家都能','Either shop can'),say('两家都不能','Neither can'),uncertain],answer:0,
-    reveal:[sam('只要另一家没改，我先打折就能从 400 元变成 500 元。','If the other shop stays put, discounting gets me $500 instead of $400.'),george('可两家都这么想，最后反倒各赚 300 元。','If both do that, we each end up with $300.')],
-    logic:say('合计利润最高的组合可能给双方留下单独偏离的动机。两家都促销时，谁先取消促销，谁的利润就从 300 元降到 250 元。','The joint maximum can leave both with an incentive to deviate. When both promote, either shop that stops alone falls from $300 to $250.')
+    title:say('谁会先停发？','Who would stop first?'),
+    lab:{kind:'matrix',params:{promo:0}},
+    opening:[
+      sam('我把两家店的试订单放在一起看了。要是两家都停发，每家每天都能多赚 100 元。','I compared the trial orders for both shops. If both stop, each can earn $100 more a day.'),
+      george('那就奇怪了。我们俩都想多赚一点，怎么优惠券还在一张接一张地发？','That’s odd. We both want to earn more. Why do the coupons keep coming?')
+    ],
+    question:say('两家一起停发都能多赚，为什么谁也不愿先停？','If both shops would earn more by stopping together, why won’t either stop first?'),
+    context:say('两家都发券时各赚 300 元，都不发券时各赚 400 元。两家店的条件相同，各自决定明天是否发券。','Each earns $300 when both offer coupons and $400 when neither does. The shops face identical conditions and decide independently for tomorrow.'),
+    options:[say('一起发券的总利润最高','Coupons maximize combined profit'),say('单独停发会少赚','Stopping alone cuts profit'),say('一家停发不影响自己的利润','Stopping alone leaves profit unchanged'),uncertain],answer:1,
+    reveal:[
+      sam('你先停，Maya 还在发，你就只能赚 250 元。换她先停，她也只能赚 250 元。','If you stop while Maya continues, you earn just $250. If she stops while you continue, she earns only $250 too.'),
+      george('原来我们各自都在保住眼前的 300 元。要拿到那 400 元，得两家都不发才行。','So each of us is protecting the $300 we can earn now. To get $400 each, we’d both have to stop.')
+    ],
+    logic:say('对方继续发券时，自己也发券能赚 300 元，单独停发只能赚 250 元。双方都无法靠自己改变决定多赚，这就是纳什均衡。即使两家都停发能各赚 400 元，这个均衡仍然成立。','If the other shop continues, matching it earns $300 and stopping alone earns $250. Neither shop can gain by changing its decision alone. This is a Nash equilibrium even though both shops could earn $400 each if neither offered coupons.')
   },
   {
     title:say('增加提前取餐','Early pickup'),
@@ -160,13 +184,12 @@ export function withReasoning(id, story) {
   return {...story,title:opening.title,goal:opening.goal,steps}
 }
 export function blankResponse() {
-  return {option:null,reason:'',initial:null,revised:null}
+  return {option:null,reason:'',initial:null}
 }
-export function captureResponse(prompt, draft, study) {
-  if (!Number.isInteger(draft.option) || !prompt.options[draft.option] || !draft.reason.trim() || draft.reason.length>240 ||
-      draft.revised || (draft.initial && !study)) return null
-  const entry={option:draft.option,reason:draft.reason.trim()}
-  return {...blankResponse(),initial:draft.initial||entry,revised:draft.initial?entry:null}
+export function captureResponse(prompt, draft) {
+  if (draft.initial || !Number.isInteger(draft.option) || !prompt.options[draft.option] ||
+      !draft.reason.trim() || draft.reason.length>240) return null
+  return {...blankResponse(),initial:{option:draft.option,reason:draft.reason.trim()}}
 }
 export function reviewPrompt(prompt, response, display, en=false) {
   const {option,reason}=response.initial

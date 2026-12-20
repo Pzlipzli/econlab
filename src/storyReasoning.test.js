@@ -48,24 +48,41 @@ test('The story keeps both pump transactions and never books a projected profit'
   assert.deepEqual(run.journal.map(item=>item.value),id==='solow'?[6000,3000]:[])
  }
 })
-test('A reason and choice are required. Revisions cannot replace the initial response',()=>{
+test('One prediction with reasoning is required, and rewinding restores the editable draft',()=>{
  const draft=blankResponse()
- assert.equal(captureResponse(micro,{...draft,reason:'uncertain'},true),null)
- assert.equal(captureResponse(micro,{...draft,option:0,reason:'  '},true),null)
- assert.equal(captureResponse(micro,{...draft,option:0,reason:'x'.repeat(241)},true),null)
- const first=captureResponse(micro,{...draft,option:0,reason:' my guess '},true)
- const next={...first,option:1,reason:'new reason'}
- assert.equal(captureResponse(micro,next,false),null)
- const result=captureResponse(micro,next,true)
- assert.deepEqual(result.initial,{option:0,reason:'my guess'})
- assert.deepEqual(result.revised,{option:1,reason:'new reason'})
- assert.equal(captureResponse(micro,{...result,option:2,reason:'again'},true),null)
- const log=appendStoryEntry([],{kind:'choice',snapshot:{response:next}})
- next.reason='another thought'
+ assert.equal(captureResponse(micro,{...draft,reason:'uncertain'}),null)
+ assert.equal(captureResponse(micro,{...draft,option:0,reason:'  '}),null)
+ assert.equal(captureResponse(micro,{...draft,option:0,reason:'x'.repeat(241)}),null)
+ const input={...draft,option:0,reason:' my guess '}
+ const log=appendStoryEntry([],{kind:'choice',snapshot:{response:input}})
+ const first=captureResponse(micro,input)
+ assert.deepEqual(first.initial,{option:0,reason:'my guess'})
+ assert.equal(captureResponse(micro,{...first,option:1,reason:'new reason'}),null)
+ input.reason='another thought'
  const rewind=rewindStoryEntry(log,0)
- assert.deepEqual(rewind.entry.snapshot.response.initial,result.initial)
- assert.equal(rewind.entry.snapshot.response.reason,'new reason')
+ const saved=rewind.entry.snapshot.response
+ assert.equal(saved.initial,null)
+ assert.equal(saved.reason,' my guess ')
+ assert.equal(captureResponse(micro,{...saved,option:1}).initial.option,1)
  assert.equal(rewind.entries.length,0)
+})
+test('Coupon decisions reveal the payoff comparisons in order and match the matrix lab',()=>{
+ const [one,both,equilibrium]=chapter('micro-strategy').steps.slice(1,4).map(s=>s.prompt)
+ const visible=p=>[p.title,p.context,p.question,...p.opening.map(l=>l.text)].join(' ')
+ for(const p of [one,both,equilibrium]){
+  for(const text of [visible(p),translateEnglish(p.context)])assert.doesNotMatch(text,/500|250/)
+  assert.match(p.reveal.map(l=>l.text).join(' '),/250/)
+ }
+ assert.doesNotMatch(visible(one),/100|125/)
+ assert.match(one.logic,/100/)
+ assert.match(one.reveal.at(-1).text,/125/)
+ assert.match(both.logic,/300.*250/)
+ assert.match(equilibrium.logic,/纳什均衡/)
+ const {kind,params}=equilibrium.lab
+ const {matrix}=solveMicro(kind,params)
+ assert.deepEqual(matrix.map(row=>row.map(cell=>cell.pay)),[
+  [[80*5,80*5],[50*5,125*4]],[[125*4,50*5],[300,300]]
+ ])
 })
 test('Story numbers reproduce the Cournot and Solow workbench results',()=>{
  const {kind,params}=micro.lab
