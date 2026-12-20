@@ -6,9 +6,9 @@ import WorkbenchFrame from './WorkbenchFrame.vue'
 import ParameterSlider from './ParameterSlider.vue'
 import MathFormula from './MathFormula.vue'
 import {growthBase,growthModel,researchModel,growthAccounting,growthNotes} from '../growthModels.js'
-const props=defineProps({id:String}),emit=defineEmits(['test','story']),tech=props.id==='technology'
-const step=ref(0),year=ref(0),playing=ref(false),prediction=ref(''),revealed=ref(false),detail=ref(''),dialog=ref(null),referenceSaving=ref(20),neighborSaving=ref(null),claim=ref(''),claimResult=ref(false)
-const initial=()=>({...growthBase,...tech?{s:30,g:2,k0:6.25}:{}}),v=ref(initial()),names=tech?['技术与口径','两镇对照','研发权衡','增长证据']:['投资与折旧','黄金律与消费','人口增长']
+const props=defineProps({id:String,storyPreset:Object}),emit=defineEmits(['test','story']),tech=props.id==='technology'
+const step=ref(0),year=ref(0),playing=ref(false),prediction=ref(''),revealed=ref(false),detail=ref(''),dialog=ref(null),referenceSaving=ref(props.storyPreset?.reference??20),neighborSaving=ref(null),claim=ref(''),claimResult=ref(false)
+const initial=()=>({...growthBase,...tech?{s:30,g:2,k0:6.25}:{}}),v=ref({...initial(),...props.storyPreset?.params}),names=tech?['技术与口径','两镇对照','研发权衡','增长证据']:['投资与折旧','黄金律与消费','人口增长']
 const research=computed(()=>tech&&step.value===2),evidence=computed(()=>tech&&step.value===3),m=computed(()=>research.value?researchModel(v.value,year.value):growthModel(v.value,year.value)),acct=computed(()=>growthAccounting(v.value)),fmt=x=>x===null?'无有限稳态':Number(x.toFixed(2)).toLocaleString('zh-CN')
 const baseSeries=computed(()=>research.value?researchModel({...v.value,u:10},80).series:growthModel(tech?(step.value===1?{...v.value,k0:1,s:neighborSaving.value??v.value.s}:{...v.value,g:0}):{...v.value,s:referenceSaving.value,n:0},80).series)
 const series=computed(()=>research.value?researchModel(v.value,80).series:growthModel(v.value,80).series)

@@ -1,5 +1,6 @@
 // Display-only localization: model identifiers, financial postings and answer keys stay unchanged.
 import {bridgeEnglish} from './predictions/dialogue.js'
+import {reasoningEnglish} from './predictions/storyReasoning.js'
 import {marketDayEnglish} from './marketDay.js'
 import existing from './locales/existing.en.json' with {type:'json'}
 import stories from './locales/stories.en.json' with {type:'json'}
@@ -11,7 +12,7 @@ import storyUi from './locales/interface-stories.en.json' with {type:'json'}
 import modelUi from './locales/interface-models.en.json' with {type:'json'}
 import extraUi from './locales/interface-extra.en.json' with {type:'json'}
 import courseUi from './locales/interface-courses.en.json' with {type:'json'}
-export const englishDictionary={...existing,...stories,...courses,...models,...ui,...storyUi,...courseUi,...modelUi,...extraUi,...runtime,...marketDayEnglish,...bridgeEnglish}
+export const englishDictionary={...reasoningEnglish,...existing,...stories,...courses,...models,...ui,...storyUi,...courseUi,...modelUi,...extraUi,...runtime,...marketDayEnglish,...bridgeEnglish}
 const han=/[\u3400-\u9fff]/,slots=/(\{\{[pm]:[^}]+\}\}|\{\d+\})/g
 const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
 const patterns=[],byFirst=new Map(),cache=new Map()

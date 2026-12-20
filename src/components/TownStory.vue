@@ -12,6 +12,8 @@ import {roomById,placeById,roomRoute,roomFree,taskTarget,taskStreetRoute,routeLe
 import {storySchedule,storyTimeLabel,advanceStoryTime,storyEventTime} from '../townStoryTime.js'
 import {dialogueFrame} from '../storyPresentation.js'
 import {spokenStoryLines} from '../storyText.js'
+import ReasoningCheck from './ReasoningCheck.vue'
+import {blankResponse,captureResponse,withReasoning} from '../predictions/storyReasoning.js'
 import PredictionDialog from './PredictionDialog.vue'
 import {experiments,settlement} from '../predictions/index.js'
 import {bridgeLines} from '../predictions/dialogue.js'
@@ -27,12 +29,14 @@ import SceneLoading from './SceneLoading.vue'
 import {useSceneLoading} from '../useSceneLoading.js'
 import {townSceneAssets} from '../sceneAssets.js'
 const props=defineProps({curriculum:String,active:Boolean,demoStory:Object}),emit=defineEmits(['complete','progress'])
-const story=props.demoStory||townStories[props.curriculum],hero=townPeople.find(p=>p.id===story.hero),index=ref(0),line=ref(0),roomId=ref(hero.work),outside=ref(false),dialogue=ref(false),intro=ref(true),panel=ref(null),personId=ref(hero.id),feedback=ref(''),run=ref(createTownRun({international:!!story.international})),finished=ref(false),root=ref(null),playing=ref(false),clock=ref(0)
+const story=props.demoStory||withReasoning(props.curriculum,townStories[props.curriculum])
+const study=ref(false),response=ref(blankResponse())
+const hero=townPeople.find(p=>p.id===story.hero),index=ref(0),line=ref(0),roomId=ref(hero.work),outside=ref(false),dialogue=ref(false),intro=ref(true),panel=ref(null),personId=ref(hero.id),feedback=ref(''),run=ref(createTownRun({international:!!story.international})),finished=ref(false),root=ref(null),playing=ref(false),clock=ref(0)
 const mapOverview=ref(false),streetJourney=ref(null)
 const speechContent=ref(null)
 watch([line,index,language],()=>{if(speechContent.value)speechContent.value.scrollTop=0},{flush:"post"})
 const choiceOpen=ref(false),choiceTrigger=ref(null),choiceError=ref('')
-const schedule=props.demoStory?story.steps.map(s=>s.at):storySchedule(props.curriculum),storyMinutes=ref(schedule[0]),dayNotice=ref(null),timeLabel=computed(()=>storyTimeLabel(storyMinutes.value))
+const schedule=(props.demoStory||story.steps[0].prompt)?story.steps.map(s=>s.at):storySchedule(props.curriculum),storyMinutes=ref(schedule[0]),dayNotice=ref(null),timeLabel=computed(()=>storyTimeLabel(storyMinutes.value))
 function markTime(event){setStoryTime(storyEventTime(step.value,event,line.value,lines.value.length))}
 function setStoryTime(next){const result=advanceStoryTime(storyMinutes.value,next);storyMinutes.value=result.time;if(result.notice)dayNotice.value=result.notice}
 function showChoices(){if(!typedSpeech.value.complete){revealText();return}playing.value=false;choiceOpen.value=true}
@@ -40,7 +44,15 @@ async function closeChoices(){choiceOpen.value=false;await nextTick();choiceTrig
 const room=computed(()=>roomById(roomId.value)),position=ref(roomRoute(room.value,{x:240,y:316},{x:204,y:212}).at(-1)),direction=ref(18),movement=ref(null),building=ref(null)
 const step=computed(()=>story.steps[index.value]),target=computed(()=>taskTarget(story,step.value)),atTask=computed(()=>roomId.value===step.value.place&&!outside.value)
 const walkingRoom=computed(()=>atTask.value&&target.value.kind==='person'?{...room.value,objects:[...room.value.objects,{x:target.value.point.x-7,y:target.value.point.y-4,w:14,h:8}]}:room.value)
-const lines=computed(()=>bridgeLines(step.value.id,spokenStoryLines(step.value)))
+const prompt=computed(()=>step.value.prompt)
+const lines=computed(()=>prompt.value
+ ? (response.value.initial ? prompt.value.reveal : prompt.value.opening)
+ : bridgeLines(step.value.id,spokenStoryLines(step.value)))
+const choiceLabel=computed(()=>{
+ if(!typedSpeech.value.complete)return t('显示全文','Show full text')
+ if(!response.value.initial)return t('作出判断','Make a prediction')
+ return study.value&&!response.value.revised?t('再次判断','Think again'):t('对照答案','Compare answers')
+})
 const experiment=computed(()=>experiments[props.curriculum][index.value])
 const approved=computed(()=>step.value.choices?.find(c=>c.ok))
 const settlementLabel=computed(()=>{
@@ -49,7 +61,7 @@ const settlementLabel=computed(()=>{
  const total=items.reduce((n,p)=>n+p.value,0).toLocaleString('en-US')
  return t('确认入账 '+total+' 元','Confirm $'+total)
 })
-const taskId=i=>props.demoStory?'market-day-'+story.steps[i].id:props.curriculum+'-'+i
+const taskId=i=>props.demoStory?'market-day-'+story.steps[i].id:story.steps[i].prompt?story.steps[i].id:props.curriculum+'-'+i
 const record=computed(()=>run.value.records.find(r=>r.id===taskId(index.value)))
 const current=computed(()=>props.demoStory&&record.value?{speaker:hero.id,text:step.value.after}:lines.value[line.value])
 const speaker=computed(()=>dialogue.value?(townPeople.find(p=>p.id===current.value.speaker)||hero):hero)
@@ -105,6 +117,38 @@ function selectBuilding(id){
 }
 function enterBuilding(){markTime('enter');roomId.value=step.value.place;outside.value=false;streetJourney.value=null;position.value={x:240,y:316};direction.value=6;building.value=null;feedback.value='';dialogue.value=false}
 function accept(){intro.value=false}
+function submitReasoning(){
+ if(!choiceOpen.value||record.value||!prompt.value)return
+ const next=captureResponse(prompt.value,response.value,study.value)
+ if(!next)return
+ const entry=next.revised||next.initial
+ const option=prompt.value.options[entry.option]
+ historyEntries.value=appendStoryEntry(historyEntries.value,{
+  kind:'choice',time:historyTime(storyMinutes.value),place:room.value.name,speaker:hero.name,
+  text:prompt.value.question,answer:option,studentReason:entry.reason,afterStory:!!next.revised,
+  snapshot:storySnapshot()
+ })
+ response.value=next
+ if(!next.revised){
+  line.value=0
+  playing.value=false
+  choiceOpen.value=false
+  choiceError.value=''
+  markTime('dialogue')
+ }
+}
+function finishReasoning(openLab){
+ const p=prompt.value, a=response.value.initial
+ if(!choiceOpen.value||record.value||!p||!a||study.value&&!response.value.revised)return
+ try{
+  const event={id:taskId(index.value),title:step.value.title,choice:p.options[a.option],result:p.logic,payments:approved.value.payments}
+  run.value=recordTownTask(run.value,event)
+  choiceOpen.value=false;choiceError.value='';markTime('complete')
+  emit('progress',{model:props.curriculum,beat:index.value,title:step.value.title,result:p.logic})
+  if(openLab&&p.lab)emit('complete',p.lab)
+  else if(!event.payments?.length)nextTask()
+ }catch(e){choiceError.value=e.message}
+}
 function finishExperiment(guess){
  if(!choiceOpen.value||record.value||sceneLoading.value)return
  try{
@@ -127,7 +171,7 @@ function finishPrediction(guess){
   line.value=lines.value.length
  }catch(e){choiceError.value=e.message}
 }
-function nextTask(){choiceOpen.value=false;choiceError.value='';dialogue.value=false;playing.value=false;feedback.value='';if(index.value===story.steps.length-1){finished.value=true;panel.value='finish';return}index.value++;line.value=0;setStoryTime(schedule[index.value])}
+function nextTask(){choiceOpen.value=false;choiceError.value='';dialogue.value=false;playing.value=false;feedback.value='';if(index.value===story.steps.length-1){finished.value=true;panel.value='finish';return}response.value=blankResponse();index.value++;line.value=0;setStoryTime(schedule[index.value])}
 function advanceDialogue(){if(line.value<lines.value.length-1){line.value++;markTime('dialogue')}}
 function nextLine(){if(sceneLoading.value)return;playing.value=false;if(!typedSpeech.value.complete){revealText();return}advanceDialogue()}
 function pause(){playing.value=false;historyDialog.value?.close();panel.value=null;building.value=null}
@@ -138,18 +182,18 @@ watch(()=>props.active,a=>{if(!a)pause()})
 const historyDialog=ref(null),historyVisible=ref(false),historyEntries=ref([])
 let restoringHistory=false
 const historyTime=minutes=>{const t=storyTimeLabel(minutes);return `第 ${t.day} 天 · ${t.time}`}
-function storySnapshot(){return {index:index.value,line:line.value,roomId:roomId.value,position:position.value,direction:direction.value,storyMinutes:storyMinutes.value,run:run.value}}
-function logDialogue(){if(restoringHistory||!props.active||intro.value||!dialogue.value)return;historyEntries.value=appendStoryEntry(historyEntries.value,{kind:'dialogue',key:`${index.value}:${line.value}`,time:historyTime(storyMinutes.value),place:room.value.name,speaker:personName(current.value.speaker),text:current.value.text,snapshot:storySnapshot()})}
+function storySnapshot(){return {...(prompt.value?{response:response.value}:{}),index:index.value,line:line.value,roomId:roomId.value,position:position.value,direction:direction.value,storyMinutes:storyMinutes.value,run:run.value}}
+function logDialogue(){if(restoringHistory||!props.active||intro.value||!dialogue.value)return;historyEntries.value=appendStoryEntry(historyEntries.value,{kind:'dialogue',key:`${index.value}:${response.value.initial?"outcome":"intro"}:${line.value}`,time:historyTime(storyMinutes.value),place:room.value.name,speaker:personName(current.value.speaker),text:current.value.text,snapshot:storySnapshot()})}
 function openHistory(){playing.value=false;historyVisible.value=true;historyDialog.value.open()}
 async function jumpHistory(i){
  const {entry,entries}=rewindStoryEntry(historyEntries.value,i),s=entry.snapshot
  restoringHistory=true;playing.value=false;movement.value=null;streetJourney.value=null;building.value=null;panel.value=null;dayNotice.value=null;feedback.value='';choiceError.value='';intro.value=false;finished.value=false;outside.value=false
- index.value=s.index;line.value=s.line;roomId.value=s.roomId;position.value=s.position;direction.value=s.direction;storyMinutes.value=s.storyMinutes;run.value=s.run;dialogue.value=true;choiceOpen.value=entry.kind==='choice';historyEntries.value=entries
+ response.value=s.response||blankResponse();index.value=s.index;line.value=s.line;roomId.value=s.roomId;position.value=s.position;direction.value=s.direction;storyMinutes.value=s.storyMinutes;run.value=s.run;dialogue.value=true;choiceOpen.value=entry.kind==='choice';historyEntries.value=entries
  const last=run.value.records.at(-1),beat=last?story.steps.findIndex((s,n)=>last.id===taskId(n)):-1
  emit('progress',last?{model:props.curriculum,beat,title:story.steps[beat].title,result:last.result}:null)
  await nextTick();restoringHistory=false;revealText()
 }
-watch([index,line,dialogue,intro,()=>props.active],logDialogue,{flush:'post'})
+watch([index,line,dialogue,intro,()=>!!response.value.initial,()=>props.active],logDialogue,{flush:'post'})
 let auto=0;const timer=setInterval(()=>{if(!props.active||sceneLoading.value||historyVisible.value||intro.value||panel.value||building.value||choiceOpen.value||dayNotice.value||finished.value||document.hidden)return;clock.value+=.05;if(movement.value){const m=movement.value;m.distance=Math.min(m.total,m.distance+(outside.value?400:72)*.05);const p=alongRoute(m.points,m.distance);position.value={x:p.x,y:p.y};direction.value=p.direction;if(outside.value&&m.streetStart!==undefined)streetJourney.value.distance=m.streetStart+m.distance;if(m.distance>=m.total){const action=m.action;movement.value=null;action()}}if(playing.value&&dialogue.value&&typedSpeech.value.complete){auto+=.05;if(auto>=2){auto=0;if(line.value<lines.value.length-1)advanceDialogue();else playing.value=false}}else auto=0},50)
 onBeforeUnmount(()=>clearInterval(timer))
 </script>
@@ -173,20 +217,43 @@ onBeforeUnmount(()=>clearInterval(timer))
 <div v-if="feedback" class="walk-toast" role="status">{{feedback}}<button aria-label="关闭提示" @click="feedback=''">×</button></div>
 <footer class="walk-dialogue" :data-mode="dialogue?'dialogue':'task'">
 <div class="walk-profile"><svg viewBox="288 0 16 32"><image :href="sprite(speaker.id)" width="384" height="32"/></svg><div><strong>{{speaker.name}}</strong><small>{{speaker.age}} 岁 · {{speaker.job}}</small><small v-if="!demoStory">{{speaker.story}}</small><button @click="openAccount(speaker.id)"><BookOpen :size="14"/>人物账本</button></div></div>
-<div class="walk-speech"><header><strong>{{dialogue?personName(current.speaker):hero.name}}</strong><span v-if="!dialogue||current.speaker===hero.id">你</span><small>{{dialogue?(demoStory&&record?step.title:`${line+1} / ${lines.length}`):step.title}}</small></header><div ref="speechContent" class="walk-speech-content" tabindex="0" :aria-label="dialogue?'当前对话':'下一步任务'"><p v-if="dialogue" class="progressive-speech" role="button" tabindex="0" :aria-label="current.text+'（点击显示全文）'" @click="revealText" @keydown.enter.prevent="revealText" @keydown.space.prevent="revealText"><span class="speech-measure" aria-hidden="true"><StoryText :text="current.text"/></span><span aria-hidden="true"><StoryText :text="current.text" :visible-length="typedSpeech.text.length"/></span></p><p v-else>{{hint}}</p><template v-if="dialogue&&record"><p v-if="!demoStory" class="walk-outcome">✓ {{approved.label}}</p><p v-for="j in run.journal.filter(j=>j.id.startsWith(record.id+'-'))" :key="j.id" class="walk-payment">{{j.posting?j.label:personName(j.from)}}{{j.posting?'：':' → '}}{{fmt(j.value)}} 元<template v-if="!j.posting"> → {{personName(j.to)}}</template></p></template></div>
-<div v-if="dialogue&&line===lines.length-1&&!record" class="walk-controls"><button v-if="line" @click="line--;playing=false">回看上一句</button><button ref="choiceTrigger" class="primary" @click="showChoices">{{typedSpeech.complete?'作出判断':'显示全文'}} <ArrowRight :size="17"/></button></div>
+<div class="walk-speech"><header><strong>{{dialogue?personName(current.speaker):hero.name}}</strong><span v-if="!dialogue||current.speaker===hero.id">你</span><small>{{dialogue?(demoStory&&record?step.title:`${line+1} / ${lines.length}`):step.title}}</small></header><div ref="speechContent" class="walk-speech-content" tabindex="0" :aria-label="dialogue?'当前对话':'下一步任务'"><p v-if="dialogue" class="progressive-speech" role="button" tabindex="0" :aria-label="current.text+'（点击显示全文）'" @click="revealText" @keydown.enter.prevent="revealText" @keydown.space.prevent="revealText"><span class="speech-measure" aria-hidden="true"><StoryText :text="current.text"/></span><span aria-hidden="true"><StoryText :text="current.text" :visible-length="typedSpeech.text.length"/></span></p><p v-else>{{hint}}</p><template v-if="dialogue&&record"><p v-if="!demoStory" class="walk-outcome">✓ {{prompt?prompt.options[prompt.answer]:approved.label}}</p><p v-for="j in run.journal.filter(j=>j.id.startsWith(record.id+'-'))" :key="j.id" class="walk-payment">{{j.posting?j.label:personName(j.from)}}{{j.posting?'：':' → '}}{{fmt(j.value)}} 元<template v-if="!j.posting"> → {{personName(j.to)}}</template></p></template></div>
+<div v-if="dialogue&&line===lines.length-1&&!record" class="walk-controls"><button v-if="line" @click="line--;playing=false">回看上一句</button><button ref="choiceTrigger" class="primary" @click="showChoices">{{choiceLabel}} <ArrowRight :size="17"/></button></div>
 <div v-if="dialogue&&record" class="walk-controls"><button class="primary" @click="demoStory&&!typedSpeech.complete?revealText():nextTask()">{{demoStory&&!typedSpeech.complete?t('显示全文','Reveal text'):index===story.steps.length-1?'完成本次工作':'继续下一项任务'}} →</button></div>
 <div v-else-if="dialogue&&line<lines.length-1" class="walk-controls"><button v-if="line" @click="line--;playing=false">上一句</button><button :aria-label="playing?'暂停播放':'自动播放'" @click="playing=!playing"><Pause v-if="playing" :size="18"/><Play v-else :size="18"/></button><button class="primary" @click="nextLine">{{typedSpeech.complete?'继续':'显示全文'}} <ArrowRight :size="17"/></button></div>
 <div v-if="outside&&!dialogue&&!intro&&!finished" class="walk-controls"><button class="primary destination-button" :disabled="sceneLoading||!!building" @click="selectBuilding(placeById(step.place).id)">前往目的地</button></div>
 </div></footer>
 <MarketPrediction v-if="demoStory&&choiceOpen&&active" :key="step.id" :step="step" :error="choiceError" @cancel="closeChoices" @finish="finishPrediction"/>
-<PredictionDialog v-if="!demoStory&&choiceOpen&&active" :key="step.id" :spec="experiment" :reason="approved.result" :action="settlementLabel" :error="choiceError" @cancel="closeChoices" @finish="finishExperiment"/>
+<ReasoningCheck v-if="prompt&&choiceOpen&&active" :key="step.id" :prompt="prompt" :task="step.id" v-model:response="response" :study="study" :action="settlementLabel" :error="choiceError" @submit="submitReasoning" @cancel="closeChoices" @finish="finishReasoning"/>
+<PredictionDialog v-if="!demoStory&&!prompt&&choiceOpen&&active" :key="step.id" :spec="experiment" :reason="approved.result" :action="settlementLabel" :error="choiceError" @cancel="closeChoices" @finish="finishExperiment"/>
 <div v-if="dayNotice" class="day-shade"><section class="day-card" role="dialog" aria-modal="true" aria-labelledby="day-title"><p>{{t('第 '+dayNotice.from+' 天 → 第 '+dayNotice.to+' 天','Day '+dayNotice.from+' → Day '+dayNotice.to)}}</p><h2 id="day-title">{{dayNotice.to===dayNotice.from+1?'新的一天开始了':'时间来到新的阶段'}}</h2><strong>{{t('第 '+timeLabel.day+' 天','Day '+timeLabel.day)}} · {{timeLabel.time}}</strong><p>{{step.time}} · {{step.title}}</p><button class="primary" @click="dayNotice=null">继续今天的任务 <ArrowRight :size="17"/></button></section></div>
 <div v-if="intro||panel||building" class="walk-shade" @click.self="!intro&&(panel=null,building=null)" @keydown.esc="!intro&&(panel=null,building=null)"><section class="walk-modal" role="dialog" aria-modal="true" :aria-label="intro?'人物与今日任务':building?'建筑信息':'任务资料'"><header><h2>{{intro?'今天，你是 '+hero.name:building?building.name:panel==='evidence'?'手边资料':panel==='tasks'?'任务安排':panel==='finance'?'人物与账本':panel==='finish'?'本次工作完成':panel==='records'?'工作记录':'怎样在小镇工作'}}</h2><button v-if="!intro" aria-label="关闭窗口" @click="panel=null;building=null"><X/></button></header><div class="walk-modal-body">
-<template v-if="intro"><div class="intro-person"><svg viewBox="288 0 16 32"><image :href="sprite(hero.id)" width="384" height="32"/></svg><div><h3>{{hero.job}} · {{hero.age}}{{t('岁',' years')}}</h3><p v-if="!demoStory">{{hero.story}}</p></div></div><h3>{{story.title}}</h3><p>{{story.goal}}</p><ol v-if="!demoStory"><li v-for="s in story.steps" :key="s.title">{{s.title}}</li></ol><button class="primary accept-work" @click="accept">接下今天的工作 →</button></template>
+<template v-if="intro">
+ <div class="intro-person">
+  <svg viewBox="288 0 16 32"><image :href="sprite(hero.id)" width="384" height="32"/></svg>
+  <div>
+   <h3>{{hero.job}} · {{hero.age}}{{t('岁',' years')}}</h3>
+   <p v-if="prompt">{{story.goal}}</p>
+   <p v-else-if="!demoStory">{{hero.story}}</p>
+  </div>
+ </div>
+ <h3>{{story.title}}</h3>
+ <template v-if="prompt">
+  <p>{{t('点击带红色感叹号的人物，听完对话后选出你的判断，写一两句理由。剧情继续后，再对照答案。','Click the person with a red exclamation mark. Choose an answer and explain it briefly. Watch what happens, then compare answers.')}}</p>
+  <label class="reasoning-mode">
+   <input type="checkbox" v-model="study"/>
+   {{t('评估模式（剧情后先复判，可导出本题作答，关闭本题 AI）','Study mode (answer again after the story, export responses, no AI in these questions)')}}
+  </label>
+ </template>
+ <template v-else>
+  <p>{{story.goal}}</p>
+  <ol v-if="!demoStory"><li v-for="s in story.steps" :key="s.title">{{s.title}}</li></ol>
+ </template>
+ <button class="primary accept-work" @click="accept">接下今天的工作 →</button>
+</template>
 <template v-else-if="building"><p>{{building.description}}</p><p>{{t("寻找","Find")}} {{target.label}}</p><button class="primary enter-building" @click="enterBuilding">进入建筑 →</button></template>
 <template v-else-if="panel==='tasks'"><p>{{hero.name}} · {{hero.job}}</p><p>{{story.goal}}</p><ol><li v-for="(s,i) in story.steps" :key="s.title"><strong>{{run.records.some(r=>r.id===taskId(i))?'✓ ':i===index?'→ ':''}}{{s.title}}</strong><p>{{s.time}} · {{roomById(s.place).name}}</p></li></ol><p>{{hint}}</p></template>
-<template v-else-if="panel==='evidence'"><p class="material-context">{{step.title}} · 本幕所用的虚构记录与测算</p><article v-for="(doc,i) in step.documents" :key="i"><h3>{{doc.title}}</h3><p>{{doc.body}}</p></article><details class="reading-note"><summary>知识提示与计算口径</summary><p>{{step.preparation}}</p></details></template>
+<template v-else-if="panel==='evidence'"><p class="material-context">{{step.title}} · 本幕所用的虚构记录与测算</p><article v-for="(doc,i) in step.documents" :key="i"><h3>{{doc.title}}</h3><p>{{doc.body}}</p></article><details class="reading-note"><summary>{{prompt?t('待判断的问题','Question to consider'):t('知识提示与计算口径','Hints and calculations')}}</summary><p>{{step.preparation}}</p></details></template>
 <template v-else-if="panel==='finance'"><label>查看主体<select v-model="personId"><option v-for="p in [...townPeople,...townOrganizations,{id:'Pension Fund',name:'养老金基金'},...(story.international?[{id:'Overseas Partner',name:'境外贸易商'},{id:'Overseas Bank',name:'境外结算银行'}]:[])]" :key="p.id" :value="p.id">{{p.name}}</option></select></label><TownFinance :id="personId" :accounts="run.accounts"/></template>
 <template v-else-if="panel==='records'||panel==='finish'"><p v-if="!run.records.length">还没有完成任务。报价、排班与预测不会自动改变余额。</p><article v-for="r in run.records" :key="r.id"><h3>{{r.title}}</h3><p>{{r.result}}</p></article><article v-for="j in run.journal" :key="j.id"><strong>{{j.label}} · {{fmt(j.value)}}元</strong><template v-if="j.posting"><p v-for="detail in j.details" :key="detail">{{detail}}</p></template><p v-else>{{personName(j.from)}} {{fmt(j.before[0])}} → {{fmt(j.after[0])}}<br/>{{personName(j.to)}} {{fmt(j.before[1])}} → {{fmt(j.after[1])}}</p></article><template v-if="panel==='finish'"><p>{{story.bridge}}</p><p v-if="story.limit">{{story.limit}}</p><button class="primary" @click="panel=null;emit('complete')">进入工作台 →</button></template></template>
 <template v-else><p>左侧查看当前任务；右侧最上方“阶段跳转”可以随时选择故事、工作台或练习。</p><ol><li>在室内点击通道，人物会绕开家具。流动箭头路线指向出口或交互对象。</li><li>换地点时，先点击门口并走出建筑。</li><li>在小镇点击目标建筑，人物沿道路与桥梁走到入口。查看建筑信息，选择进入。</li><li>进入后点击任务人物或高亮物品，走近后开始剧情。无关对象会提示跟随任务。</li><li>对话时人物原地待机。交谈后选择处理方法；需要核对数字时，右侧“手边资料”可以随时查阅。</li></ol><p>时间只在到达任务地点、推进对话、完成记录或开始下一项任务时更新到预设时间点。停留、回看、答错和切换学习阶段不会让时间自行流逝。跨日会弹出提示；跨周、跨季按剧情跳转，故事时间不对应现实日期。实际付款进入本章小镇账本。不同章节从同一期初状态独立开始。</p></template>
@@ -231,4 +298,9 @@ onBeforeUnmount(()=>clearInterval(timer))
 .prediction-story .walk-speech-content>p{margin:0;font-size:clamp(15px,1.45vw,20px);line-height:1.48}
 .prediction-story .walk-speech-content>.walk-payment{font-size:13px}
 .prediction-story .walk-controls button{padding-block:7px}
+</style>
+
+<style scoped>
+.reasoning-mode{display:flex;align-items:center;gap:8px;font:15px/1.5 var(--reading);color:var(--muted);margin:12px 0 16px;cursor:pointer}
+.reasoning-mode input{width:18px;height:18px;flex:none;accent-color:var(--green)}
 </style>

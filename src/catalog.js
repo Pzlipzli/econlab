@@ -1,3 +1,4 @@
+import {reasoningTitle} from './predictions/storyReasoning.js'
 import presentation from './modulePresentation.json' with {type:'json'}
 import {corporateUnits,corporateIds} from './corporateUnits.js'
 import {investmentUnits,investmentIds} from './investmentUnits.js'
@@ -39,7 +40,11 @@ export const fields = [
 ].map(f => ({...f, enabled:['macro','micro','money','international','investment','corporate'].includes(f.id), models:f.models.map(m=>({...m,ready:f.id==='corporate'?corporateIds.includes(m.id):f.id==='investment'?investmentIds.includes(m.id):f.id==='international'?internationalIds.includes(m.id):f.id==='money'?moneyIds.includes(m.id):f.id==='micro'?microIds.includes(m.id):f.id==='macro'&&['islm','data','income','labor','solow','technology','fluctuations','inflation','dynamics','consumption','investment','stabilization'].includes(m.id)}))}))
 for(const field of fields)for(const model of field.models){
  const copy=presentation[model.id]
- if(copy){model.name=pair(copy.title,copy.title);model.question=pair(copy.summary,copy.summary)}
+ if(copy){
+  const title=reasoningTitle(model.id)??copy.title
+  model.name=pair(title,title)
+  model.question=pair(copy.summary,copy.summary)
+ }
  field.models.forEach(m=>{m.group.zh=m.group.zh.replace(/ · 第.*章及MF| · 第.*章/g,'')})
 }
 export function parseRoute(hash) {

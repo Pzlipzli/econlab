@@ -7,8 +7,8 @@ import ParameterSlider from './ParameterSlider.vue'
 import MathFormula from './MathFormula.vue'
 import {microUnits} from '../microUnits.js'
 import {microExperiments,initialMicro,solveMicro} from '../microModels.js'
-const props=defineProps({id:String}),emit=defineEmits(['test'])
-const unit=microUnits.find(u=>u.id===props.id),tabs=microExperiments[props.id],index=ref(0),values=ref(initialMicro(props.id)),prediction=ref(''),checked=ref(false),cell=ref([0,0]),question=ref(''),reply=ref(''),busy=ref(false),error=ref('')
+const props=defineProps({id:String,storyPreset:Object}),emit=defineEmits(['test'])
+const unit=microUnits.find(u=>u.id===props.id),tabs=microExperiments[props.id],index=ref(Math.max(0,tabs.findIndex(tab=>tab.kind===props.storyPreset?.kind))),values=ref({...initialMicro(props.id,index.value),...props.storyPreset?.params}),prediction=ref(''),checked=ref(false),cell=ref([0,0]),question=ref(''),reply=ref(''),busy=ref(false),error=ref('')
 const config=computed(()=>tabs[index.value]),current=computed(()=>solveMicro(config.value.kind,values.value)),base=computed(()=>solveMicro(config.value.kind,exploration.reference.params))
 
 const exploration=useExploration({key:()=>props.id+':'+index.value,title:()=>config.value.name,controls:()=>config.value.controls,read:()=>values.value,initial:()=>initialMicro(props.id,index.value),apply:p=>{values.value=p},solve:p=>solveMicro(config.value.kind,p)})
