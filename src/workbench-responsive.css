@@ -82,7 +82,7 @@
 .learning-module .fixed-workbench :is(.micro-metrics,.money-metrics)>:is(div,article){padding:5px 8px;gap:2px}
 .learning-module .fixed-workbench :is(.micro-metrics,.money-metrics) strong{font-size:18px;line-height:1.4}
 .fixed-workbench :is(.micro-metrics,.money-metrics) small{font-size:12px;line-height:1.4}
-.learning-module .fixed-workbench :is(.money-plot-note,.micro-legend,.micro-result,.advanced-context,.advanced-note){font-size:12px;line-height:1.5;margin:0}
+.learning-module .fixed-workbench :is(.micro-result,.advanced-context,.advanced-note){font-size:12px;line-height:1.5;margin:0}
 .fixed-workbench :is(.money-series,.micro-series){font-size:12px;gap:10px;margin:0;flex:none}
 .fixed-workbench :is(.growth-stats,.cycle-stats){padding:4px 0;flex:none}
 .fixed-workbench :is(.international-link,.investment-link){margin:0;padding:6px 10px;gap:6px;flex:none}

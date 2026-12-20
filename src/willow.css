@@ -1,4 +1,4 @@
-/* Willow Creek. One bilingual display face; dense text, tables and maths keep reading faces. */
+/* Willow Creek. Shared bilingual UI face. Maths and formal derivations retain their own typography. */
 @font-face{
   font-family:"Fusion Pixel";
   src:url("/fonts/fusion-pixel/fusion-pixel-12px-proportional-zh_hans.ttf.woff2") format("woff2");
@@ -31,10 +31,15 @@
   /* Three stepped strokes give windows a small, square cut at each corner. */
   --frame:0 -3px var(--deep),0 3px var(--deep),-3px 0 var(--deep),3px 0 var(--deep),
     0 7px #19363166,0 12px 32px #122c3233;
-  font-family:var(--reading);
+  font-family:var(--pixel);
 }
-body,select,textarea,dialog,.econ-design .walk-game,.econ-design .bank-game,
-.econ-design dialog.bread-choice,.econ-design .fixed-workbench{font-family:var(--reading)}
+body,button,input,select,textarea,dialog,.econ-design .walk-game,.econ-design .bank-game,
+body dialog.bread-choice,.econ-design .fixed-workbench,
+.econ-design :is(.game-top strong,.game-scene-change strong,.news-phone .game-modal-body>h3,
+.flow-entry>span,.flow-notification>button>span,.parameter label>span){font-family:var(--pixel)}
+/* Local chart styles set font sizes via the font shorthand, which resets the family. */
+body #app svg :is(text,tspan),body dialog svg :is(text,tspan){font-family:var(--pixel)}
+body .theory-dialog-body,.math-formula{font-family:var(--reading)}
 .econ-design.app-frame,.econ-design .fixed-workbench,.econ-design .workbench-stage-host{background:var(--grid),var(--page)}
 .econ-design :is(h1,h2,h3),body dialog :is(h1,h2,h3),.econ-design button,
 body dialog button,.econ-design summary,.econ-design .brand,.term-popover strong{
@@ -63,7 +68,6 @@ body dialog button,.econ-design summary,.econ-design .brand,.term-popover strong
 .econ-design :is(.hover-menu-content,.phase-menu) button{border-radius:2px;font-size:16px;line-height:1.4}
 .econ-design :is(.hover-menu-content,.phase-menu) button:is(:hover,[aria-current]){background:var(--selected);color:var(--pine)}
 .econ-design .phase-menu strong{color:var(--muted);font-size:14px}
-.econ-design .module-tool-stack>button{font-size:17px;line-height:1}
 /* The catalogue and module list */
 .econ-design .entry-layout.landing{grid-template-rows:58px minmax(0,1fr) 196px;gap:22px;padding:20px 30px 30px}
 .econ-design .catalog-layout.field-overview{grid-template-rows:64px minmax(0,1fr) 44px;gap:20px;padding:20px 30px 26px}
@@ -84,7 +88,7 @@ body dialog button,.econ-design summary,.econ-design .brand,.term-popover strong
   font-family:var(--pixel);font-weight:400
 }
 .econ-design .field-tile strong{font-size:27px;line-height:1.12}
-.econ-design .field-tile .field-description{font:16px/1.45 var(--reading);color:var(--muted)}
+.econ-design .field-tile .field-description{font:16px/1.45 var(--pixel);color:var(--muted)}
 .econ-design .course-track{height:10px;background:#dbe3cf;border-radius:0;box-shadow:inset 0 2px #cbd3bf}
 .econ-design .field-tile .course-track{mask:repeating-linear-gradient(to right,#000 0 calc(100% / var(--parts) - 3px),transparent 0 calc(100% / var(--parts)))}
 .econ-design .course-track>span{background:#4a8860;box-shadow:inset 0 -3px #327058}
@@ -99,7 +103,7 @@ body dialog button,.econ-design summary,.econ-design .brand,.term-popover strong
 .econ-design .catalog-count{font-size:58px;line-height:1;color:var(--green)}
 .econ-design .catalog-lessons .model-row{padding-left:22px}
 .econ-design .catalog-lessons .model-copy>strong{font-size:23px;line-height:1.28}
-.econ-design .model-row .model-copy small{font:15px/1.42 var(--reading);margin-top:4px}
+.econ-design .model-row .model-copy small{font:15px/1.42 var(--pixel);margin-top:4px}
 .econ-design .catalog-lessons .model-row.lesson-complete{background:var(--pine);color:var(--surface);box-shadow:inset 0 -3px var(--deep)}
 .econ-design .catalog-lessons .model-row.lesson-complete:hover{background:#305649}
 .econ-design .catalog-pagination>span{font-size:18px}
@@ -112,16 +116,16 @@ body dialog button,.econ-design summary,.econ-design .brand,.term-popover strong
 
 /* Buttons share a pressed lower edge without resizing touch targets. */
 .econ-design :is(.town-header,.town-detail,.town-controls,.catalog-filters,.catalog-pagination,
-.walk-tools,.walk-profile,.walk-controls,.game-tools,.game-actions,.module-tool-stack,.assessment-layout,
+.walk-profile,.walk-controls,.game-actions,.phase-menu,.assessment-layout,
 .workbench-test,.lab-steps nav,.workbench-right-tabs,.lab-parameters,.workbench-page-controls,
 .walk-modal-body,.task-window,.day-card,.story-history,.game-modal,.guide-picker) button,
 body :is(.bread-choice,.theory-dialog,.workbench-tour-card) button:not(.bread-close){
   font-family:var(--pixel);font-weight:400;border:1px solid #97a38a;background-color:#fffbed;
   border-radius:3px;box-shadow:var(--key);color:var(--ink)
 }
-.econ-design :is(.town-detail,.town-controls,.catalog-filters,.catalog-pagination,.walk-tools,.walk-controls,
-.module-tool-stack,.assessment-layout,.workbench-test,.lab-steps nav,.workbench-right-tabs,.lab-parameters,
-.walk-modal-body,.game-tools,.game-actions,.day-card,.story-history,.game-modal) button:enabled:hover,
+.econ-design :is(.town-detail,.town-controls,.catalog-filters,.catalog-pagination,.walk-controls,
+.phase-menu,.assessment-layout,.workbench-test,.lab-steps nav,.workbench-right-tabs,.lab-parameters,
+.walk-modal-body,.game-actions,.day-card,.story-history,.game-modal) button:enabled:hover,
 body :is(.bread-choice,.theory-dialog) button:not(.bread-close):enabled:hover{
   background-color:#ffefbc;border-color:#87794d;color:var(--ink)
 }
@@ -136,7 +140,18 @@ body .workbench-tour-card button.primary{
 .econ-design .town-detail button.enter:hover,body .bread-choice button.bread-next:enabled:hover{
   background:#1f5043;color:#fff5ce
 }
-.econ-design .module-tool-stack>button{border:2px solid var(--edge);box-shadow:var(--key);background:var(--paper)}
+/* All story actions share the stage button’s positioning and scale. */
+.econ-design .module-tool-stack .story-tools{
+  position:static;display:grid;gap:var(--tool-gap);margin:0;padding:0
+}
+.econ-design .module-tool-stack>button,.econ-design .module-tool-stack .story-tools>button{
+  position:relative;box-sizing:border-box;display:flex;align-items:center;justify-content:center;
+  gap:8px;width:100%;min-width:0;height:36px;padding:0 14px;white-space:nowrap;font:400 17px/1 var(--pixel);
+  border:1px solid var(--edge);background:var(--paper);color:var(--ink);border-radius:3px;box-shadow:var(--key)
+}
+.econ-design .module-tool-stack button>span{display:inline;font:inherit}
+.econ-design .module-tool-stack button>svg{flex:none;width:20px;height:20px}
+.econ-design .module-tool-stack button:enabled:hover{background:#ffefbc;border-color:#87794d}
 .econ-design .module-tool-stack>button[aria-expanded=true]{background:#ffe5a4}
 .econ-design .catalog-group-label select,.econ-design select{border:1px solid #96a48c;border-radius:2px;background:var(--surface)}
 .econ-design .catalog-filters button,.econ-design .catalog-pagination button{font-size:18px}
@@ -157,9 +172,9 @@ body .workbench-tour-card button.primary{
 .econ-design .town-detail h2{margin:18px 0 10px;font-size:25px}
 .econ-design .town-detail h3{font-size:19px}
 .econ-design .town-detail button{font-size:16px}
-.econ-design .town-detail .person-row span{font:13px/1.5 var(--reading)}
+.econ-design .town-detail .person-row span{font:13px/1.5 var(--pixel)}
 .econ-design .town-detail .person-row strong{font:18px/1.4 var(--pixel)}
-.econ-design .town-detail :is(td,th){font-family:var(--reading);font-variant-numeric:tabular-nums}
+.econ-design .town-detail :is(td,th){font-family:var(--pixel);font-variant-numeric:tabular-nums}
 .town-groups{position:sticky;top:-16px;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;background:var(--surface);padding:16px 0 12px;margin-top:-16px}
 .econ-design .town-groups button{padding:8px 2px}
 .town-places{display:grid;gap:8px}
@@ -218,7 +233,6 @@ body .bread-choice>header button.bread-close:hover,.econ-design .walk-modal>head
 .econ-design .game-dialogue .character-profile strong,.econ-design .game-task strong{font:20px/1.22 var(--pixel);color:var(--pine)}
 .econ-design .walk-profile small{color:#546656}
 .econ-design .walk-speech header small{color:#69765f}
-.econ-design :is(.walk-tools,.game-tools) button{background:var(--paper);border-color:var(--edge);font-size:16px}
 .econ-design .walk-controls button,.econ-design .game-actions button{font-size:16px}
 .econ-design .walk-speech-content,.econ-design .game-dialogue .typed-dialogue{font-family:var(--pixel)}
 .econ-design .walk-speech-content strong,.econ-design .game-dialogue .typed-dialogue strong{color:#166343;text-shadow:.5px 0 currentColor}
@@ -226,11 +240,11 @@ body .bread-choice>header button.bread-close:hover,.econ-design .walk-modal>head
 .econ-design .walk-alert{border-radius:3px}
 body .bread-choice .bread-model{background:#fffdf4}
 body .bread-choice .bread-guess{background:#eef2e3}
-body .bread-choice :is(.bread-guess legend,.bread-adjust label,.bread-totals b){font-family:var(--reading)}
+body .bread-choice :is(.bread-guess legend,.bread-adjust label,.bread-totals b){font-family:var(--pixel)}
 body .bread-choice .bread-guess button{font-size:17px}
 body .bread-choice :is(.bread-next:disabled,button.bread-next:disabled:hover){background:#dce4d6;color:#516459;box-shadow:none;border-color:#c5d1bc}
 body .bread-choice .prediction-result .bread-verdict{font-family:var(--pixel);font-size:30px;line-height:1.25;text-shadow:1px 0 currentColor}
-body .bread-choice .bread-answer>h3{font:600 19px/1.42 var(--reading)}
+body .bread-choice .bread-answer>h3{font:600 19px/1.42 var(--pixel)}
 body .bread-choice .prediction-result .bread-verdict>span{border-radius:3px}
 @media(max-width:720px){
   .econ-design .walk-profile strong,.econ-design .walk-speech header strong{font-size:15px}
@@ -290,16 +304,13 @@ body .bread-choice .prediction-result .bread-verdict>span{border-radius:3px}
 .econ-design .interior-view .room-tabs button.active{background:var(--green);color:white}
 .econ-design .town-detail .person-row:hover,.econ-design .interior-view button:hover{background:var(--selected)}
 .econ-design .town-header button:hover{background:#ffefbc}
-.econ-design .walk-game .walk-tools button,.econ-design .bank-game .game-tools button{
- border-radius:3px;border:1px solid var(--edge);background:var(--paper);box-shadow:var(--key);font-family:var(--pixel)
-}
 .econ-design .game-dialogue .game-speaker,.econ-design .character-profile strong{font:19px/1.2 var(--pixel)}
 .econ-design .walk-speech-content .progressive-speech,.econ-design .bank-game .game-speech .typed-dialogue{font-family:var(--pixel)}
 .econ-design .walk-game .walk-modal-body .reading-note,.econ-design .theory-dialog-current{border-radius:3px}
 .econ-design .learning-module .fixed-workbench .workbench-toolbar .lab-steps button[aria-current],
 .econ-design .learning-module .fixed-workbench .workbench-right-tabs button[aria-pressed=true]{background:var(--green);border-color:var(--deep);color:white;box-shadow:var(--press)}
 .econ-design .fixed-workbench .workbench-parameter-region .lab-parameters button{font-family:var(--pixel);font-size:14px}
-.econ-design .fixed-workbench .workbench-parameter-region .lab-parameters .slider-control button{font-family:var(--reading);border:0;box-shadow:none;padding:0;background:transparent}
+.econ-design .fixed-workbench .workbench-parameter-region .lab-parameters .slider-control button{font-family:var(--pixel);border:0;box-shadow:none;padding:0;background:transparent}
 .econ-design .app-top .brand:hover{color:var(--amber)}
 .econ-design .town-home-entry .town-home-preview{overflow:hidden}
 
@@ -311,19 +322,12 @@ body .bread-choice .prediction-result .bread-verdict>span{border-radius:3px}
 .bank-story .bank-game .game-world{inset:0 0 calc(var(--speech-height) + 8px)}
 .bank-story .bank-game .game-dialogue{bottom:4px;left:4px;right:4px;outline:none}
 .bank-story .bank-game .game-scene-change{top:0;bottom:calc(var(--speech-height) + 8px)}
-.bank-story .bank-game .game-tools{
-  right:var(--story-tools-right,24px);top:var(--story-tools-top,64px);display:grid;gap:12px;
-  width:220px;transform:scale(var(--story-tools-scale,1));transform-origin:top right
-}
-.bank-story .bank-game .game-tools button{height:36px;width:100%;justify-content:center;padding:0 10px;min-width:0;font-size:16px;line-height:1}
-.bank-story .bank-game .game-tools button span{display:inline}
-.bank-story .bank-game .game-tools svg{width:20px;height:20px}
 .bank-story .bank-game .game-feature{top:16px;bottom:calc(var(--speech-height) + 22px);max-width:calc(100% - 24px)}
 .bank-story .bank-game .game-modal.game-feature{border:2px solid #f1d497;background:var(--surface);border-radius:1px;box-shadow:var(--frame)}
 .bank-story .bank-game .game-modal.game-feature>header{background:var(--pine);color:var(--paper);border-bottom:3px solid #d5aa64}
 .bank-story .game-modal.game-feature>header :is(h2,small,strong){color:var(--paper)}
 .bank-story .bank-game .task-window:has(.mission-brief){height:fit-content;width:min(740px,94vw);max-height:94dvh;overflow:auto}
-.bank-story .task-window .mission-brief{padding:22px 30px 30px;font:16px/1.6 var(--reading);max-width:100%;margin:0}
+.bank-story .task-window .mission-brief{padding:22px 30px 30px;font:16px/1.6 var(--pixel);max-width:100%;margin:0}
 .bank-story .task-window .mission-brief h3{font:22px/1.4 var(--pixel)}
 .bank-story .task-window .mission-brief .mission-submit{font:18px/1.3 var(--pixel)}
 .bank-story .game-task .bank-story-time{font-size:15px}
