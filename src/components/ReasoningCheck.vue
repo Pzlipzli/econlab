@@ -18,7 +18,10 @@ const labLabel=computed(()=>{
  switch(props.prompt.lab?.kind){
   case 'matrix':return t('进入工作台 · 促销收益矩阵','Open promotion payoff matrix')
   case 'cournot':return t('进入工作台 · 数量竞争','Open quantity competition lab')
-  case 'solow':return t('进入工作台 · 投资与折旧','Open investment lab')
+  case 'solow':
+   if(props.prompt.lab.step===2)return t('进入工作台 · 人口增长','Open population lab')
+   if(props.prompt.lab.step===1)return t('进入工作台 · 消费与黄金律','Open Golden Rule lab')
+   return t('进入工作台 · 投资与折旧','Open investment lab')
  }
 })
 function update(key,value){emit('update:response',{...props.response,[key]:value})}

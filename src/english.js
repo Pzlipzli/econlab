@@ -1,3 +1,4 @@
+import {transferEnglish} from './transferQuestions.js'
 // Display-only localization: model identifiers, financial postings and answer keys stay unchanged.
 import {bridgeEnglish} from './predictions/dialogue.js'
 import {reasoningEnglish} from './predictions/storyReasoning.js'
@@ -12,7 +13,20 @@ import storyUi from './locales/interface-stories.en.json' with {type:'json'}
 import modelUi from './locales/interface-models.en.json' with {type:'json'}
 import extraUi from './locales/interface-extra.en.json' with {type:'json'}
 import courseUi from './locales/interface-courses.en.json' with {type:'json'}
-export const englishDictionary={...reasoningEnglish,...existing,...stories,...courses,...models,...ui,...storyUi,...courseUi,...modelUi,...extraUi,...runtime,...marketDayEnglish,...bridgeEnglish}
+const learningCases={
+ '检验双方的最佳反应，再把这个方法用到发券决策。':'Check both best responses, then use the same test for coupon decisions.',
+ '区分暂时的增长和长期的产出水平，比较设备损失与折旧变化。':'Distinguish temporary growth from lasting changes in output. Compare a capital loss with faster depreciation.',
+ '决定早餐备货量，再检查两家是否都不想单独改量。':'Choose orders and check incentives to change either one alone.',
+ 'George 的备货量':'George’s quantity',
+ 'Maya 的备货量':'Maya’s quantity',
+ '两家合计利润':'Combined profit',
+ '固定另一家，逐一比较单独改选的利润。双方都无利可图的格子是纯策略纳什均衡。':'Hold the rival fixed and check each unilateral switch. A cell with no profitable switch for either player is a pure Nash equilibrium.',
+ '同质商品、相同常数边际成本、同时数量竞争。把份数看作可分的批量。固定一家，另一家才有一条最佳反应。':'Simultaneous output choices, identical products and the same constant unit cost. Quantities are divisible batches. Hold one firm fixed to find the other’s best reply.',
+ '固定对手，分别检查两家的最佳反应。互为最佳反应是纳什均衡，但合计利润未必最高。':'Hold the rival fixed. Mutual best replies form a Nash equilibrium, which need not maximize combined profit.',
+ '古诺竞争选产量，发券博弈选策略。发券费用变化后，均衡也可能改变。':'Firms choose quantities in Cournot competition and whether to issue coupons in the second game. Fees can change the equilibrium.',
+ '储蓄、折旧和设备损失，哪些改变增长路径，哪些改变长期产出？':'Which changes affect the transition and which affect long-run output? Compare saving, wear and a capital loss.'
+}
+export const englishDictionary={...learningCases,...reasoningEnglish,...existing,...stories,...courses,...models,...ui,...storyUi,...courseUi,...modelUi,...extraUi,...runtime,...marketDayEnglish,...bridgeEnglish,...transferEnglish}
 const han=/[\u3400-\u9fff]/,slots=/(\{\{[pm]:[^}]+\}\}|\{\d+\})/g
 const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
 const patterns=[],byFirst=new Map(),cache=new Map()

@@ -1,3 +1,4 @@
+import {quantityPlan,couponTable} from './strategyAnalysis.js'
 const c=(key,label,min,max,step,value)=>({key,label,min,max,step,value})
 const tab=(name,kind,controls,formula,assumptions)=>({name,kind,controls,formula,assumptions})
 export const microExperiments={
@@ -17,8 +18,8 @@ export const microExperiments={
  tab('垄断产量与利润','monopoly',[c('a','需求截距（元/次）',100,220,10,160),c('cost','每次边际成本（元）',10,90,5,40),c('q','计划服务量（次）',0,24,1,12)],String.raw`P=\max(0,a-5Q),\quad MR=a-10Q,\quad\pi=(P-c)Q`,'差异化服务的线性需求试算；常数边际成本，无固定成本与容量约束。计划量可以偏离利润最优，图中另外标明最优。'),
  tab('按次与会员','tariff',[c('n','全年巡检次数',0,12,1,4),c('fee','会员年费（元）',0,300,20,120),c('member','会员每次收费（元）',20,100,5,60)],String.raw`C_A=100n,\quad C_B=F+mn`,'相同巡检范围、质量、时点；额外维修和零件不计。收费比较不等于企业利润比较。')],
  'micro-strategy':[
- tab('促销收益矩阵','matrix',[c('promo','每家促销的额外成本（元）',0,160,10,0)],String.raw`BR_i(s_j)=\arg\max_{s_i}\pi_i(s_i,s_j)`,'一次性同时选择、双方知道教学利润表。滑条只增加选择促销一方的成本；点击格子查看结果，最佳反应与纳什均衡自动重算。'),
- tab('数量竞争','cournot',[c('a','市场需求截距',80,180,10,140),c('cost','两家单位成本',10,70,5,20),c('rival','对手计划数量',0,60,2,20)],String.raw`P=\max(0,a-2(q_1+q_2)),\quad BR_1(q_2)=\max(0,(a-c-2q_2)/4)`,'同质商品、相同常数边际成本、同时数量竞争。对手计划与古诺均衡不是同一概念；本模型不是故事差异化早餐的实证估计。')],
+ tab('数量竞争','cournot',[c('a','市场需求截距',80,180,10,140),c('cost','两家单位成本',10,70,5,20),c('own','George 的备货量',0,60,0.5,25),c('rival','Maya 的备货量',0,60,0.5,10)],String.raw`P=\max(0,a-2(q_1+q_2)),\quad BR_1(q_2)=\max(0,(a-c-2q_2)/4)`,'同质商品、相同常数边际成本、同时数量竞争。把份数看作可分的批量。固定一家，另一家才有一条最佳反应。'),
+ tab('促销收益矩阵','matrix',[c('promo','每家促销的额外成本（元）',0,160,10,0)],String.raw`BR_i(s_j)=\arg\max_{s_i}\pi_i(s_i,s_j)`,'一次性同时选择、双方知道教学利润表。滑条只增加选择促销一方的成本；点击格子查看结果，最佳反应与纳什均衡自动重算。')],
  'micro-work':[
  tab('新增工时是否值得','work',[c('wage','额外时薪（元）',10,80,5,40),c('demand','订单贡献倍率',.5,1.5,.1,1),c('available','本人愿意提供的工时上限',0,4,1,3)],String.raw`\Delta\pi_h=MRP_h-w`,'四个小时扣除非劳动投入后的贡献为60、60、60、20，再乘订单倍率。安排同时受企业增量收益和本人自愿时间上限约束。'),
  tab('市场工资与岗位','laborMarket',[c('demand','劳动需求截距（元/小时）',60,140,10,100),c('supply','劳动供给截距（元/小时）',0,40,5,20)],String.raw`w_D=A-2L,\quad w_S=B+2L`,'竞争劳动市场的教学对照；没有买方势力、搜索摩擦和最低工资。不能据此推断现实工资必然等于个人贡献。')],
@@ -49,8 +50,23 @@ export function solveMicro(kind,p){
  case 'policy':{let qe=Math.max(0,(16-p.tax)/.2),pb=20-.1*qe,pFloor=Math.max(pb,p.floor),ps=pFloor-p.tax,qd=Math.max(0,(20-pFloor)/.1),qs=Math.max(0,(ps-4)/.1),q=Math.min(qd,qs),cs=(20-pFloor)*q/2,producer=ps*q-(4*q+.05*q*q),revenue=p.tax*q,welfare=cs+producer+revenue;series=[curve('需求',seq(160,x=>[x,20-.1*x])),curve('供给（卖方净价）',seq(160,x=>[x,4+.1*x])),curve('含税供给',seq(160,x=>[x,4+p.tax+.1*x]))];points=[[q,pFloor,'买方价格'],[q,ps,'卖方净价']];metrics=[met('成交量',q,'箱'),met('买方价格',pFloor,'元/箱'),met('卖方净价',ps,'元/箱'),met('未售意愿量',Math.max(0,qs-qd),'箱'),met('税收',revenue,'元'),met('总剩余',welfare,'元'),met('无谓损失',640-welfare,'元')];note='税负由双方价格变化判断，不能由谁向政府汇款判断。最低价引起的额外供应意愿不是已生产库存。';extra={q,cs,producer,revenue,welfare};break}
  case 'monopoly':{let qstar=(p.a-p.cost)/10,price=q=>Math.max(0,p.a-5*q),profit=(price(p.q)-p.cost)*p.q;series=[curve('需求 P',seq(44,q=>[q,price(q)])),curve('边际收益 MR',seq(44,q=>[q,p.a-10*q])),curve('边际成本 MC',[[0,p.cost],[44,p.cost]])];points=[[p.q,price(p.q),'计划'],[qstar,price(qstar),'利润最优']];metrics=[met('计划价格',price(p.q),'元'),met('计划利润',profit,'元'),met('最优数量',qstar,'次'),met('最优价格',price(qstar),'元')];note='用MR=MC找数量，再到需求曲线读价格；把P=MC用于垄断会选错。';break}
  case 'tariff':{let ca=100*p.n,cb=p.fee+p.member*p.n;series=[curve('按次总价',seq(12,n=>[n,100*n])),curve('会员总价',seq(12,n=>[n,p.fee+p.member*n]))];points=[[p.n,ca,'按次'],[p.n,cb,'会员']];axis=['全年次数','总费用（元）'];metrics=[met('按次费用',ca,'元'),met('会员费用',cb,'元'),met('会员减按次',cb-ca,'元')];note=ca===cb?'总费用相同。':ca<cb?'当前频率下，按次方案总费用较低。':'当前频率下，会员方案总费用较低。';break}
- case 'matrix':{let m=[[[400,400],[250,500-p.promo]],[[500-p.promo,250],[300-p.promo,300-p.promo]]];matrix=m.map((row,i)=>row.map((pay,j)=>({pay,bestA:pay[0]>=m[1-i][j][0],bestB:pay[1]>=m[i][1-j][1],row:i,col:j})));const nash=matrix.flat().filter(x=>x.bestA&&x.bestB);metrics=[met('纯策略均衡数量',nash.length),met('额外促销成本',p.promo,'元')];note='带★的收益是该方最佳反应；双方同时有★的格子是纯策略纳什均衡。成本改变可能产生多个均衡。';break}
- case 'cournot':{let best=q=>Math.max(0,(p.a-p.cost-2*q)/4),br=best(p.rival),eq=(p.a-p.cost)/6;series=[curve('本店最佳反应',seq(60,q=>[q,best(q)])),curve('对手最佳反应（逆向表示）',seq(60,q=>[best(q),q]))];points=[[p.rival,br,'对给定对手的反应'],[eq,eq,'古诺均衡']];axis=['对手数量','本店数量'];metrics=[met('对给定数量的最佳反应',br),met('均衡每家数量',eq),met('均衡价格',p.a-4*eq)];note='对手计划值可以偏离均衡。均衡要求两家同时处于各自最佳反应上。';break}
+ case 'matrix':{
+  matrix=couponTable(p.promo)
+  const nash=matrix.flat().filter(x=>x.bestA&&x.bestB)
+  metrics=[met('纯策略均衡数量',nash.length),met('额外促销成本',p.promo,'元')]
+  note='固定另一家，逐一比较单独改选的利润。双方都无利可图的格子是纯策略纳什均衡。'
+  break
+ }
+ case 'cournot':{
+  const plan=quantityPlan(p),{eq,players,curves}=plan
+  extra={plan}
+  series=[curve('本店最佳反应',curves[0]),curve('对手最佳反应（逆向表示）',curves[1])]
+  points=[[p.rival,players[0].reply,'对给定对手的反应'],[eq,eq,'古诺均衡']]
+  axis=['对手数量','本店数量']
+  metrics=[met('对给定数量的最佳反应',players[0].reply),met('均衡每家数量',eq),met('均衡价格',p.a-4*eq),met('两家合计利润',plan.combined,'元')]
+  note='对手计划值可以偏离均衡。均衡要求两家同时处于各自最佳反应上。'
+  break
+ }
  case 'work':{let values=[60,60,60,20].map(v=>v*p.demand),desired=values.filter(v=>v>p.wage).length,chosen=Math.min(desired,p.available);bars=values.map((v,i)=>['第'+(i+1)+'小时净贡献',v-p.wage]);metrics=[met('企业严格愿购工时',desired,'小时'),met('本人自愿上限',p.available,'小时'),met('本次安排',chosen,'小时'),met('额外工资',chosen*p.wage,'元')];note='边际贡献高于工资才有严格新增激励；相等时无差异，本实验不自动安排。安排还受本人时间约束。';break}
  case 'laborMarket':{let l=(p.demand-p.supply)/4,w=(p.demand+p.supply)/2;series=[curve('劳动需求',seq(40,l=>[l,p.demand-2*l])),curve('劳动供给',seq(40,l=>[l,p.supply+2*l]))];points=[[l,w,'均衡']];metrics=[met('工资',w,'元/小时'),met('总工时',l,'小时')];axis=['市场总工时','时薪（元）'];note='产品需求或生产率提升可使劳动需求右移；工资同时取决于供给条件。';break}
  case 'risk':{let pr=p.prob/100,a=p.aversion/1000,expected=pr*p.loss,ce=a===0?expected:Math.log(1-pr+pr*Math.exp(a*p.loss))/a;bars=[['无故障概率（%）',100-p.prob],['故障概率（%）',p.prob]];metrics=[met('期望维修支出',expected,'元'),met('确定性等价损失',ce,'元'),met('风险溢价',ce-expected,'元'),met('完全保障费',p.premium,'元')];note=`单次支出是0或${p.loss}元；按当前效用假设，${p.premium<ce?'保障更受偏好':p.premium>ce?'自行承担更受偏好':'二者无差异'}。这是偏好条件下的比较，不是通用购买建议。`;extra={expected,ce};break}

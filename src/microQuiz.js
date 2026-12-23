@@ -1,3 +1,4 @@
+import {strategyQuiz} from './transferQuestions.js'
 import {microFeedback} from './microFeedback.js'
 import {microUnits} from './microUnits.js'
 const q=(question,options,answer,why)=>({q:{zh:question,en:question},options:options.map(zh=>({zh,en:zh})),answer,why:{zh:why,en:why}})
@@ -37,13 +38,7 @@ const sets=[
  ['P=160−5Q，MC=40，MR=160−10Q，最优Q与P？',['24，40','16，80','12，40','12，100'],3,'MR=MC得Q=12；代入需求P=100。'],
  ['软件年费加按次使用费，应怎样帮助低频客户比较？',['只显示每次价格','忽略年费','按预计使用次数列完整总价','假设人人使用一样多'],2,'两部收费效果取决于使用频率；透明总价有助比较。']
 ],
-[
- ['最佳反应指什么？',['让双方总收益最大的选择','给定对手选择时自己的最优选择','先行动者必胜','双方协商结果'],1,'最佳反应固定对手选择，只比较自己的收益。'],
- ['某组合中一方单独改变会提高收益，它是纳什均衡吗？',['是','只有总收益高才是','不是','无法定义'],2,'纳什均衡要求任何一方均无有利的单方偏离。'],
- ['双方都不促销各400；单方促销者500对方250；都促销各300，均衡是？',['都不促销','只有第一家促销','只有第二家促销','都促销'],3,'不论对手是否促销，促销分别带来500>400和300>250。'],
- ['沿上表，促销额外成本120仅由促销者承担，给定对手不促销，最佳反应？',['不促销：400>380','促销：500>400','两者相同','利润无法比较'],0,'促销净收益500−120=380；改变成本后须重新判断。'],
- ['两家新增不同服务后，旧收益表还能直接预测结果吗？',['能，策略名字相同即可','不能，应重估需求和成本','能，先宣传者必胜','不能，因为博弈不考虑利润'],1,'产品和成本改变会改变收益结构，模型需更新。']
-],
+strategyQuiz,
 [
  ['新增收入90、耗材30，未扣工资的劳动贡献？',['90','30','60','120'],2,'新增劳动可带来的净产品收益为90−30=60。'],
  ['劳动贡献60、工资40、无其他成本，额外一小时净收益？',['100','60','40','20'],3,'60−40=20。'],
@@ -73,4 +68,4 @@ const sets=[
  ['同服务同时间：100元另收20，与120元全包，怎样比较？',['第一项便宜20','总价相同，呈现不同','第二项便宜20','标题更低必更理性'],1,'完整总价相同；选择差异可能受注意或框架影响，但不足以诊断个体偏误。']
 ]
 ]
-export const microModules=Object.fromEntries(microUnits.map((u,i)=>[u.id,{title:{zh:u.title,en:u.title},story:[],takeaway:{zh:u.bridge+' '+u.limit,en:u.bridge+' '+u.limit},quiz:sets[i].map((row,j)=>({...q(...row),id:u.id+'-q'+j,level:j+1,topic:{zh:u.title,en:u.title},book:'平狄克、鲁宾费尔德《微观经济学》第9版',source:{zh:'第 '+u.chapters+' 章；本模块原创改编题',en:'Chapters '+u.chapters+'; original adapted exercise'},pitfalls:row[1].map((_,k)=>({zh:k===row[2]?'正确。'+row[3]:microFeedback[i][j][k]+' '+row[3]+' 回看本单元工作台，保持题设条件后重新比较。',en:row[3]}))}))}]))
+export const microModules=Object.fromEntries(microUnits.map((u,i)=>[u.id,{title:{zh:u.title,en:u.title},story:[],takeaway:{zh:u.bridge+' '+u.limit,en:u.bridge+' '+u.limit},quiz:sets[i]===strategyQuiz?strategyQuiz:sets[i].map((row,j)=>({...q(...row),id:u.id+'-q'+j,level:j+1,topic:{zh:u.title,en:u.title},book:'平狄克、鲁宾费尔德《微观经济学》第9版',source:{zh:'第 '+u.chapters+' 章；本模块原创改编题',en:'Chapters '+u.chapters+'; original adapted exercise'},pitfalls:row[1].map((_,k)=>({zh:k===row[2]?'正确。'+row[3]:microFeedback[i][j][k]+' '+row[3]+' 回看本单元工作台，保持题设条件后重新比较。',en:row[3]}))}))}]))

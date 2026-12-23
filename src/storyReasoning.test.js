@@ -1,3 +1,6 @@
+import {solowCases,solowPath,townBase,hiringPlan,populationReference} from './solowComparison.js'
+import {strategyQuiz,solowQuiz} from './transferQuestions.js'
+import {modules} from './moduleContent.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {townStories} from './townStories.js'
@@ -66,23 +69,76 @@ test('One prediction with reasoning is required, and rewinding restores the edit
  assert.equal(captureResponse(micro,{...saved,option:1}).initial.option,1)
  assert.equal(rewind.entries.length,0)
 })
-test('Coupon decisions reveal the payoff comparisons in order and match the matrix lab',()=>{
- const [one,both,equilibrium]=chapter('micro-strategy').steps.slice(1,4).map(s=>s.prompt)
- const visible=p=>[p.title,p.context,p.question,...p.opening.map(l=>l.text)].join(' ')
- for(const p of [one,both,equilibrium]){
-  for(const text of [visible(p),translateEnglish(p.context)])assert.doesNotMatch(text,/500|250/)
-  assert.match(p.reveal.map(l=>l.text).join(' '),/250/)
+test('One best response, joint profit and equilibrium are distinct plans',()=>{
+ const [first,joint,eq]=chapter('micro-strategy').steps.slice(0,3).map(s=>solveMicro(s.prompt.lab.kind,s.prompt.lab.params).plan)
+ assert.deepEqual(first.players.map(p=>p.gain),[0,112.5])
+ assert.equal(first.stable,false)
+ assert.equal(joint.combined,joint.peak)
+ assert.equal(joint.combined,1800)
+ assert.ok(joint.players.every(p=>p.reply===22.5&&p.gain===112.5))
+ const changed=solveMicro('cournot',{a:140,cost:20,own:20,rival:15}).plan
+ assert.deepEqual(changed.players.map(p=>p.profit),[1000,750])
+ assert.equal(eq.stable,true)
+ assert.equal(eq.combined,1600)
+ assert.deepEqual(eq.players.map(p=>p.gain),[0,0])
+})
+test('A coupon is a separate simultaneous choice. Fees change best replies, including ties',()=>{
+ const [free,fee]=chapter('micro-strategy').steps.slice(3).map(s=>s.prompt)
+ assert.equal(free.lab.kind,'matrix')
+ assert.equal(fee.lab.params.promo,70)
+ assert.match(free.logic,/囚徒困境/)
+ const result=promo=>solveMicro('matrix',{promo}).matrix
+ const equilibria=promo=>result(promo).flat().filter(c=>c.bestA&&c.bestB).map(c=>[c.row,c.col])
+ assert.deepEqual(result(0)[0][0].gains,[100,100])
+ assert.deepEqual(result(70)[1][0].gains,[-30,-20])
+ assert.deepEqual(equilibria(0),[[1,1]])
+ assert.deepEqual(equilibria(50),[[0,1],[1,0],[1,1]])
+ assert.deepEqual(equilibria(70),[[0,1],[1,0]])
+ assert.deepEqual(equilibria(100),[[0,0],[0,1],[1,0]])
+ assert.deepEqual(equilibria(120),[[0,0]])
+})
+test('A higher saving rate, a one-time shock and faster wear have different paths',()=>{
+ const original=solowPath(townBase),{saving,loss,wear}=solowCases
+ assert.equal(original.output,5)
+ assert.equal(solowPath(loss).rows[0].y,4)
+ assert.equal(solowPath(loss).output,original.output)
+ assert.ok(solowPath(loss).rows[0].net>0)
+ assert.ok(Math.abs(solowPath(wear).output-3)<1e-8)
+ assert.ok(solowPath(wear).rows[0].net<0)
+ const plan=solowPath(saving)
+ assert.equal(plan.rows[0].y,original.rows[0].y)
+ assert.ok(plan.rows[0].c<original.rows[0].c)
+ assert.ok(plan.rows[0].growth>plan.rows[80].growth)
+ assert.ok(plan.rows[80].y>plan.rows[0].y)
+ assert.ok(plan.output>plan.rows[80].y)
+})
+test('Population comparison changes only labor growth, so capital can rise despite dilution',()=>{
+ const original=populationReference(hiringPlan)
+ assert.deepEqual(original,{...hiringPlan,n:0})
+ const [a,b]=growthModel(hiringPlan,1).series
+ assert.ok(Math.abs(b.K/a.K-1.01)<1e-9)
+ assert.equal(b.L/a.L,1.03)
+ assert.ok(b.k<a.k&&b.perWorker<a.perWorker)
+ const start=solowPath(hiringPlan).rows[0]
+ assert.equal(start.nextPerWorker,b.k)
+ assert.ok(start.growth<0&&start.net<0)
+ assert.ok(Math.abs(solowPath({s:50,k0:4,delta:10,n:0}).steadyC-2.5)<1e-8)
+ assert.ok(growthModel(original,1).k>a.k)
+})
+test('Both modules serve the five bilingual transfer questions with a diagnosis for each choice',()=>{
+ for(const [id,quiz] of [['micro-strategy',strategyQuiz],['solow',solowQuiz]]){
+  assert.deepEqual(modules[id].quiz,quiz)
+  assert.equal(new Set(quiz.map(q=>q.id)).size,5)
+  for(const q of quiz){
+   assert.equal(q.options.length,4)
+   assert.equal(q.pitfalls.length,4)
+   assert.deepEqual(q.pitfalls[q.answer],q.why)
+   for(const field of [q.q,...q.options,...q.pitfalls,q.source]){
+    assert.ok(field.zh&&field.en)
+    assert.doesNotMatch(field.en,/[一-鿿]/)
+   }
+  }
  }
- assert.doesNotMatch(visible(one),/100|125/)
- assert.match(one.logic,/100/)
- assert.match(one.reveal.at(-1).text,/125/)
- assert.match(both.logic,/300.*250/)
- assert.match(equilibrium.logic,/纳什均衡/)
- const {kind,params}=equilibrium.lab
- const {matrix}=solveMicro(kind,params)
- assert.deepEqual(matrix.map(row=>row.map(cell=>cell.pay)),[
-  [[80*5,80*5],[50*5,125*4]],[[125*4,50*5],[300,300]]
- ])
 })
 test('Story numbers reproduce the Cournot and Solow workbench results',()=>{
  const {kind,params}=micro.lab

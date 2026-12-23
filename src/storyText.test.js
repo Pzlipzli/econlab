@@ -54,6 +54,6 @@ test('documents and teaching notes stay outside the spoken sequence',()=>{
 test('dialogue revision preserves the original tasks, speakers, timing, choices, evidence and payments',()=>{
  const invariant=Object.fromEntries(Object.entries(townStories).map(([id,story])=>[id,{...story,steps:story.steps.map(({lines,...step})=>({...step,speakers:lines.map(l=>l.speaker)}))}]))
  const digest=createHash('sha256').update(JSON.stringify(invariant)).digest('hex')
- // Baseline before this editorial revision; only spoken text is excluded.
- assert.equal(digest,'62eea61d768dfef674719c065f71d6333579e78965f20c0a5a9b85fcfda23879')
+ // Includes the new strategy goal, bridge and scope. Only spoken text is excluded.
+ assert.equal(digest,'f24d74f827fad51cce1d320def1f3559aa387b98f50cfcc7144c6555e6108edc')
 })
