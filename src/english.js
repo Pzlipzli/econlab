@@ -1,3 +1,4 @@
+import './macroTransfer.js'
 import './dataTransfer.js'
 import './longRunTransfer.js'
 import './microQuiz.js'
@@ -20,6 +21,13 @@ import modelUi from './locales/interface-models.en.json' with {type:'json'}
 import extraUi from './locales/interface-extra.en.json' with {type:'json'}
 import courseUi from './locales/interface-courses.en.json' with {type:'json'}
 const learningCases={
+ '有效劳动人均产出':'Output per effective worker','本镇当前资本':'Current capital here','邻镇当前资本':'Current capital next door','本镇稳态资本':'Steady capital here','邻镇稳态资本':'Steady capital next door',
+ '效率增速':'Efficiency growth','起始人均产出':'Initial output per worker','第 20 年人均产出':'Output per worker in year 20','所选年人均产出':'Output per worker in selected year',
+ '短期物价':'Short-run prices','长期物价':'Long-run prices','趋势增长':'Trend growth','价格意外':'Price surprise','失业缺口':'Unemployment gap','首年失业率':'Year 1 unemployment','首年物价':'Year 1 price level',
+ '达标年物价':'Prices in target year','达标年通胀率':'Inflation in target year','利率 5% 时计划支出变化':'Spending change at fixed income and 5% interest','收入 200 时利率':'Interest rate at income 200',
+ '首期产出':'Period 1 output','首期通胀':'Period 1 inflation','补贴带来的消费增量':'Extra spending from the payment','生效时仍疲弱':'Still weak on arrival','否':'No','是':'Yes',
+ '先核查':'Check first','预测是否过时':'Is the forecast outdated?','仍无法判断':'Still uncertain','最优政策力度':'Optimal policy size','行为是否改变':'Has behavior changed?','旧系数能否沿用':'Do old estimates apply?',
+ '相对预期':'Relative to expectations','符合预期':'As expected','短期产出效应':'Short-run output effect','无意外效应':'No surprise effect','意外宽松':'Unexpected easing','可能上升':'May rise','意外收紧':'Unexpected restraint','可能下降':'May fall',
  '检验双方的最佳反应，再把这个方法用到发券决策。':'Check both best responses, then use the same test for coupon decisions.',
  '区分暂时的增长和长期的产出水平，比较设备损失与折旧变化。':'Distinguish temporary growth from lasting changes in output. Compare a capital loss with faster depreciation.',
  '决定早餐备货量，再检查两家是否都不想单独改量。':'Choose orders and check incentives to change either one alone.',

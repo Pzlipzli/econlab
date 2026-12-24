@@ -1,3 +1,11 @@
+import {islm} from './macro-islm.js'
+import {technology} from './macro-technology.js'
+import {fluctuations} from './macro-fluctuations.js'
+import {inflation} from './macro-inflation.js'
+import {dynamics} from './macro-dynamics.js'
+import {consumption} from './macro-consumption.js'
+import {investment} from './macro-investment.js'
+import {stabilization} from './macro-stabilization.js'
 import {data} from './macro-data.js'
 import {income} from './macro-income.js'
 import {labor} from './macro-labor.js'
@@ -215,10 +223,10 @@ const chapters = {
   'micro-strategy': [micro,...strategy],
   solow: [growth,...pumps],
 }
-export const guidedChapters={...microChapters,data,income,labor}
+export const guidedChapters={...microChapters,data,income,labor,technology,fluctuations,inflation,dynamics,consumption,investment,stabilization}
 // Catalog and breadcrumbs must not give away the prediction.
-export const reasoningGoal=id=>guidedChapters[id]?.goal
-export const reasoningTitle=id=>guidedChapters[id]?.scenes[0].title??chapters[id]?.[0]?.title
+export const reasoningGoal=id=>id==='islm'?islm.goal:guidedChapters[id]?.goal
+export const reasoningTitle=id=>id==='islm'?islm.title:guidedChapters[id]?.scenes[0].title??chapters[id]?.[0]?.title
 
 export function withReasoning(id, story) {
   const chapter=guidedChapters[id], encounters=chapter?.scenes??chapters[id]

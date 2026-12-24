@@ -1,4 +1,6 @@
 <script setup>
+import MacroComparison from './MacroComparison.vue'
+import MacroPlans from './MacroPlans.vue'
 import {ArrowRight} from '../pixelArrows.js'
 import {ref,computed,onBeforeUnmount,nextTick} from 'vue'
 import {useExploration} from '../useExploration.js'
@@ -7,8 +9,8 @@ import WorkbenchFrame from './WorkbenchFrame.vue'
 import ParameterSlider from './ParameterSlider.vue'
 import MathFormula from './MathFormula.vue'
 import {cycleBase,demandSupply,okunModel,supplyModel,phillipsModel,disinflation,cycleNotes} from '../cycleModels.js'
-const props=defineProps({id:String}),emit=defineEmits(['test','story']),inflation=props.id==='inflation'
-const step=ref(0),v=ref({...cycleBase}),horizon=ref('short'),year=ref(0),playing=ref(false),prediction=ref(''),revealed=ref(false),detail=ref(''),dialog=ref(null),mechanism=ref('sticky'),evidence=ref('orders'),judgment=ref(''),judged=ref(false)
+const props=defineProps({id:String,storyPreset:Object}),emit=defineEmits(['test','story']),inflation=props.id==='inflation'
+const step=ref(props.storyPreset?.step??0),v=ref({...cycleBase}),horizon=ref('short'),year=ref(0),playing=ref(false),prediction=ref(''),revealed=ref(false),detail=ref(''),dialog=ref(null),mechanism=ref('sticky'),evidence=ref('orders'),judgment=ref(''),judged=ref(false)
 const names=inflation?['价格与预期','通胀与失业','反通胀路径']:['需求与时间','成本冲击','景气与就业']
 const timeline=computed(()=>inflation&&step.value===2),empirical=computed(()=>!inflation&&step.value===2),m=computed(()=>inflation?(step.value===0?supplyModel(v.value):step.value===1?phillipsModel(v.value):disinflation(v.value)):(empirical.value?okunModel(v.value):demandSupply(v.value,horizon.value==='long')))
 const current=computed(()=>timeline.value?m.value.series[year.value]:m.value),comparison=computed(()=>disinflation({...v.value,credibility:0,firstShock:0})),fmt=n=>n===null?'不适用':Number(n.toFixed(2)).toLocaleString('zh-CN')
@@ -16,10 +18,16 @@ const param=(key,label,min,max,increment=1,symbol=key)=>({key,label,min,max,step
 const controls=computed(()=>inflation?(step.value===0?[param('P','实际物价水平',.8,1.3,.02),param('Pe','预期物价水平',.8,1.3,.02,'Pᵉ'),param('alpha','产出响应系数',20,80,10,'α')]:step.value===1?[param('expected','预期通胀（%）',0,8,.5,'πᵉ'),param('u','失业率（%）',3,8,.5),param('shock','供给冲击（百分点）',-2,3,.5,'v')]:[param('target','目标年通胀（%）',0,4,.5,'π目标'),param('years','下降过程（年）',2,8,1,'T'),param('credibility','预期配合路径的权重（%）',0,100,25,'权重'),param('firstShock','首年供给冲击（百分点）',0,2,.5,'v₁')]):empirical.value?[param('growth','实际产出年增长（%）',-3,7,.5,'gY')]:[param('demand','名义总支出 D=MV',80,120,1,'D'),...(step.value===1?[param('cost','短期成本涨价（%）',0,20,1,'冲击')]:[])] )
 function stop(){playing.value=false}
 function reset(){stop();v.value={...cycleBase};horizon.value='short';year.value=0;prediction.value='';revealed.value=false;judgment.value='';judged.value=false;mechanism.value='sticky';evidence.value='orders'}
-function select(i){step.value=i;reset()}
+function select(i){step.value=i;reset();if(props.storyPreset?.step===i)applyPlan(props.storyPreset.params)}
 function change(key,val){stop();v.value={...v.value,[key]:val};year.value=0;revealed.value=false}
-function preset(kind){reset();if(inflation){if(step.value===0){v.value.P=1.2;v.value.Pe=kind==='main'?1:1.2}else if(step.value===1){if(kind==='main')v.value.shock=2;else v.value.expected=6}else if(kind==='main')v.value.credibility=100;else v.value.firstShock=2}else if(empirical.value)v.value.growth=kind==='main'?1:-1;else if(step.value===0)v.value.demand=kind==='main'?90:110;else{v.value.cost=10;if(kind==='contrast')v.value.demand=110}}
-const presetNames=computed(()=>inflation?(step.value===0?['未预料的涨价','完全预料的涨价']:step.value===1?['成本冲击 +2','预期升至6%']:['预期立即配合','首年成本冲击']):(empirical.value?['增长偏弱1%','产出下降1%']:step.value===0?['支出降至90','支出升至110']:['成本涨价10%','同时稳定产出']))
+const planValues=computed(()=>v.value)
+function applyPlan(p,keepTime=false){
+ const y=year.value,h=horizon.value
+ reset()
+ v.value={...p}
+ if(keepTime){year.value=Math.min(y,p.years+2);horizon.value=h}
+ exploration.compare('s0')
+}
 const timer=setInterval(()=>{if(playing.value){year.value++;if(year.value>=m.value.series.length-1)stop()}},900);onBeforeUnmount(()=>clearInterval(timer))
 async function open(name){stop();detail.value=name;await nextTick();dialog.value?.showModal()}
 function close(){dialog.value?.close();detail.value=''}
@@ -41,10 +49,12 @@ const timePath=(rows,key)=>rows.map((r,i)=>`${i?'L':'M'}${xTime(r.t)} ${yt(r[key
 const cards={orders:{title:'订单走弱',body:'新订单减少，但部分订单只是延后；目前没有全镇实际产出和就业的完整数据。',answer:'预警信号，需结合更多证据',why:'领先指标能提供线索，但取消、恢复和测量噪声都会影响预测。'},investment:{title:'投资比消费波动大',body:'这份虚构周期记录中，投资在衰退时下降更多，消费变化较小。',answer:'描述共同波动，尚未识别唯一原因',why:'分项波动帮助描述周期；不能据此排除需求、融资、预期和供给等其他解释。'}}
 const card=computed(()=>cards[evidence.value])
 const exploration=useExploration({key:()=>props.id+':'+step.value,title:()=>names[step.value],controls:()=>controls.value,read:()=>({...v.value,__year:year.value,__horizon:horizon.value}),initial:()=>({...cycleBase,__year:0,__horizon:'short'}),apply:p=>{stop();const {__year,__horizon,...params}=p;v.value=params;year.value=Math.min(__year,params.years+2);horizon.value=__horizon;revealed.value=false},solve:p=>cycleExploration(inflation,step.value,p),context:()=>timeline.value?'第 '+year.value+' 年 · 条件预测':(!inflation&&step.value<2?(horizon.value==='long'?'长期条件':'短期条件'):'独立试算')})
+if(props.storyPreset)applyPlan(props.storyPreset.params)
 </script>
 <template><WorkbenchFrame speaker="Emily Davis" :dialogue="dialogue" class="cycle-lab">
 <template #steps><div class="lab-steps"><nav aria-label="章内实验"><button v-for="(name,i) in names" :key="name" :aria-current="step===i?'step':undefined" @click="select(i)">{{i+1}} · {{name}}</button></nav></div></template>
 <template #chart><section class="lab-main-chart cycle-chart"><header><strong>{{names[step]}}</strong><small>{{timeline?'条件路径 · 一步一年':empirical?'经验关系 · 教学系数':inflation&&step===1?'通胀与失业均为百分比':'物价与实际产出指数'}}</small></header>
+<MacroComparison :id="id" :step="step" :controls="controls" :values="planValues" :period="year" :story="storyPreset" @opening="stop" @apply="applyPlan($event,true)"/>
 <div class="cycle-stats"><template v-if="!inflation&&!empirical"><div><small>实际产出 Y</small><strong>{{fmt(m.Y)}}</strong></div><div><small>物价水平 P</small><strong>{{fmt(m.P)}}</strong></div><div><small>产出缺口</small><strong>{{fmt(m.gap)}}</strong></div></template><template v-else-if="empirical"><div><small>实际增长</small><strong>{{fmt(m.growth)}}%</strong></div><div><small>失业率变化</small><strong>{{fmt(m.change)}} 个百分点</strong></div><div><small>新的失业率</small><strong>{{fmt(m.u)}}%</strong></div></template><template v-else-if="step===0"><div><small>供给关系中的产出</small><strong>{{fmt(m.Y)}}</strong></div><div><small>价格意外 P−Pᵉ</small><strong>{{fmt(m.P-m.Pe)}}</strong></div><div><small>自然产出</small><strong>100</strong></div></template><template v-else-if="step===1"><div><small>实际通胀</small><strong>{{fmt(m.inflation)}}%</strong></div><div><small>失业率</small><strong>{{fmt(m.u)}}%</strong></div><div><small>自然失业率</small><strong>5%</strong></div></template><template v-else><div><small>第 {{year}} 年 · 通胀</small><strong>{{fmt(current.inflation)}}%</strong></div><div><small>所需失业率</small><strong>{{fmt(current.u)}}%</strong></div><div><small>物价指数</small><strong>{{fmt(current.P)}}</strong></div></template></div>
 <div v-if="!inflation&&!empirical" class="cycle-switch"><button :aria-pressed="horizon==='short'" @click="horizon='short'">短期 · 本轮价格固定</button><button :aria-pressed="horizon==='long'" @click="horizon='long'">长期 · 价格可调整</button></div>
 <div v-if="!empirical" class="cycle-plot"><svg viewBox="0 0 620 310" role="img" :aria-label="timeline?'通胀、失业的条件调整路径':inflation&&step===1?'菲利普斯曲线与共同基准':inflation?'总供给与价格预期':'AD–AS短期与长期比较'"><defs><clipPath :id="'cycle-clip-'+id"><rect x="55" y="40" width="500" height="215"/></clipPath></defs><path d="M55 40V255H555" fill="none" stroke="#9bac96"/><g :clip-path="`url(#cycle-clip-${id})`">
@@ -61,7 +71,7 @@ const exploration=useExploration({key:()=>props.id+':'+step.value,title:()=>name
 <template v-if="timeline"><div class="cycle-play"><button :disabled="year===m.series.length-1" @click="playing=!playing">{{playing?'暂停':'播放年份'}}</button><button :disabled="year===m.series.length-1" @click="stop();year++">下一年</button><button @click="stop();year=0">回到第0年</button><label>年份<input aria-label="年份" type="range" min="0" :max="m.series.length-1" :value="year" @input="stop();year=+$event.target.value"/></label></div><p class="cycle-note">当前累计产出损失 {{fmt(current.loss)}}；完整方案 {{fmt(m.loss)}}（一年正常产出的%）。牺牲率 {{fmt(m.ratio)}}。时间轴显示条件测算；两线共用纵轴，轴域随方案共同调整。</p></template>
 <template v-if="empirical"><div class="cycle-okun"><div><small>示例正常增长</small><strong>3%</strong></div><span>− 实际增长 {{fmt(m.growth)}}%</span><span>÷ 系数2</span><strong>Δu = {{fmt(m.change)}} 个百分点</strong></div><section class="cycle-evidence"><nav><button :aria-pressed="evidence==='orders'" @click="evidence='orders';judgment='';judged=false">订单信号</button><button :aria-pressed="evidence==='investment'" @click="evidence='investment';judgment='';judged=false">周期分项</button></nav><p>{{card.body}}</p><label for="cycle-judgment">这份资料支持什么？</label><select id="cycle-judgment" v-model="judgment" @change="judged=false"><option value="" disabled>选择判断</option><option>预警信号，需结合更多证据</option><option>描述共同波动，尚未识别唯一原因</option><option>已经保证下一年一定衰退</option></select><button :disabled="!judgment" @click="judged=true">核对证据判断</button><p v-if="judged" role="status">{{judgment===card.answer?'判断正确。':'需要修正。'}}{{card.why}}</p></section></template>
 <MathFormula :tex="formula"/></section></template>
-<template #parameters><section class="lab-parameters"><header><strong>改变条件</strong><button @click="reset">重置</button></header><div class="lab-slider-grid"><ParameterSlider v-for="p in controls" :key="p.key" :param="p" :label="p.label" :value="v[p.key]" @change="change(p.key,$event)"/></div><div class="lab-presets"><button @click="reset">共同基准</button><button @click="preset('main')">{{presetNames[0]}}</button><button @click="preset('contrast')">{{presetNames[1]}}</button></div></section></template>
+<template #parameters><section class="lab-parameters"><header><strong>改变条件</strong><button @click="reset">重置</button></header><div class="lab-slider-grid"><ParameterSlider v-for="p in controls" :key="p.key" :param="p" :label="p.label" :value="v[p.key]" @change="change(p.key,$event)"/></div><MacroPlans :id="id" :step="step" :values="planValues" @apply="applyPlan"/></section></template>
 <template #chat><section class="lab-chat"><label for="cycle-prediction">先预测，再核对</label><p class="cycle-question">{{question}}</p><div><textarea id="cycle-prediction" v-model="prediction" placeholder="写下你的预测和成立条件（当前实验内保留）"/><button @click="revealed=!revealed">{{revealed?'收起解析':'核对机制'}}</button></div></section></template>
 <template #explanation><section class="lab-explanation"><header><h2>哪些条件决定结果？</h2></header><div class="lab-explanation-text"><p>{{revealed?explanation:'先选择预设或改变一个参数，比较结果与共同基准，再点击“核对机制”。切换实验会回到共同基准；返回故事保留本次任务。'}}</p></div><div class="lab-derivation"><MathFormula :tex="inflation?(timeline?String.raw`P_t=P_{t-1}(1+\pi_t/100)`:step===1?String.raw`u_n=5\%,\quad\beta=1`:String.raw`P=P^e\Rightarrow Y=100`):(empirical?String.raw`\Delta u=(3-g_Y)/2`:String.raw`Y_{SR}=D/P,\quad P_{LR}=D/100`)"/><p class="lab-scope">{{timeline?'初始通胀6%，自然失业率5%，β=1；政策目标路径不是已识别的工具效果。':inflation?'价格水平与通胀率分开使用。系数和自然率均为教学设定。':empirical?'示例系数来自教材的历史经验表达，不是普遍不变的定律。':'自然产出固定100，名义支出与实际资源分别计量。'}}</p></div></section></template>
 <template #resources><div class="lab-resources"><button @click="stop();emit('story')">返回故事</button><button @click="open('模型设定')">原始设定</button><button @click="open('教材与边界')">教材与边界</button><button @click="open('机制推导')">机制推导</button></div></template>

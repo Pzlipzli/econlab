@@ -5,14 +5,15 @@ import {t,displayText} from '../i18n.js'
 const props=defineProps({config:Object,values:Object,story:Object,design:Object,solve:Function,period:Number})
 const emit=defineEmits(['apply','opening'])
 const dialog=ref(null)
-const active=p=>Object.keys(p).every(k=>Math.abs(p[k]-props.values[k])<1e-8)
+const same=(x,y)=>x===y||(typeof x==='number'&&Math.abs(x-y)<1e-8)
+const active=p=>Object.keys(p).every(k=>same(p[k],props.values[k]))
 const rows=computed(()=>{
  const presets=props.design.plans
  const plans=presets.some(p=>active(p.params))?presets:
   [...presets,{label:t('我的调整','My settings'),params:props.values}]
  return plans.map(plan=>({...plan,metrics:props.solve(plan.params).metrics}))
 })
-const format=n=>typeof n==='string'?n:n==null?t('无唯一值','No unique value'):Number(n.toFixed(2)).toLocaleString('en-US')
+const format=n=>typeof n==='string'?displayText(n):n==null?t('无唯一值','No unique value'):Number(n.toFixed(2)).toLocaleString('en-US')
 function use(p){emit('apply',{...p});dialog.value.close()}
 </script>
 <template>
@@ -29,6 +30,7 @@ function use(p){emit('apply',{...p});dialog.value.close()}
     <b>{{displayText(story.review.title)}}</b> · {{displayText(story.review.logic)}}
    </p>
    <p>{{t('每列从同一起点出发。下划线表示改动的条件。选列名，在主图中继续调整。','Each column starts from the same settings. Underlined inputs changed. Select a column to try it on the graph.')}}</p>
+   <p v-if="config.note">{{config.note}}</p>
    <p v-if="period!=null">{{t('按同一月份比较','Compared at month')}} {{period}} · {{t('流量按该月初人数计算','Flows use the opening stocks')}}</p>
    <div class="case-scroll" tabindex="0">
     <table>
@@ -38,7 +40,7 @@ function use(p){emit('apply',{...p});dialog.value.close()}
       </th></tr></thead>
      <tbody><tr v-for="c in config.controls" :key="c.key">
       <th scope="row">{{displayText(c.label)}}</th>
-      <td v-for="r in rows" :key="r.label" :class="{modified:Math.abs(r.params[c.key]-c.value)>1e-8}">{{format(r.params[c.key])}}</td>
+      <td v-for="r in rows" :key="r.label" :class="{modified:!same(r.params[c.key],c.value)}">{{c.format?c.format(r.params[c.key]):format(r.params[c.key])}}</td>
      </tr></tbody>
      <tbody class="case-outcomes">
       <tr v-for="(metric,i) in rows[0].metrics" :key="metric.label">

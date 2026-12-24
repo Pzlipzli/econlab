@@ -193,3 +193,18 @@ html:has(.fixed-workbench),body:has(.fixed-workbench){height:100%;overflow:hidde
 .app-frame:has(.learning-module) .app-top{height:32px;min-height:32px;padding:3px 14px}
 .app-frame:has(.learning-module) .location-bar{height:29px;min-height:29px;padding-top:0;padding-bottom:0}
 .learning-module.full-town-story{scrollbar-gutter:auto}
+
+/* Leave space for the plotted paths even when English labels wrap. */
+.learning-module.compact-islm-lab .fixed-workbench .workbench-chart-region>:is(.growth-chart,.cycle-chart):has(.case-line){gap:4px}
+.learning-module .fixed-workbench :is(.growth-chart,.cycle-chart):has(.case-line) :is(.growth-stats,.cycle-stats){margin:0;padding:0;align-items:center}
+.learning-module .fixed-workbench :is(.growth-chart,.cycle-chart):has(.case-line) :is(.growth-stats,.cycle-stats)>div{flex-direction:row;align-items:baseline;gap:8px}
+.learning-module .fixed-workbench :is(.growth-chart,.cycle-chart):has(.case-line) :is(.growth-note,.cycle-note,.growth-legend,.cycle-legend){line-height:1.35;font-size:13px;margin:0}
+.learning-module .fixed-workbench :is(.growth-chart,.cycle-chart):has(.case-line) :is(.growth-allocation,.growth-controls,.cycle-controls){margin:0}
+.learning-module .fixed-workbench :is(.growth-chart,.cycle-chart):has(.case-line)>.math-formula{display:none}
+.learning-module .fixed-workbench :is(.growth-chart,.cycle-chart):has(.case-line) svg text{font-size:18px}
+
+.fixed-workbench .advanced-evidence>.evidence-topic{grid-column:1/-1}
+.fixed-workbench .policy-case-copy{grid-column:1/-1;grid-row:2;padding:8px 12px;border-left:3px solid #a37b40;background:#f7efd8;font-size:15px;line-height:1.6;max-height:100%;overflow:auto}
+.fixed-workbench .policy-case-copy p{margin:0}
+.learning-module .fixed-workbench .advanced-chart:has(.case-line) .advanced-metrics{grid-template-columns:repeat(3,minmax(0,1fr));padding:2px 0 8px}
+.learning-module .fixed-workbench .advanced-chart:has(.case-line) .advanced-metrics>div{flex-direction:row;align-items:baseline;gap:10px}

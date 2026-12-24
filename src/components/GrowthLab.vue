@@ -1,4 +1,6 @@
 <script setup>
+import MacroComparison from './MacroComparison.vue'
+import MacroPlans from './MacroPlans.vue'
 import {ArrowRight} from '../pixelArrows.js'
 import {ref,computed,onBeforeUnmount,nextTick} from 'vue'
 import SolowComparison from './SolowComparison.vue'
@@ -11,9 +13,9 @@ import ParameterSlider from './ParameterSlider.vue'
 import MathFormula from './MathFormula.vue'
 import {growthBase,growthModel,researchModel,growthAccounting,growthNotes} from '../growthModels.js'
 const props=defineProps({id:String,storyPreset:Object}),emit=defineEmits(['test','story']),tech=props.id==='technology'
-const step=ref(tech?0:props.storyPreset?.step??0),year=ref(0),playing=ref(false),prediction=ref(''),revealed=ref(false),detail=ref(''),dialog=ref(null),referenceSaving=ref(tech?20:step.value===0?30:20),neighborSaving=ref(null),claim=ref(''),claimResult=ref(false)
+const step=ref(props.storyPreset?.step??0),year=ref(0),playing=ref(false),prediction=ref(''),revealed=ref(false),detail=ref(''),dialog=ref(null),referenceSaving=ref(tech?20:step.value===0?30:20),neighborSaving=ref(null),claim=ref(''),claimResult=ref(false)
 const initial=()=>({...growthBase,...tech?{s:30,g:2,k0:6.25}:step.value===0?townBase:step.value===2?hiringPlan:{s:50}})
-const startup=()=>!tech&&step.value===(props.storyPreset?.step??0)?(props.storyPreset?.params??solowCases.saving):{}
+const startup=()=>tech?{}:step.value===(props.storyPreset?.step??0)?(props.storyPreset?.params??solowCases.saving):{}
 const v=ref({...initial(),...startup()}),names=tech?['技术与口径','两镇对照','研发权衡','增长证据']:['投资与折旧','黄金律与消费','人口增长']
 const research=computed(()=>tech&&step.value===2),evidence=computed(()=>tech&&step.value===3),m=computed(()=>research.value?researchModel(v.value,year.value):growthModel(v.value,year.value)),acct=computed(()=>growthAccounting(v.value)),fmt=x=>x===null?'无有限稳态':Number(x.toFixed(2)).toLocaleString('zh-CN')
 const hiring=computed(()=>!tech&&step.value===2)
@@ -31,9 +33,18 @@ function stop(){playing.value=false}
 function reset(){stop();v.value={...initial(),...startup()};year.value=0;neighborSaving.value=null;referenceSaving.value=!tech&&step.value===0?30:20;revealed.value=false;prediction.value='';claim.value='';claimResult.value=false}
 function sample(which){reset();v.value={...initial(),...solowCases[which]}}
 function jumpYear(n){stop();year.value=n}
-function select(i){step.value=i;reset()}
+function select(i){step.value=i;reset();if(tech&&props.storyPreset?.step===i)applyPlan(props.storyPreset.params)}
+const planValues=computed(()=>step.value===1?{...v.value,__neighbor:neighborSaving.value??-1}:v.value)
+function applyPlan(p,keepYear=false){
+ const {__neighbor,...params}=p,selected=year.value
+ reset()
+ v.value=params
+ neighborSaving.value=__neighbor>0?__neighbor:null
+ if(keepYear)year.value=selected
+ exploration.compare('s0')
+}
 function change(key,val){stop();year.value=0;v.value={...v.value,[key]:val};revealed.value=false}
-function preset(kind){reset();if(tech){if(evidence.value){v.value={...v.value,...kind==='main'?{gy:6,gk:5,gl:2}:{gy:0,gk:4,gl:1}};return}if(step.value===1){if(kind==='contrast')neighborSaving.value=20;else v.value.k0=9;return}if(research.value){v.value.u=kind==='main'?20:0;return}v.value.g=kind==='main'?4:0}else{if(step.value===1){v.value={...v.value,s:50,k0:kind==='main'?4:64};referenceSaving.value=kind==='main'?20:80}else if(step.value===2){v.value.n=kind==='main'?2:5}else v.value.s=kind==='main'?30:0}}
+function preset(kind){reset();if(step.value===1){v.value={...v.value,s:50,k0:kind==='main'?4:64};referenceSaving.value=kind==='main'?20:80}else if(step.value===2){v.value.n=kind==='main'?2:5}else v.value.s=kind==='main'?30:0}
 const presetNames=computed(()=>tech?(evidence.value?['换一组数据','负残差']:step.value===1?['不同起点','邻镇储蓄20%']:research.value?['研发劳动20%','不投入研发']:['效率年增4%','没有技术进步']):(step.value===1?['资本不足 → 黄金律','过度积累 → 黄金律']:step.value===2?['人口年增2%','人口年增5%']:['储蓄提高到30%','停止投资']))
 const timer=setInterval(()=>{if(playing.value){year.value=Math.min(80,year.value+1);if(year.value===80)stop()}},650)
 onBeforeUnmount(()=>clearInterval(timer))
@@ -49,12 +60,14 @@ const explanation=computed(()=>{const z=m.value;if(evidence.value)return `资本
 const claims=[{id:'association',title:'相关性记录',body:'得到补贴的企业平均增长更快；补贴由评审优先给技术基础较好的企业。',answer:'证据不足以识别因果',why:'企业不是随机入选，已有技术基础会同时影响补贴和增长。'}, {id:'residual',title:'增长核算记录',body:'总产出增长减去资本与劳动的加权贡献，得到正的TFP残差。',answer:'证据不足以识别因果',why:'这是核算分解，不会自动排除测量误差、利用率或遗漏投入。'}, {id:'trial',title:'试验设计记录',body:'先随机分配研发支持，再比较可比组的变化，并追踪外溢、退出与实施情况。',answer:'提供更可信的因果识别设计',why:'随机分配增强可比性；仍须核查执行、外溢和样本范围，不能保证所有地区复制效果。'}]
 const evidenceCard=ref(0),card=computed(()=>claims[evidenceCard.value])
 const exploration=useExploration({key:()=>props.id+':'+step.value,title:()=>names[step.value],controls:()=>controls.value,read:()=>({...v.value,__year:year.value,__reference:hiring.value?v.value.s:referenceSaving.value,__neighbor:neighborSaving.value??-1}),initial:()=>({...initial(),__year:0,__reference:hiring.value?hiringPlan.s:!tech&&step.value===0?30:20,__neighbor:-1}),apply:p=>{stop();const {__year,__reference,__neighbor,...params}=p;v.value=params;year.value=__year;referenceSaving.value=__reference;neighborSaving.value=__neighbor===-1?null:__neighbor;revealed.value=false},solve:p=>growthExploration(tech,step.value,p),context:()=>evidence.value?'增长核算':'第 '+year.value+' 年 · 条件预测'})
+if(tech&&props.storyPreset)applyPlan(props.storyPreset.params)
 </script>
 <template><WorkbenchFrame :speaker="speaker" :dialogue="dialogue" class="growth-lab">
 <template #steps><div class="lab-steps"><nav aria-label="章内实验"><button v-for="(name,i) in names" :key="name" :aria-current="step===i?'step':undefined" @click="select(i)">{{i+1}} · {{name}}</button></nav></div></template>
 <template #chart>
 <SolowComparison v-if="!tech" :key="step" :step="step" :reference="step===0?townBase:reference" :params="v" :year="year" :playing="playing" @year="jumpYear" @play="playing=!playing"/>
 <section v-else class="lab-main-chart growth-chart"><header><strong>{{names[step]}}</strong><small>{{evidence?'年增长贡献 · 百分点':'实际资源指数 · 一步一年'}}</small></header>
+<MacroComparison :id="id" :step="step" :values="planValues" :controls="controls" :period="year" :story="storyPreset" @opening="stop" @apply="applyPlan($event,true)"/>
 <template v-if="!evidence"><div class="growth-stats"><div><small>第 {{year}} 年 · {{yLabel}}</small><strong>{{fmt(now[metric])}}</strong></div><div><small>{{research?'知识年增长率':tech?'每位劳动者消费':'人均资本'}}</small><strong>{{research?fmt(m.g*100)+'%':fmt(tech?m.c:m.k)}}</strong></div><div><small>{{research?'生产劳动比例':tech?'效率 E':'稳态人均资本'}}</small><strong>{{research?(100-v.u)+'%':tech?fmt(m.E):fmt(m.steady)}}</strong></div></div>
 <div class="growth-plot"><svg viewBox="0 0 620 305" role="img" :aria-label="yLabel+'的80年路径对照'"><path d="M55 35V255H555" fill="none" stroke="#9cae9a"/><path :d="path(baseSeries)" class="growth-base"/><path :d="path(series)" class="growth-line"/><circle :cx="x(year)" :cy="y(now[metric])" r="7" fill="#b28649"/><circle :cx="x(year)" :cy="y(then[metric])" r="5" fill="#a2aa9e"/><text x="55" y="22">{{yLabel}}</text><text x="530" y="298">年 →</text><text v-for="t in [0,20,40,60,80]" :key="t" :x="x(t)" y="277" text-anchor="middle">{{t}}</text><text v-for="a in [0,yMax/2,yMax]" :key="a" x="47" :y="y(a)+5" text-anchor="end">{{fmt(a)}}</text></svg></div>
 <p class="growth-legend">━━ 当前方案　┄┄ {{comparison}}</p><p class="growth-note">圆点为当前年份；两方案同轴，参数变化时纵轴共同缩放。曲线是条件预测，不是观测数据。</p>
@@ -63,7 +76,7 @@ const exploration=useExploration({key:()=>props.id+':'+step.value,title:()=>name
 </template>
 <template v-else><div class="growth-stats"><div><small>资本贡献</small><strong>{{fmt(acct.capital)}}</strong></div><div><small>劳动贡献</small><strong>{{fmt(acct.labor)}}</strong></div><div><small>TFP残差</small><strong>{{fmt(acct.residual)}}</strong></div></div><section class="growth-evidence"><h3>这份证据能说明什么？</h3><nav><button v-for="(c,i) in claims" :key="c.id" :aria-pressed="evidenceCard===i" @click="evidenceCard=i;claim='';claimResult=false">{{c.title}}</button></nav><p>{{card.body}}</p><label for="evidence-claim">判断证据强度</label><select id="evidence-claim" v-model="claim" @change="claimResult=false"><option value="" disabled>选择结论</option><option>证据不足以识别因果</option><option>提供更可信的因果识别设计</option><option>已经证明任何地方都能复制效果</option></select><button :disabled="!claim" @click="claimResult=true">核对证据判断</button><p v-if="claimResult" role="status">{{claim===card.answer?'判断正确。':'需要修正。'}}{{card.why}}</p></section><p class="growth-note">前三个增长数字可在下方修改。证据卡为教学情境，不是现实研究报告。</p></template>
 <MathFormula :tex="formula"/></section></template>
-<template #parameters><section class="lab-parameters"><header><strong>改变条件</strong><button @click="reset">重置</button></header><div class="lab-slider-grid"><ParameterSlider v-for="p in controls" :key="p.key" :param="p" :label="p.label" :value="v[p.key]" @change="change(p.key,$event)"/></div><div v-if="!tech&&step===0" class="lab-presets">
+<template #parameters><section class="lab-parameters"><header><strong>改变条件</strong><button @click="reset">重置</button></header><div class="lab-slider-grid"><ParameterSlider v-for="p in controls" :key="p.key" :param="p" :label="p.label" :value="v[p.key]" @change="change(p.key,$event)"/></div><MacroPlans v-if="tech" :id="id" :step="step" :values="planValues" @apply="applyPlan"/><div v-else-if="step===0" class="lab-presets">
 <button @click="sample('base')">{{t('原方案','Original')}}</button>
 <button @click="sample('saving')">{{t('储蓄率升至 50%','Save 50%')}}</button>
 <button @click="sample('loss')">{{t('一次损失设备','One-time loss')}}</button>

@@ -3,8 +3,10 @@ import {ArrowRight,ChevronRight} from '../pixelArrows.js'
 import {ref,computed,watch,onMounted,onBeforeUnmount,nextTick} from 'vue'
 import {BookOpen,ChartNoAxesCombined,Smartphone,History,Play,Pause,Maximize,X,Check,Map,GraduationCap} from 'lucide-vue-next'
 import {t,language,displayText} from '../i18n.js'
-import PredictionDialog from './PredictionDialog.vue'
-import {bank,decision} from '../predictions/index.js'
+import ReasoningCheck from './ReasoningCheck.vue'
+import {islm as bankLesson} from '../predictions/macro-islm.js'
+import {blankResponse,captureResponse} from '../predictions/storyReasoning.js'
+import {translateEnglish} from '../english.js'
 import StoryTasks from './StoryTasks.vue'
 import StoryText from './StoryText.vue'
 import StoryHistory from './StoryHistory.vue'
@@ -65,16 +67,37 @@ function continueWork(){
  if(nextLine&&nextLine.scene!==current.value.scene){travelRequest.value={scene:nextLine.scene,index:index.value+1};travelError.value='';open('town')}else advanceStory()
 }
 function goToWork(scene){if(!travelRequest.value)return;if(scene!==travelRequest.value.scene){travelError.value='当前工作需要先去'+({bank:'Maple 银行',bakery:'Maple 面包店',workshop:'Noah 维修店'})[travelRequest.value.scene]+'。在地图上选择该地点再出发。';return}advanceStory()}
-const jobExperiment=computed(()=>jobAccepted.value&&bank[chapter.value]?.[jobState.value.due?.id])
-function finishBankForecast(guess){
- const due=jobState.value.due
- if(!jobExperiment.value||!due||panel.value!=='tasks')return
- const answer=decision(jobExperiment.value,guess)
+const jobExperiment=computed(()=>jobAccepted.value&&bankLesson.scenes[chapter.value+'.'+jobState.value.due?.id])
+const response=ref(blankResponse())
+watch([chapter,index],()=>{response.value=blankResponse()},{flush:'sync'})
+const taskAction=computed(()=>jobExperiment.value
+ ? response.value.initial?t('对照答案','Compare answers'):t('作出判断','Make a prediction')
+ : t('办理当前任务','Handle current task'))
+function submitBank(){
+ const prompt=jobExperiment.value
+ if(!prompt||panel.value!=='tasks')return
+ const nextResponse=captureResponse(prompt,response.value)
+ if(!nextResponse)return
+ const {option,reason}=nextResponse.initial
+ historyEntries.value=appendStoryEntry(historyEntries.value,historyEntry('choice',prompt.question,{
+  target:'tasks',answer:prompt.options[option],studentReason:reason
+ }))
+ response.value=nextResponse
+ playing.value=false
+ close()
+ resetDialogue()
+ typingStartedAt.value=clock.value
+}
+function finishBankForecast(openLab){
+ const due=jobState.value.due,prompt=jobExperiment.value,initial=response.value.initial
+ if(!prompt||!due||!initial||panel.value!=='tasks')return
+ const selected=prompt.options[initial.option]
+ const answer={answer:selected,answerEn:translateEnglish(selected),studentReason:initial.reason}
  try{replayLedger(reachedEvents(chapter.value,index.value+1),ledgerChapter.value)}
  catch(e){settlementError.value=e.message;return}
- historyEntries.value=appendStoryEntry(historyEntries.value,historyEntry('choice',answer.text,{...answer,target:'tasks',feedback:answer.feedback||due.outcome}))
  jobRecords.value={...jobRecords.value,[chapter.value]:{...completedJobs.value,[due.id]:{prediction:answer}}}
  workReceipt.value=due.outcome;settlementError.value='';close();continueWork()
+ if(openLab)emit('complete',{...prompt.lab,review:{title:prompt.title,logic:prompt.logic}})
 }
 function completeJob(payload){
  const due=jobState.value.due;if(!jobAccepted.value||!due||due.id!==payload.id||!validateTask(due,payload.values,payload.read).ok)return;
@@ -87,7 +110,7 @@ const sceneAssets=computed(()=>bankSceneAssets(current.value.scene))
 const {sceneLoading,sceneLoaded,sceneTotal,sceneError,sceneRevision,retryScene}=useSceneLoading(sceneAssets,()=>chapter.value==='intro'?1:2)
 let tick,sceneTimer,bondTimer,panelTimer,start=Date.now(),completedAt=null
 const revealDialogue=ref(false),typingStartedAt=ref(0)
-const dialogueText=computed(()=>displayText((()=>{if(jobState.value.due?.id==='cash'&&chapter.value==='intro')return t('开柜前，先对一下上个月的账。工资 3,000 元，交税 300 元，日常开销 2,000 元。剩下的钱里，我拿了 600 元买债券。','Before opening, I’ll check last month’s pay. I earned $3,000, paid $300 in tax and spent $2,000. I put $600 of the rest in bonds.');if(jobState.value.due?.id==='report'&&chapter.value==='data')return '编辑在等最终稿。我得把产出、生活成本和就业分开核实，注明这些数字究竟覆盖谁，再签发今晚的简报。';return language.value==='zh'?current.value.zh:current.value.en})()))
+const dialogueText=computed(()=>displayText((()=>{if(jobExperiment.value)return (response.value.initial?jobExperiment.value.reveal:jobExperiment.value.opening)[0].text;if(jobState.value.due?.id==='report'&&chapter.value==='data')return '编辑在等最终稿。我得把产出、生活成本和就业分开核实，注明这些数字究竟覆盖谁，再签发今晚的简报。';return language.value==='zh'?current.value.zh:current.value.en})()))
 const dialogue=computed(()=>dialogueFrame(dialogueText.value,clock.value,{arriving:!!entry.value.length,transitioning:transition.value,reveal:revealDialogue.value,startedAt:typingStartedAt.value}))
 function resetDialogue(){const speech=root.value?.querySelector('.typed-dialogue');if(speech)speech.scrollTop=0;revealDialogue.value=false;typingStartedAt.value=0;completedAt=null}
 watch(playing,value=>{if(value)completedAt=null})
@@ -152,7 +175,7 @@ function backdrop(e){if(e.target===modal.value){const r=modal.value.getBoundingC
 function key(e){if(!props.active||sceneLoading.value||historyVisible.value)return;if(panel.value==='tasks'||travelRequest.value)return;if(/INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName))return;if(e.code==='Space'||e.code==='ArrowRight'){e.preventDefault();next()}}
 async function fullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else await root.value.closest('.learning-module').requestFullscreen()}catch{}}
 watch([chapter,index],([c,i],[oldC,oldI])=>{if(restoringHistory)return;const previous=gameChapters[oldC]?.[oldI];const changed=previous?.scene!==current.value.scene;previousScene.value=previous?.scene||current.value.scene;const prevCast=sceneCast(oldC,oldI);entry.value=cast.value.filter(n=>(n!=={bank:'Alice',bakery:'Maya',workshop:'Noah'}[current.value.scene]||(changed&&prevCast.includes(n)))&&(changed||!prevCast.includes(n)));if(changed||entry.value.length||current.value.payment||c!==oldC)close();clearTimeout(sceneTimer);transition.value=changed;start=Date.now()+(changed?TRAVEL_MS:0);clock.value=0;resetDialogue();walk.value=entry.value.length?0:1;schedulePanel()})
-watch(()=>props.active,active=>{if(!active)pauseStory()})
+watch(()=>props.active,active=>{if(!active)pauseStory();else if(travelRequest.value)open('town');else schedulePanel()})
 onMounted(()=>{start=Date.now();let lastTick=start;tick=setInterval(()=>{const now=Date.now(),dt=now-lastTick;lastTick=now;if(!props.active||sceneLoading.value||historyVisible.value||panel.value||document.hidden){start+=dt;return;}if(transition.value&&now>=start)transition.value=false;clock.value=Math.max(0,now-start);walk.value=walkProgress(clock.value,!!entry.value.length);
  if(dialogue.value.complete){if(pendingCue.value&&clock.value>=pendingCue.value.delay)presentCue();completedAt??=Date.now();if(playing.value&&!pendingCue.value&&Date.now()-completedAt>=4000)next()}else completedAt=null
  },16);open('tasks');window.addEventListener('keydown',key)})
@@ -173,8 +196,8 @@ const quoteY=v=>120-(v-100)*65;
 const historyDialog=ref(null),historyVisible=ref(false),historyEntries=ref([])
 let restoringHistory=false
 const historyTime=computed(()=>{const t=storyTimeLabel((chapter.value==='intro'?0:1440)+510+index.value*5);return `第 ${t.day} 天 · ${t.time} · ${{intro:'开门营业',fiscal:'财政政策分支',monetary:'货币政策分支'}[chapter.value]||'工作日'}`})
-function storySnapshot(){return {chapter:chapter.value,index:index.value,jobAccepted:jobAccepted.value,jobRecords:jobRecords.value,jobDrafts:jobDrafts.value,checked:checked.value,ledgerSeen:ledgerSeen.value,businessSeen:businessSeen.value,tutorSession:tutorSession.value}}
-function historyEntry(kind,text,extra={}){return {kind,key:`${chapter.value}:${index.value}:${language.value}`,time:historyTime.value,place:sceneName.value,speaker:personName(kind==='dialogue'?current.value.speaker:hero),text,snapshot:storySnapshot(),...extra}}
+function storySnapshot(){return {chapter:chapter.value,index:index.value,response:response.value,jobAccepted:jobAccepted.value,jobRecords:jobRecords.value,jobDrafts:jobDrafts.value,checked:checked.value,ledgerSeen:ledgerSeen.value,businessSeen:businessSeen.value,tutorSession:tutorSession.value}}
+function historyEntry(kind,text,extra={}){return {kind,key:`${chapter.value}:${index.value}:${language.value}:${response.value.initial?'result':'start'}`,time:historyTime.value,place:sceneName.value,speaker:personName(kind==='dialogue'?current.value.speaker:hero),text,snapshot:storySnapshot(),...extra}}
 function logDialogue(){if(restoringHistory||!props.active||!jobAccepted.value||!showingDialogue.value)return;historyEntries.value=appendStoryEntry(historyEntries.value,historyEntry('dialogue',dialogueText.value))}
 function logJobAttempt(payload){const task=storyJobs[chapter.value].tasks.find(t=>t.id===payload.id);historyEntries.value=appendStoryEntry(historyEntries.value,historyEntry('choice',task.request,{target:'tasks',answer:task.fields.map(f=>`${f.label}：${payload.values[f.id]??'未填写'}${f.unit||''}`).join('；'),feedback:payload.ok?task.outcome:Object.values(payload.errors).join('；')}))}
 function logBranch(key){if(restoringHistory||!jobAccepted.value||!['fiscal','monetary'].includes(key))return;historyEntries.value=appendStoryEntry(historyEntries.value,historyEntry('choice','接下来，跟随哪一种政策变化？',{target:'choice',answer:key==='fiscal'?'政府增加采购':'央行投放货币'}))}
@@ -183,17 +206,17 @@ async function jumpHistory(i){
  const {entry:chosen,entries}=rewindStoryEntry(historyEntries.value,i),s=chosen.snapshot
  replayLedger(reachedEvents(s.chapter,s.index),s.chapter)
  restoringHistory=true;playing.value=false;close();clearTimeout(sceneTimer);clearTimeout(panelTimer);pendingCue.value=null;travelRequest.value=null;travelError.value='';workReceipt.value='';settlementError.value=''
- chapter.value=s.chapter;index.value=s.index;jobAccepted.value=s.jobAccepted;jobRecords.value=s.jobRecords;jobDrafts.value=s.jobDrafts;checked.value=s.checked;ledgerSeen.value=s.ledgerSeen;businessSeen.value=s.businessSeen;tutorSession.value=s.tutorSession
+ chapter.value=s.chapter;index.value=s.index;response.value=s.response||blankResponse();jobAccepted.value=s.jobAccepted;jobRecords.value=s.jobRecords;jobDrafts.value=s.jobDrafts;checked.value=s.checked;ledgerSeen.value=s.ledgerSeen;businessSeen.value=s.businessSeen;tutorSession.value=s.tutorSession
  entry.value=[];transition.value=false;walk.value=1;previousScene.value=current.value.scene;start=Date.now();clock.value=0;resetDialogue();revealDialogue.value=true;historyEntries.value=entries
  await nextTick();restoringHistory=false;if(chosen.kind==='choice')open(chosen.target);else schedulePanel()
 }
-watch([chapter,index,jobAccepted,showingDialogue,()=>props.active],logDialogue,{flush:'post'})
+watch([chapter,index,jobAccepted,showingDialogue,()=>props.active,()=>!!response.value.initial],logDialogue,{flush:'post'})
 const titles=computed(()=>({teacher:t('AI 教师','AI teacher'),ledger:t('账本与资产','Accounts & assets'),flows:t('资金流记录','Payment trail'),news:t('小镇新闻','Town news'),bonds:t('债券报价','Bond quotes'),economy:t('当前经济状态','Economic state'),history:t('通讯记录','Conversation log'),choice:t('明天会发生什么？','What happens tomorrow?'),help:t('在柜台另一边','Behind the counter'),town:t('Maple 小镇','Maple Town')}))
 </script>
 <template>
 <section class="bank-game" :class="{'scene-loading':sceneLoading}" :aria-busy="sceneLoading" :key="sceneRevision" :data-chapter="chapter" :data-step="index" :data-task-due="jobState.due?.id" ref="root" :aria-label="extra?extra.title:t('银行工作人员像素游戏','Bank clerk pixel game')">
  <p v-if="settlementError" role="alert" class="settlement-error">{{settlementError}}</p><div class="game-world"><StoryRoom :scene="current.scene" game-mode :cast="cast" :speaker="current.speaker" :entrants="entry" :walk="walk" :clock="clock" :payment="current.payment" :payment-progress="Math.min(1,Math.max(0,(clock-2300)/2500))" :ready="dialogue.ready"/><div class="game-vignette"></div></div>
- <aside class="game-task" :inert="!!panel||transition||walk<1"><small class="bank-story-time">{{historyTime}}</small><span>{{hero.toUpperCase()}} · 今日工作 {{jobState.done}} / {{jobState.tasks.length}}</span><strong>{{jobState.active?.title||'今日工作已全部完成'}}</strong><button @click="open('tasks')">{{!jobAccepted?'接下工作':jobState.due?'办理当前任务':'打开工作手册'}}<ChevronRight :size="15"/></button></aside>
+ <aside class="game-task" :inert="!!panel||transition||walk<1"><small class="bank-story-time">{{historyTime}}</small><span>{{hero.toUpperCase()}} · 今日工作 {{jobState.done}} / {{jobState.tasks.length}}</span><strong>{{jobState.active?.title||'今日工作已全部完成'}}</strong><button @click="open('tasks')">{{!jobAccepted?'接下工作':jobState.due?taskAction:'打开工作手册'}}<ChevronRight :size="15"/></button></aside>
  <div v-if="workReceipt&&!panel" class="work-receipt" role="status"><Check :size="18"/><p>{{workReceipt}}</p><button @click="workReceipt=''" aria-label="收起工作回执"><X :size="16"/></button></div>
  <Teleport v-if="active && !sceneLoading && !panel" to="#module-tool-stack">
  <nav class="story-tools game-tools" :inert="transition||walk<1" aria-label="游戏工具"><button @click="openHistory"><History/><span>查看记录</span></button><button @click="open('ledger')"><BookOpen/><span>账本与资产</span><b v-if="unread('ledger')">{{unread('ledger')}}</b></button><button @click="open('economy')"><ChartNoAxesCombined/><span>经济状态</span><b v-if="unread('economy')">{{unread('economy')}}</b></button><button @click="openPhone"><Smartphone/><span>实时消息</span><b v-if="phoneUnread()">{{phoneUnread()}}</b></button>
@@ -203,7 +226,7 @@ const titles=computed(()=>({teacher:t('AI 教师','AI teacher'),ledger:t('账本
  </Teleport>
  <div v-if="panel" class="game-focus-shade" :class="{'choice-shade':panel==='choice'}" aria-hidden="true"></div>
  <Transition name="room-fade"><div v-if="transition" class="game-scene-change"><small>{{t('前往','ARRIVING AT')}}</small><strong>{{sceneName}}</strong><div class="travel-minimap"><TownMap :current="current.scene" :from="previousScene"/></div></div></Transition>
- <footer class="game-dialogue" :data-mode="showingDialogue?'dialogue':'task'" :inert="panel==='choice'||panel==='tasks'||!!travelRequest||!dialogue.ready"><div class="game-portrait"><img :src="`/assets/shop-interior/${spriteNames[displayedPerson]}.png`" alt=""/><small>{{personName(displayedPerson)}}</small></div><div class="character-profile"><strong>{{personName(displayedPerson)}}</strong><span>{{profile.age}} {{t('岁','years')}} · {{t(profile.role,profile.roleEn)}}</span><span>{{t(profile.education,profile.educationEn)}}</span><button @click="openAccount(displayedPerson)"><BookOpen :size="13"/>{{t('人物账本','Account')}}</button></div><div class="game-speech"><div class="game-speaker">{{personName(displayedPerson)}}<span v-if="displayedPerson===hero">{{t('你','YOU')}}</span></div><p v-if="!showingDialogue" class="typed-dialogue task-instruction">{{idleInstruction}}</p><p v-else class="typed-dialogue" role="button" tabindex="0" :aria-label="dialogueText" @click="revealDialogue=true" @keydown.enter.prevent="revealDialogue=true" @keydown.space.stop.prevent="revealDialogue=true"><span class="dialogue-measure" aria-hidden="true"><StoryText :text="dialogueText"/></span><span aria-hidden="true"><StoryText :text="dialogueText" :visible-length="dialogue.text.length"/></span></p><div v-if="showingDialogue" class="game-actions"><button v-if="current.panel" class="game-context" @click="open(current.panel)"><BookOpen :size="16"/>{{current.panel==='ledger' && current.focus ? current.focus+' · '+(current.sheet==='policy'?t('政策记账','Policy entries'):t('账本','Accounts')):titles[current.panel]}}<ChevronRight :size="15"/></button><span class="game-action-space"></span><template v-if="single&&current.end"><button class="game-primary" @click="enterWorkbench">进入本章工作台 <ArrowRight :size="16"/></button><button @click="open('economy')">回看简报</button></template><template v-else-if="current.choice||current.end"><button v-if="chapter!=='fiscal'" class="game-primary" @click="branch('fiscal')">{{t('政府增加采购','Government spending')}}</button><button v-if="chapter!=='monetary'" class="game-primary" @click="branch('monetary')">{{t('央行投放货币','Monetary expansion')}}</button><button v-if="current.end" class="game-primary" @click="enterWorkbench">进入本章工作台<ArrowRight :size="16"/></button><button v-if="current.end" @click="open('economy')">{{t('回顾变化','Review')}}</button></template><template v-else><button :aria-label="playing?t('暂停','Pause'):t('自动播放','Autoplay')" @click="playing=!playing"><Pause v-if="playing" :size="17"/><Play v-else :size="17"/></button><button class="game-primary" :disabled="!dialogue.ready||(dialogue.complete&&!!pendingCue)" @click="next">{{!dialogue.complete?t('显示全文','Show full text'):jobState.due?'办理当前任务':t('继续','Continue')}}<ArrowRight :size="16"/></button></template></div></div></footer>
+ <footer class="game-dialogue" :data-mode="showingDialogue?'dialogue':'task'" :inert="panel==='choice'||panel==='tasks'||!!travelRequest||!dialogue.ready"><div class="game-portrait"><img :src="`/assets/shop-interior/${spriteNames[displayedPerson]}.png`" alt=""/><small>{{personName(displayedPerson)}}</small></div><div class="character-profile"><strong>{{personName(displayedPerson)}}</strong><span>{{profile.age}} {{t('岁','years')}} · {{t(profile.role,profile.roleEn)}}</span><span>{{t(profile.education,profile.educationEn)}}</span><button @click="openAccount(displayedPerson)"><BookOpen :size="13"/>{{t('人物账本','Account')}}</button></div><div class="game-speech"><div class="game-speaker">{{personName(displayedPerson)}}<span v-if="displayedPerson===hero">{{t('你','YOU')}}</span></div><p v-if="!showingDialogue" class="typed-dialogue task-instruction">{{idleInstruction}}</p><p v-else class="typed-dialogue" role="button" tabindex="0" :aria-label="dialogueText" @click="revealDialogue=true" @keydown.enter.prevent="revealDialogue=true" @keydown.space.stop.prevent="revealDialogue=true"><span class="dialogue-measure" aria-hidden="true"><StoryText :text="dialogueText"/></span><span aria-hidden="true"><StoryText :text="dialogueText" :visible-length="dialogue.text.length"/></span></p><div v-if="showingDialogue" class="game-actions"><button v-if="current.panel" class="game-context" @click="open(current.panel)"><BookOpen :size="16"/>{{current.panel==='ledger' && current.focus ? current.focus+' · '+(current.sheet==='policy'?t('政策记账','Policy entries'):t('账本','Accounts')):titles[current.panel]}}<ChevronRight :size="15"/></button><span class="game-action-space"></span><template v-if="single&&current.end"><button class="game-primary" @click="enterWorkbench">进入本章工作台 <ArrowRight :size="16"/></button><button @click="open('economy')">回看简报</button></template><template v-else-if="current.choice||current.end"><button v-if="chapter!=='fiscal'" class="game-primary" @click="branch('fiscal')">{{t('政府增加采购','Government spending')}}</button><button v-if="chapter!=='monetary'" class="game-primary" @click="branch('monetary')">{{t('央行投放货币','Monetary expansion')}}</button><button v-if="current.end" class="game-primary" @click="enterWorkbench">进入本章工作台<ArrowRight :size="16"/></button><button v-if="current.end" @click="open('economy')">{{t('回顾变化','Review')}}</button></template><template v-else><button :aria-label="playing?t('暂停','Pause'):t('自动播放','Autoplay')" @click="playing=!playing"><Pause v-if="playing" :size="17"/><Play v-else :size="17"/></button><button class="game-primary" :disabled="!dialogue.ready||(dialogue.complete&&!!pendingCue)" @click="next">{{!dialogue.complete?t('显示全文','Show full text'):jobState.due?taskAction:t('继续','Continue')}}<ArrowRight :size="16"/></button></template></div></div></footer>
  <section v-if="panel==='choice'" class="story-choice" role="dialog" aria-modal="true" aria-labelledby="story-choice-title">
  <button class="story-choice-close" @click="close" :aria-label="t('关闭','Close')"><X :size="22"/></button>
  <div class="story-choice-rule" aria-hidden="true"><span></span>✦<span></span></div>
@@ -213,8 +236,8 @@ const titles=computed(()=>({teacher:t('AI 教师','AI teacher'),ledger:t('账本
  <button @click="selectBranch('monetary')"><span class="choice-number">02</span><span>{{t('央行投放货币','Central bank injects money')}}</span><ArrowRight :size="24"/></button>
  </div>
  </section>
- <PredictionDialog v-if="jobExperiment&&panel==='tasks'&&!sceneLoading&&active" :key="chapter+jobState.due.id" :spec="jobExperiment" :reason="jobState.due.outcome" :action="displayText(jobState.due.action)" :error="settlementError" @finish="finishBankForecast" @cancel="close"/>
- <StoryTasks v-else-if="panel==='tasks'&&!sceneLoading&&active" :chapter="chapter" :index="index" :completed="completedJobs" :drafts="draftJobs" :accepted="jobAccepted" @close="close" @accept="acceptJob" @draft="saveJobDraft" @complete="completeJob" @attempt="logJobAttempt" @ledger="open('ledger')"/>
+ <ReasoningCheck v-if="jobExperiment&&panel==='tasks'&&!sceneLoading&&active" :key="chapter+jobState.due.id" :prompt="jobExperiment" v-model:response="response" :action="t('继续剧情','Continue story')" @submit="submitBank" :error="settlementError" @finish="finishBankForecast" @cancel="close"/>
+ <StoryTasks :goal="chapter==='intro'?displayText(bankLesson.goal):''" v-else-if="panel==='tasks'&&!sceneLoading&&active" :chapter="chapter" :index="index" :completed="completedJobs" :drafts="draftJobs" :accepted="jobAccepted" @close="close" @accept="acceptJob" @draft="saveJobDraft" @complete="completeJob" @attempt="logJobAttempt" @ledger="open('ledger')"/>
  <section v-if="panel && !['choice','tasks'].includes(panel)" ref="modal" role="region" aria-label="功能窗口" class="game-modal game-feature" :class="{'ledger-book':panel==='ledger','economy-board':panel==='economy','news-phone':phone,'town-feature':panel==='town','teacher-feature':panel==='teacher'}"><header><div><small>MAPLE BANK</small><h2>{{phone?'实时消息':titles[panel]}}</h2></div><button @click="close" :aria-label="t('关闭','Close')"><X/></button></header><div v-if="phone" class="phone-tabs"><button :class="{active:panel==='news'}" @click="open('news')">新闻<i v-if="unread('news')" class="unread-dot" aria-label="有未读新闻"/></button><button v-if="!single" :class="{active:panel==='bonds'}" @click="open('bonds')">债券行情<i v-if="unread('bonds')" class="unread-dot" aria-label="有行情变化"/></button><button :class="{active:panel==='flows'}" @click="open('flows')">交易通知</button></div><div class="game-modal-body"><div v-if="guide" class="game-first-guide"><strong>{{t('先看看这里怎么用','A quick introduction')}}</strong><p>{{panel==='ledger'?'业务记录按交易汇总，展开后清除提醒。财务报表实时更新，可切换账户查看。':panel==='bonds'?'蜡烛图展示虚拟报价的开、高、低、收；最后报价对应当前剧情。下方可核对成交记录。':panel==='economy'?'IS 与 LM 以一般性曲线表达均衡条件。灰色为原状态，彩色为当前状态。':panel==='choice'?'选择一条政策分支。每条分支均从共同起点开始。':'阅读当前记录，点击右上角关闭或窗口外灰色区域返回故事。'}}</p><button class="game-primary" @click="acknowledge">{{t('知道了','Got it')}}</button></div>
  <div v-if="panel==='teacher'&&isData"><h3>用记录回答问题</h3><p>先在地图选择账户，再在交易通知中核对付款方与收款方。产出、物价和就业的对照实验在本章工作台中。</p><button @click="enterWorkbench">打开工作台 <ArrowRight :size="16"/></button><p>{{reportNotes}}</p><p class="game-note">本章尚未连接 AI 教师，以上为固定学习提示。</p></div>
  <p v-if="panel==='town'&&travelRequest" class="travel-work-order">下一站：{{({bank:'Maple 银行',bakery:'Maple 面包店',workshop:'Noah 维修店'})[travelRequest.scene]}}。请在地图上选择地点并出发。</p><p v-if="panel==='town'&&travelError" role="alert" class="task-error">{{travelError}}</p><TownMap v-if="panel==='town'" :current="current.scene" :destination="travelRequest?.scene" @travel="goToWork" @account="openAccount"/>
