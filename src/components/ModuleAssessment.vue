@@ -1,5 +1,5 @@
 <script setup>
-import {ref,computed} from 'vue'
+import {ref,computed,watch} from 'vue'
 import {CircleCheck,BookOpen} from 'lucide-vue-next'
 import {t,text,displayText} from '../i18n.js'
 import {learningProgress,isLearningComplete,submitLearningScore} from '../learningProgress.js'
@@ -14,12 +14,14 @@ const score=computed(()=>Math.round(correct.value/total.value*100)),answered=com
 const complete=computed(()=>!props.preview&&isLearningComplete(learningProgress.value[props.id]))
 const reviewLab=computed(()=>props.submitted&&review.value?props.cfg.quiz[index.value]?.reviewLab:null)
 const result=computed(()=>props.submitted&&!review.value)
+const layout=ref(null)
+watch([index,review,result],()=>{if(layout.value)layout.value.scrollTop=0},{flush:'post'})
 function choose(value){emit('update:answers',{...props.answers,[index.value]:value})}
 function submit(){if(answered.value!==total.value)return;if(!props.preview)submitLearningScore(props.id,correct.value,total.value);emit('update:submitted',true);review.value=false}
 function retry(){emit('update:answers',{});emit('update:submitted',false);index.value=0;review.value=false}
 function inspect(i){index.value=i;if(props.submitted)review.value=true}
 </script>
-<template><LearningCanvas><section class="assessment-layout">
+<template><LearningCanvas><section ref="layout" class="assessment-layout">
  <header class="assessment-toolbar"><strong>{{t('练习','Practice')}}</strong></header>
  <main class="assessment-main" :class="{'assessment-result':result}">
   <template v-if="result"><component :is="score>=80?CircleCheck:BookOpen" :size="44" :stroke-width="1.5"/><div class="assessment-score">{{score}}<span>{{t('分','points')}}</span></div><h2>{{score>=80?(complete?t('恭喜完成这个学习！','Congratulations on completing this module!'):t('本次答题已达标','Your answers reached the target')):t('建议继续学习','Keep learning')}}</h2><p>{{score>=80?(complete?t('这枚完成章，已经留在你的学习目录里。','Your completion stamp is now in the module directory.'):t('继续探索故事与工作台。','Continue exploring the story and workbench.')):t('掌握牢固后重新尝试。','Try again when your understanding feels secure.')}}</p><div class="assessment-result-actions"><button @click="emit('catalog')">{{t('返回模块目录','Module directory')}}</button><button class="assessment-primary" @click="retry">{{t('重新尝试','Try again')}}</button></div><button v-if="score>=80&&!complete" @click="emit(!learningProgress[id]?.storyVisited?'story':'lab')">{{!learningProgress[id]?.storyVisited?t('进入故事','Open story'):t('进入工作台','Open workbench')}}</button></template>

@@ -90,4 +90,4 @@
 .compact-islm-lab .lab-explanation:focus-visible{outline:2px solid #648575;outline-offset:-2px}
 
 .learning-module{box-sizing:border-box;flex:1;min-height:0}.learning-module:not(.compact-islm-lab){overflow-y:auto}.learning-module .story-theatre{flex:none}
-@media(max-width:800px){.learning-module{height:auto;flex:none;overflow:visible}.model-page:has(.learning-module){height:auto!important;overflow:visible}.module-flow{flex-shrink:0}}
+@media(max-width:800px){.learning-module{height:auto;flex:none;overflow:visible}.model-page:has(.learning-module:not(.assessment-mode)){height:auto!important;overflow:visible}.module-flow{flex-shrink:0}}
