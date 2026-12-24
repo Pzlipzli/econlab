@@ -1,4 +1,4 @@
-import {reasoningTitle} from './predictions/storyReasoning.js'
+import {reasoningGoal,reasoningTitle} from './predictions/storyReasoning.js'
 import presentation from './modulePresentation.json' with {type:'json'}
 import {corporateUnits,corporateIds} from './corporateUnits.js'
 import {investmentUnits,investmentIds} from './investmentUnits.js'
@@ -43,7 +43,8 @@ for(const field of fields)for(const model of field.models){
  if(copy){
   const title=reasoningTitle(model.id)??copy.title
   model.name=pair(title,title)
-  model.question=pair(copy.summary,copy.summary)
+  const summary=reasoningGoal(model.id)??copy.summary
+  model.question=pair(summary,summary)
  }
  field.models.forEach(m=>{m.group.zh=m.group.zh.replace(/ · 第.*章及MF| · 第.*章/g,'')})
 }

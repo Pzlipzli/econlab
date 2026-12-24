@@ -1,3 +1,7 @@
+import './microQuiz.js'
+import {microEnglish} from './predictions/microDialogue.js'
+import './predictions/microChapters.js'
+import {comparisonEnglish} from './microComparisons.js'
 import {transferEnglish} from './transferQuestions.js'
 // Display-only localization: model identifiers, financial postings and answer keys stay unchanged.
 import {bridgeEnglish} from './predictions/dialogue.js'
@@ -26,7 +30,7 @@ const learningCases={
  '古诺竞争选产量，发券博弈选策略。发券费用变化后，均衡也可能改变。':'Firms choose quantities in Cournot competition and whether to issue coupons in the second game. Fees can change the equilibrium.',
  '储蓄、折旧和设备损失，哪些改变增长路径，哪些改变长期产出？':'Which changes affect the transition and which affect long-run output? Compare saving, wear and a capital loss.'
 }
-export const englishDictionary={...learningCases,...reasoningEnglish,...existing,...stories,...courses,...models,...ui,...storyUi,...courseUi,...modelUi,...extraUi,...runtime,...marketDayEnglish,...bridgeEnglish,...transferEnglish}
+export const englishDictionary={...learningCases,...reasoningEnglish,...existing,...stories,...courses,...models,...ui,...storyUi,...courseUi,...modelUi,...extraUi,...runtime,...marketDayEnglish,...bridgeEnglish,...transferEnglish,...comparisonEnglish,...microEnglish}
 const han=/[\u3400-\u9fff]/,slots=/(\{\{[pm]:[^}]+\}\}|\{\d+\})/g
 const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
 const patterns=[],byFirst=new Map(),cache=new Map()

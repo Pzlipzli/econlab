@@ -5,7 +5,7 @@ function pair(zh,en){
  transferEnglish[zh]=en
  return {zh,en}
 }
-function practice(id,source,question,options,answer,why){
+export function practice(id,source,question,options,answer,why){
  const micro=id.startsWith('micro-')
  return {id,source:pair(...source),q:pair(...question),answer,why:pair(...why),
   ...(micro?{book:'平狄克、鲁宾费尔德《微观经济学》第9版'}:{}),

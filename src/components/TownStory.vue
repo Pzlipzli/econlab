@@ -143,7 +143,7 @@ function finishReasoning(openLab){
   run.value=recordTownTask(run.value,event)
   choiceOpen.value=false;choiceError.value='';markTime('complete')
   emit('progress',{model:props.curriculum,beat:index.value,title:step.value.title,result:p.logic})
-  if(openLab&&p.lab)emit('complete',p.lab)
+  if(openLab&&p.lab)emit('complete',p.lab.tab?{...p.lab,review:{title:p.title,logic:p.logic}}:p.lab)
   else if(!event.payments?.length)nextTask()
  }catch(e){choiceError.value=e.message}
 }

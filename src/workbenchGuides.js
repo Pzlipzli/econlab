@@ -18,6 +18,9 @@ const topics={
  stabilization:{chart:['用时间线看冲击、决策、实施和生效的先后。后面的证据与承诺实验需要判断条件，不能只凭一个数值选政策。','Use the timeline to distinguish shocks, decisions, implementation and effects. Evidence and commitment experiments require judging conditions, not just one number.'],controls:['调整时滞并比较政策何时生效；证据页选择判断依据，再核对预测与制度条件是否支持结论。','Adjust lags and compare when policy takes effect. In the evidence experiment, select reasons and check whether forecasts and institutions support the conclusion.']}
 }
 for(const u of [...microUnits,...moneyUnits,...internationalUnits,...investmentUnits,...corporateUnits])topics[u.id]={chart:[u.bridge,u.bridge],controls:['改变一项参数，对照当前与初始状态。点击实验标签可切换图形与条件；基准与边界预设独立重置。','Change one parameter and compare the baseline. Each experiment has independent presets.']}
+for(const u of microUnits){
+ topics[u.id].controls=['点一个情形，在图中查看结果。用「并排比较」核对改变的条件，选一列返回图表继续试。','Choose a case and inspect the graph. Open Compare cases to check the inputs and select a column to keep exploring.']
+}
 topics['micro-strategy']={
  chart:['横轴是 Maya，纵轴是 George。点一家店的单独改量按钮，再看另一家是否也想改。两条最佳反应线的交点意味着什么？','Maya is on the horizontal axis and George on the vertical. Change one order alone. Does the other shop now want to move? What happens at the intersection?'],
  controls:['比较合计利润最高和互为最佳反应。换到发券后，试试费用从 0 变到 70，哪些格子仍能维持？','Compare max joint profit and mutual best replies. For coupons, raise the fee from 0 to 70. Which cells remain stable?']

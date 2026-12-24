@@ -22,6 +22,7 @@ const labLabel=computed(()=>{
    if(props.prompt.lab.step===2)return t('进入工作台 · 人口增长','Open population lab')
    if(props.prompt.lab.step===1)return t('进入工作台 · 消费与黄金律','Open Golden Rule lab')
    return t('进入工作台 · 投资与折旧','Open investment lab')
+  default:return t('进入工作台 · ','Open lab · ')+displayText(props.prompt.lab?.tab??'')
  }
 })
 function update(key,value){emit('update:response',{...props.response,[key]:value})}
