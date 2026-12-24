@@ -29,7 +29,13 @@ test('Only authored chapters change, with a playable bilingual prompt at each st
   assert.ok(!original.steps[0].prompt)
   for(const [i,s] of story.steps.entries()){
    const p=s.prompt
-   assert.equal(taskTarget(story,s).kind,'person')
+   if(s.id==='data-original-2'){
+    // Emily checks her own grocery budget at her desk.
+    const target=taskTarget(story,s)
+    assert.equal(target.kind,'object')
+    assert.equal(target.label,'私人书桌')
+    assert.deepEqual(target,taskTarget(original,original.steps[i]))
+   }else assert.equal(taskTarget(story,s).kind,'person')
    if(i)assert.ok(s.at>story.steps[i-1].at)
    assert.ok(p.opening.length && p.reveal.length && p.options[p.answer] && p.logic)
    assert.equal(new Set(p.options).size,p.options.length)

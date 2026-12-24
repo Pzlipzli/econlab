@@ -1,8 +1,9 @@
+import {data} from './macro-data.js'
 import {income} from './macro-income.js'
 import {labor} from './macro-labor.js'
 import {microChapters} from './microChapters.js'
 import {hiringPlan} from '../solowComparison.js'
-// These two chapters use the existing town, clock and journal. Their first
+// The two initial chapters use the existing town, clock and journal. Their first
 // encounter can lead straight to a lab. The remaining encounters keep their
 // original places, transaction dates, and payments.
 export const reasoningEnglish = {}
@@ -214,7 +215,7 @@ const chapters = {
   'micro-strategy': [micro,...strategy],
   solow: [growth,...pumps],
 }
-export const guidedChapters={...microChapters,income,labor}
+export const guidedChapters={...microChapters,data,income,labor}
 // Catalog and breadcrumbs must not give away the prediction.
 export const reasoningGoal=id=>guidedChapters[id]?.goal
 export const reasoningTitle=id=>guidedChapters[id]?.scenes[0].title??chapters[id]?.[0]?.title

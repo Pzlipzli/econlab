@@ -1,3 +1,4 @@
+import {dataQuiz} from './dataTransfer.js'
 import {incomeQuiz,laborQuiz} from './longRunTransfer.js'
 import {solowQuiz} from './transferQuestions.js'
 import {corporateModules} from './corporateQuiz.js'
@@ -8,7 +9,7 @@ import {microModules} from './microQuiz.js'
 const p=zh=>({zh,en:zh})
 const q=(id,chapter,prompt,options,reasons,correct=0)=>{const shift=id.length%options.length,order=options.map((_,i)=>(i+shift)%options.length);return {id,q:p(prompt),options:order.map(i=>p(options[i])),answer:order.indexOf(correct),why:p(reasons[correct]+' 可回到故事后的第一张工作台，改变一个条件再比较。'),pitfalls:order.map(i=>p(reasons[i])),source:p(`第${chapter}章相关机制改编；小镇情境为原创，非教材原题。`)}}
 export const townStoryChecks={
-data:[q('data-real',2,'一家洗衣店单价涨10%，洗衣件数不变。可以直接得出什么？',['营业收入增加，实物服务量不变','实际服务量增加10%','所有家庭生活成本涨10%'],['数量没变，收入变化来自单价。','名义金额变化不是实物数量变化。','一家店价格不能替代完整消费篮子。']),q('data-chain',2,'咖啡店买入豆子50元，制成咖啡卖150元。在只含这条供货链的简例中，避免重复计算应怎样做？',['最终咖啡记150元','豆子和咖啡都作最终品，共200元','只记咖啡店收入减豆子成本100元'],['最终价值包含中间投入；完整增加值还包括上游。','豆子已包含在咖啡价值中。','100只覆盖咖啡店环节，遗漏上游增加值。'])],
+data:dataQuiz.slice(0,2),
 income:incomeQuiz.slice(0,2),
 labor:laborQuiz.slice(0,2),
 solow:solowQuiz.slice(0,2),
