@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {pathLength,routeSlice,projectToRoute,routeEndpoint} from './townRouteProgress.js'
+import {pathLength,routeSlice,projectToRoute,routeEndpoint,guideGeometry} from './townRouteProgress.js'
 import {townStories} from './townStories.js'
 import {townPeople} from './testTownData.js'
 import {taskStreetRoute} from './townTaskMovement.js'
@@ -44,4 +44,33 @@ test('every chapter journey preserves length and right-side lane vertices after 
    from=step.place
   }
  }
+})
+
+test('route chevrons stay on the same paving stones through grid cells, pauses and corners',()=>{
+ const grid=[path[0],{x:4,y:0},{x:4,y:0},{x:8,y:0},...path.slice(1)]
+ const initial=guideGeometry(grid,6)
+ assert.deepEqual(initial,guideGeometry(path,6))
+ assert.ok(initial.arrows.length>=6)
+ let previous=initial.arrows
+ for(let d=0;d<300;d+=1.25){
+  const current=guideGeometry(routeSlice(grid,d),6)
+  assert.deepEqual(current.end,initial.end)
+  for(const arrow of current.arrows){
+   const last=previous.find(a=>a.key===arrow.key)
+   assert.ok(last)
+   for(const key of ['x','y','angle','toEnd'])assert.equal(arrow[key],last[key])
+   assert.ok(arrow.opacity<=last.opacity&&arrow.opacity>0)
+   assert.ok(arrow.toEnd<=300-d)
+  }
+  previous=current.arrows
+ }
+ assert.equal(guideGeometry(routeSlice(grid,300),6),null)
+ assert.equal(guideGeometry([],6),null)
+})
+
+test('an out-and-back section retains the reversal and the clickable endpoint',()=>{
+ const p=[{x:0,y:4},{x:108,y:4},{x:82,y:4},{x:82,y:4}]
+ const guide=guideGeometry(p,6)
+ assert.equal(guide.path,'M0,4 L108,4 L82,4')
+ assert.deepEqual(guide.end,{x:82,y:4,angle:180})
 })

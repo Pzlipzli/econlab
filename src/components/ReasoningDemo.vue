@@ -1,6 +1,7 @@
 <script setup>
+import {ArrowDown,ArrowRight,ArrowUp} from '../pixelArrows.js'
 import {computed,ref,onMounted,onBeforeUnmount} from 'vue'
-import {ArrowRight,X,ArrowUp,ArrowDown,Minus} from 'lucide-vue-next'
+import {X,Minus} from 'lucide-vue-next'
 import {t} from '../i18n.js'
 import {marketPoint,signLabel} from '../marketDay.js'
 import StoryTutorButton from './StoryTutorButton.vue'

@@ -9,10 +9,3 @@ export function followView(point,width,height){
  const vw=w/scale,vh=h/scale
  return {x:clamp(point.x-vw/2,0,mapSize.width-vw),y:clamp(point.y-24-vh*.55,0,mapSize.height-vh),width:vw,height:vh}
 }
-
-// Frame-rate independent tracking; called only when the actor actually changes position.
-export function trackPoint(current,target,seconds){
- const a=1-Math.exp(-Math.max(0,seconds)/.065)
- const next={x:current.x+(target.x-current.x)*a,y:current.y+(target.y-current.y)*a}
- return Math.hypot(target.x-next.x,target.y-next.y)<.15?{x:target.x,y:target.y}:next
-}

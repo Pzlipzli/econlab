@@ -1,7 +1,8 @@
 <script setup>
+import {ArrowDown,ArrowRight} from '../pixelArrows.js'
 import {ref,computed,watch,nextTick,onBeforeUnmount} from 'vue'
 import {displayText,language,t} from '../i18n.js'
-import {Map,LocateFixed,BookOpen,History,Maximize,ClipboardList,ArrowRight,Play,Pause,X} from 'lucide-vue-next'
+import {Map,LocateFixed,BookOpen,History,Maximize,ClipboardList,Play,Pause,X} from 'lucide-vue-next'
 import {personName} from '../personNames.js'
 import {townStories} from '../townStories.js'
 import {townPeople,townPlaces,townOrganizations} from '../testTownData.js'
@@ -73,7 +74,12 @@ const sprite=id=>actorImage(id,townPeople.findIndex(p=>p.id===id)),fmt=n=>n.toLo
 const sceneAssets=computed(()=>townSceneAssets(room.value.id,outside.value,[hero.id,...story.steps.flatMap(s=>spokenStoryLines(s).map(l=>l.speaker)),...story.steps.map(s=>taskTarget(story,s)).filter(t=>t.kind==='person').map(t=>t.id)].map(sprite)))
 const {sceneLoading,sceneLoaded,sceneTotal,sceneError,sceneRevision,retryScene}=useSceneLoading(sceneAssets,()=>timeLabel.value.day)
 const guide=computed(()=>{if(dialogue.value||intro.value)return [];if(outside.value)return streetJourney.value?routeSlice(streetJourney.value.points,streetJourney.value.distance):[];if(movement.value)return routeSlice(movement.value.points,movement.value.distance);return roomRoute(walkingRoom.value,position.value,atTask.value?target.value.stand:{x:240,y:316})})
-const followed=computed(()=>({id:hero.id,...position.value,direction:direction.value,frame:movement.value?Math.floor(clock.value*8)%6:0,sprite:sprite(hero.id)}))
+const walkSpeed=computed(()=>outside.value?400:72)
+const walkFrame=computed(()=>{
+ const m=movement.value
+ return m?Math.floor(((m.streetStart??0)+m.distance)*8/walkSpeed.value)%6:0
+})
+const followed=computed(()=>({id:hero.id,...position.value,direction:direction.value,frame:walkFrame.value,sprite:sprite(hero.id)}))
 const hint=computed(()=>{
  if(props.demoStory){
   if(finished.value)return t('明早的备货单写好了。','The order is ready for tomorrow.')
@@ -192,20 +198,61 @@ async function jumpHistory(i){
  await nextTick();restoringHistory=false;revealText()
 }
 watch([index,line,dialogue,intro,()=>!!response.value.initial,()=>props.active],logDialogue,{flush:'post'})
-let auto=0;const timer=setInterval(()=>{if(!props.active||sceneLoading.value||historyVisible.value||intro.value||panel.value||building.value||choiceOpen.value||dayNotice.value||finished.value||document.hidden)return;clock.value+=.05;if(movement.value){const m=movement.value;m.distance=Math.min(m.total,m.distance+(outside.value?400:72)*.05);const p=alongRoute(m.points,m.distance);position.value={x:p.x,y:p.y};direction.value=p.direction;if(outside.value&&m.streetStart!==undefined)streetJourney.value.distance=m.streetStart+m.distance;if(m.distance>=m.total){const action=m.action;movement.value=null;action()}}if(playing.value&&dialogue.value&&typedSpeech.value.complete){auto+=.05;if(auto>=2){auto=0;if(line.value<lines.value.length-1)advanceDialogue();else playing.value=false}}else auto=0},50)
-onBeforeUnmount(()=>clearInterval(timer))
+
+const paused=computed(()=>!props.active||sceneLoading.value||historyVisible.value||intro.value||panel.value||building.value||choiceOpen.value||dayNotice.value||finished.value)
+let animation=0,lastFrame=0
+function syncMovement(){
+ cancelAnimationFrame(animation)
+ if(!movement.value||paused.value||document.hidden)return
+ lastFrame=performance.now()
+ animation=requestAnimationFrame(move)
+}
+function move(now){
+ const m=movement.value
+ if(!m||paused.value||document.hidden)return
+ // Limit jumps after a slow frame. All three views consume the same distance.
+ const elapsed=Math.max(0,Math.min(50,now-lastFrame))
+ lastFrame=now
+ m.distance=Math.min(m.total,m.distance+walkSpeed.value*elapsed/1000)
+ const street=m.streetStart!==undefined
+ if(street)streetJourney.value.distance=m.streetStart+m.distance
+ const p=street?alongRoute(streetJourney.value.points,streetJourney.value.distance):alongRoute(m.points,m.distance)
+ position.value={x:p.x,y:p.y}
+ direction.value=p.direction
+ if(m.distance<m.total)animation=requestAnimationFrame(move)
+ else{
+  movement.value=null
+  m.action()
+ }
+}
+watch([movement,paused],syncMovement,{flush:'post'})
+document.addEventListener('visibilitychange',syncMovement)
+let auto=0
+const timer=setInterval(()=>{
+ if(paused.value||document.hidden)return
+ clock.value+=.05
+ if(playing.value&&dialogue.value&&typedSpeech.value.complete){
+  auto+=.05
+  if(auto>=2){auto=0;if(line.value<lines.value.length-1)advanceDialogue();else playing.value=false}
+ }else auto=0
+},50)
+onBeforeUnmount(()=>{
+ cancelAnimationFrame(animation)
+ document.removeEventListener('visibilitychange',syncMovement)
+ clearInterval(timer)
+})
 </script>
 <template><section ref="root" class="walk-game prediction-story" :class="{talking:dialogue,'scene-loading':sceneLoading}" :aria-busy="sceneLoading" :key="sceneRevision" :data-location="outside?'town':roomId" :data-moving="!!movement">
 <div class="walk-world">
-<div v-if="outside" class="walk-town" @click.self="notify"><TownFollowMap :active="active&&!sceneLoading" :overview="mapOverview" :places="townPlaces" :people="[hero]" :time="0" :selected="placeById(step.place).id" :followed="followed" :journey="guide" @select="selectBuilding" @person="notify" @walk="walkStreet"/></div>
+<div v-if="outside" class="walk-town" @click.self="notify"><TownFollowMap :overview="mapOverview" :places="townPlaces" :people="[hero]" :selected="placeById(step.place).id" :followed="followed" :journey="guide" @select="selectBuilding" @person="notify" @walk="walkStreet"/></div>
 <svg v-else viewBox="0 0 480 336" class="walk-room" aria-label="任务场景，点击通道移动" @click="groundClick">
 <image :href="`/assets/town-interiors/${room.id}.png`" width="480" height="336"/>
 <g v-for="(o,i) in room.objects" :key="i" role="button" tabindex="0" :aria-label="o.label" @click.stop="atTask&&target.kind==='object'&&target.id===i?targetClick():notify()" @keydown.enter="atTask&&target.kind==='object'&&target.id===i?targetClick():notify()"><rect :x="o.x" :y="o.y" :width="o.w" :height="o.h" fill="transparent" :stroke="atTask&&target.kind==='object'&&target.id===i?'#ed493f':'transparent'" stroke-width="2"/><title>{{o.label}}</title></g>
-<RouteGuide :points="guide" :width="6"/>
+<RouteGuide :points="guide" :width="7"/>
 <g v-if="atTask&&target.kind==='object'&&!dialogue" :transform="`translate(${target.point.x},${target.object.y-10})`" pointer-events="none"><circle r="7" fill="#ed493f" stroke="#171a17" stroke-width="1.5"/><text y="3.5" text-anchor="middle" font-size="11" font-weight="bold" fill="white">!</text></g>
 <g class="task-person" v-if="atTask&&target.kind==='person'" :transform="`translate(${target.point.x},${target.point.y})`"  @click.stop="targetClick" @keydown.enter="targetClick"><rect x="-15" y="-45" width="30" height="65" fill="transparent" role="button" tabindex="0" :aria-label="'交谈：'+target.label" @keydown.enter="targetClick"/><ellipse rx="9" ry="3" fill="#dfb14d" pointer-events="none"/><svg pointer-events="none" x="-8" y="-30" width="16" height="32" viewBox="288 0 16 32"><image :href="sprite(target.id)" width="384" height="32"/></svg><text pointer-events="none" y="14" text-anchor="middle" class="actor-label">{{target.label}}</text><circle pointer-events="none" v-if="!dialogue" cy="-38" r="7" fill="#ed493f" stroke="#171a17" stroke-width="1.5"/><text pointer-events="none" v-if="!dialogue" y="-35" text-anchor="middle" font-size="11" font-weight="bold" fill="white">!</text></g>
-<g :transform="`translate(${position.x},${position.y})`" class="followed-actor" :class="{idle:!movement}" @click.stop="openAccount(hero.id)"><ellipse rx="8" ry="3" fill="#38534255"/><svg x="-8" y="-30" width="16" height="32" :viewBox="`${(direction+(movement?Math.floor(clock*8)%6:0))*16} 0 16 32`"><image :href="sprite(hero.id)" width="384" height="32"/></svg><text y="13" text-anchor="middle" class="actor-label">{{hero.name}} · 你</text></g>
-<g class="task-exit" role="button" tabindex="0" aria-label="走到门口，离开建筑" @click.stop="exitRoom" @keydown.enter="exitRoom"><rect x="218" y="306" width="44" height="30"  :fill="!atTask?'#ed493f':'#fff2c8aa'" :stroke="!atTask?'#171a17':'transparent'" stroke-width="1.5"/><text x="240" y="326" text-anchor="middle" font-size="9">出口 ↓</text></g>
+<g :transform="`translate(${position.x},${position.y})`" class="followed-actor" :class="{idle:!movement}" @click.stop="openAccount(hero.id)"><ellipse rx="8" ry="3" fill="#38534255"/><svg x="-8" y="-30" width="16" height="32" :viewBox="`${(direction+walkFrame)*16} 0 16 32`"><image :href="sprite(hero.id)" width="384" height="32"/></svg><text y="13" text-anchor="middle" class="actor-label">{{hero.name}} · 你</text></g>
+<g class="task-exit" role="button" tabindex="0" aria-label="走到门口，离开建筑" @click.stop="exitRoom" @keydown.enter="exitRoom"><rect x="218" y="306" width="44" height="30"  :fill="!atTask?'#ed493f':'#fff2c8aa'" :stroke="!atTask?'#171a17':'transparent'" stroke-width="1.5"/><text x="234" y="325" text-anchor="middle" font-size="9">出口</text><ArrowDown x="246" y="315" :size="12"/></g>
 </svg>
 </div>
 <aside class="walk-task"><div class="story-time" aria-label="故事时间"><span>{{t('第 '+timeLabel.day+' 天','Day '+timeLabel.day)}}</span><strong>{{timeLabel.time}}</strong></div><button @click="panel='tasks'" aria-label="查看当前任务"><ClipboardList :size="18"/><span>{{index+1}} / {{story.steps.length}} · {{step.title}}</span></button></aside>
@@ -217,7 +264,7 @@ onBeforeUnmount(()=>clearInterval(timer))
 <div class="walk-profile"><svg viewBox="288 0 16 32"><image :href="sprite(speaker.id)" width="384" height="32"/></svg><div><strong>{{speaker.name}}</strong><small>{{speaker.age}} 岁 · {{speaker.job}}</small><small v-if="!demoStory">{{speaker.story}}</small><button @click="openAccount(speaker.id)"><BookOpen :size="14"/>人物账本</button></div></div>
 <div class="walk-speech"><header><strong>{{dialogue?personName(current.speaker):hero.name}}</strong><span v-if="!dialogue||current.speaker===hero.id">你</span><small>{{dialogue?(demoStory&&record?step.title:`${line+1} / ${lines.length}`):step.title}}</small></header><div ref="speechContent" class="walk-speech-content" tabindex="0" :aria-label="dialogue?'当前对话':'下一步任务'"><p v-if="dialogue" class="progressive-speech" role="button" tabindex="0" :aria-label="current.text+'（点击显示全文）'" @click="revealText" @keydown.enter.prevent="revealText" @keydown.space.prevent="revealText"><span class="speech-measure" aria-hidden="true"><StoryText :text="current.text"/></span><span aria-hidden="true"><StoryText :text="current.text" :visible-length="typedSpeech.text.length"/></span></p><p v-else>{{hint}}</p><template v-if="dialogue&&record"><p v-if="!demoStory" class="walk-outcome">✓ {{prompt?prompt.options[prompt.answer]:approved.label}}</p><p v-for="j in run.journal.filter(j=>j.id.startsWith(record.id+'-'))" :key="j.id" class="walk-payment">{{j.posting?j.label:personName(j.from)}}{{j.posting?'：':' → '}}{{fmt(j.value)}} 元<template v-if="!j.posting"> → {{personName(j.to)}}</template></p></template></div>
 <div v-if="dialogue&&line===lines.length-1&&!record" class="walk-controls"><button v-if="line" @click="line--;playing=false">回看上一句</button><button ref="choiceTrigger" class="primary" @click="showChoices">{{choiceLabel}} <ArrowRight :size="17"/></button></div>
-<div v-if="dialogue&&record" class="walk-controls"><button class="primary" @click="demoStory&&!typedSpeech.complete?revealText():nextTask()">{{demoStory&&!typedSpeech.complete?t('显示全文','Reveal text'):index===story.steps.length-1?'完成本次工作':'继续下一项任务'}} →</button></div>
+<div v-if="dialogue&&record" class="walk-controls"><button class="primary" @click="demoStory&&!typedSpeech.complete?revealText():nextTask()">{{demoStory&&!typedSpeech.complete?t('显示全文','Reveal text'):index===story.steps.length-1?'完成本次工作':'继续下一项任务'}} <ArrowRight :size="16"/></button></div>
 <div v-else-if="dialogue&&line<lines.length-1" class="walk-controls"><button v-if="line" @click="line--;playing=false">上一句</button><button :aria-label="playing?'暂停播放':'自动播放'" @click="playing=!playing"><Pause v-if="playing" :size="18"/><Play v-else :size="18"/></button><button class="primary" @click="nextLine">{{typedSpeech.complete?'继续':'显示全文'}} <ArrowRight :size="17"/></button></div>
 <div v-if="outside&&!dialogue&&!intro&&!finished" class="walk-controls"><button class="primary destination-button" :disabled="sceneLoading||!!building" @click="selectBuilding(placeById(step.place).id)">前往目的地</button></div>
 </div></footer>
@@ -241,13 +288,13 @@ onBeforeUnmount(()=>clearInterval(timer))
   <p>{{story.goal}}</p>
   <ol v-if="!demoStory"><li v-for="s in story.steps" :key="s.title">{{s.title}}</li></ol>
  </template>
- <button class="primary accept-work" @click="accept">接下今天的工作 →</button>
+ <button class="primary accept-work" @click="accept">接下今天的工作 <ArrowRight :size="16"/></button>
 </template>
-<template v-else-if="building"><p>{{building.description}}</p><p>{{t("寻找","Find")}} {{target.label}}</p><button class="primary enter-building" @click="enterBuilding">进入建筑 →</button></template>
+<template v-else-if="building"><p>{{building.description}}</p><p>{{t("寻找","Find")}} {{target.label}}</p><button class="primary enter-building" @click="enterBuilding">进入建筑 <ArrowRight :size="16"/></button></template>
 <template v-else-if="panel==='tasks'"><p>{{hero.name}} · {{hero.job}}</p><p>{{story.goal}}</p><ol><li v-for="(s,i) in story.steps" :key="s.title"><strong>{{run.records.some(r=>r.id===taskId(i))?'✓ ':i===index?'→ ':''}}{{s.title}}</strong><p>{{s.time}} · {{roomById(s.place).name}}</p></li></ol><p>{{hint}}</p></template>
 <template v-else-if="panel==='evidence'"><p class="material-context">{{step.title}} · 本幕所用的虚构记录与测算</p><article v-for="(doc,i) in step.documents" :key="i"><h3>{{doc.title}}</h3><p>{{doc.body}}</p></article><details class="reading-note"><summary>{{prompt?t('待判断的问题','Question to consider'):t('知识提示与计算口径','Hints and calculations')}}</summary><p>{{step.preparation}}</p></details></template>
 <template v-else-if="panel==='finance'"><label>查看主体<select v-model="personId"><option v-for="p in [...townPeople,...townOrganizations,{id:'Pension Fund',name:'养老金基金'},...(story.international?[{id:'Overseas Partner',name:'境外贸易商'},{id:'Overseas Bank',name:'境外结算银行'}]:[])]" :key="p.id" :value="p.id">{{p.name}}</option></select></label><TownFinance :id="personId" :accounts="run.accounts"/></template>
-<template v-else-if="panel==='records'||panel==='finish'"><p v-if="!run.records.length">还没有完成任务。报价、排班与预测不会自动改变余额。</p><article v-for="r in run.records" :key="r.id"><h3>{{r.title}}</h3><p>{{r.result}}</p></article><article v-for="j in run.journal" :key="j.id"><strong>{{j.label}} · {{fmt(j.value)}}元</strong><template v-if="j.posting"><p v-for="detail in j.details" :key="detail">{{detail}}</p></template><p v-else>{{personName(j.from)}} {{fmt(j.before[0])}} → {{fmt(j.after[0])}}<br/>{{personName(j.to)}} {{fmt(j.before[1])}} → {{fmt(j.after[1])}}</p></article><template v-if="panel==='finish'"><p>{{story.bridge}}</p><p v-if="story.limit">{{story.limit}}</p><button class="primary" @click="panel=null;emit('complete')">进入工作台 →</button></template></template>
+<template v-else-if="panel==='records'||panel==='finish'"><p v-if="!run.records.length">还没有完成任务。报价、排班与预测不会自动改变余额。</p><article v-for="r in run.records" :key="r.id"><h3>{{r.title}}</h3><p>{{r.result}}</p></article><article v-for="j in run.journal" :key="j.id"><strong>{{j.label}} · {{fmt(j.value)}}元</strong><template v-if="j.posting"><p v-for="detail in j.details" :key="detail">{{detail}}</p></template><p v-else>{{personName(j.from)}} {{fmt(j.before[0])}} → {{fmt(j.after[0])}}<br/>{{personName(j.to)}} {{fmt(j.before[1])}} → {{fmt(j.after[1])}}</p></article><template v-if="panel==='finish'"><p>{{story.bridge}}</p><p v-if="story.limit">{{story.limit}}</p><button class="primary" @click="panel=null;emit('complete')">进入工作台 <ArrowRight :size="16"/></button></template></template>
 <template v-else><p>左侧查看当前任务；右侧最上方“阶段跳转”可以随时选择故事、工作台或练习。</p><ol><li>在室内点击通道，人物会绕开家具。流动箭头路线指向出口或交互对象。</li><li>换地点时，先点击门口并走出建筑。</li><li>在小镇点击目标建筑，人物沿道路与桥梁走到入口。查看建筑信息，选择进入。</li><li>进入后点击任务人物或高亮物品，走近后开始剧情。无关对象会提示跟随任务。</li><li>对话时人物原地待机。交谈后选择处理方法；需要核对数字时，右侧“手边资料”可以随时查阅。</li></ol><p>时间只在到达任务地点、推进对话、完成记录或开始下一项任务时更新到预设时间点。停留、回看、答错和切换学习阶段不会让时间自行流逝。跨日会弹出提示；跨周、跨季按剧情跳转，故事时间不对应现实日期。实际付款进入本章小镇账本。不同章节从同一期初状态独立开始。</p></template>
 </div></section></div>
 <SceneLoading :loading="sceneLoading" :loaded="sceneLoaded" :total="sceneTotal" :error="sceneError" :label="`第 ${timeLabel.day} 天 · ${outside?'Maple 小镇':room.name}`" @retry="retryScene"/><StoryHistory ref="historyDialog" :entries="historyEntries" @jump="jumpHistory" @close="historyVisible=false"/></section></template>

@@ -1,4 +1,5 @@
 <script setup>
+import {ArrowRight} from '../pixelArrows.js'
 import {longRunCases} from '../longRunComparisons.js'
 import CaseComparison from './CaseComparison.vue'
 import {t,displayText} from '../i18n.js'
@@ -87,7 +88,7 @@ const exploration=useExploration({key:()=>props.id+':'+step.value,title:()=>name
 <template #chat><section class="lab-chat lr-prediction"><label for="lr-prediction">先预测，再核对</label><p>{{question}}</p><div><textarea id="lr-prediction" v-model="prediction" placeholder="写下你的预测与理由（仅保留在本页）"/><button @click="revealed=!revealed">{{revealed?'收起解析':'核对机制'}}</button></div></section></template>
 <template #explanation><section class="lab-explanation"><header><h2>当前结果怎样产生？</h2></header><div class="lab-explanation-text"><p>{{revealed?explanation:'拖动左侧参数或选择预设，先观察图和数字，再点击“核对机制”查看当前条件下的解释。'}}</p></div><div class="lab-derivation"><MathFormula v-if="income" :tex="step===0?'MPL=0.7Y/L,\\quad MPK=0.3Y/K':'C=100+0.6(Y-T),\\quad Y=C+I+G'"/><MathFormula v-else :tex="step===2?'w^*=5,\\quad L^*=70':'s+f>0:\\quad u^*=s/(s+f)'"/><p class="lab-scope">{{income?(step===0?'本页只改变生产能力；下一实验回到共同基准。':'保持Y=1000，封闭经济与充分就业；不是短期IS–LM。'):(step===2?'独立市场，生产率固定；不推断真实政策的全部效果。':'月度比率；固定劳动力，参数改变会从第0月重算。')}}</p></div></section></template>
 <template #resources><div class="lab-resources"><button @click="emit('story')">返回故事</button><button @click="open('资料')">原始设定</button><button @click="open('教材')">教材与边界</button><button @click="open('机制')">机制推导</button></div></template>
-<template #test><button class="lab-test-button" @click="stop();emit('test')">进入本章练习 · 5题 →</button></template>
+<template #test><button class="lab-test-button" @click="stop();emit('test')">进入本章练习 · 5题 <ArrowRight :size="16"/></button></template>
 <dialog ref="dialog" class="lab-detail" @cancel.prevent="close"><header><h2>{{detail}}</h2><button @click="close" aria-label="关闭资料">关闭</button></header><div class="lab-detail-body" tabindex="0"><template v-if="detail==='玩法'"><p>左边选择实验、拖动参数，或使用共同基准和对照方案。右边写预测，再核对计算机制。</p><p>每个实验从共同基准开始；第七章可播放逐月变化、单步前进或回到第0月。返回故事会保留本次角色任务进度。</p></template><template v-else-if="detail==='资料'"><h3>{{docs[id][0]}}</h3><p>{{docs[id][1]}}</p><p>{{docs[id][2]}}</p></template><template v-else-if="detail==='教材'"><p>{{chapterNotes[id]}}</p><p v-if="income">第2章问“如何测量”；本章问“什么决定产出、分配和使用”。不把会计恒等式单独当成因果结论。</p><p v-else>搜寻摩擦、工资下限、工会议价和效率工资提供不同解释。本模块聚焦§7-1—7-3；本章后续关于失业持续时间与群体差异的经验讨论，不能由这张总量图代替。</p></template><template v-else><MathFormula :tex="formula"/><p>{{explanation}}</p><p v-if="!income&&step<2">令下一月失业与本月相同：s(L−U)=fU，整理为(s+f)U=sL。仅在s+f大于零时可除以它求出唯一稳态。</p><p v-if="income&&step===2">储蓄不随r变化，所以图上是竖线；投资需求随r升高而下降。均衡r=(I₀−S)/20。政府购买挤出投资的结论还依赖Y与消费条件保持不变。</p></template></div></dialog>
 </WorkbenchFrame></template>
 <style>

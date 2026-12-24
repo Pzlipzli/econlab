@@ -1,10 +1,11 @@
 <script setup>
+import {ArrowLeft,ArrowRight} from '../pixelArrows.js'
 import CorporateLab from './CorporateLab.vue'
 import {corporateIds} from '../corporateUnits.js'
 import InvestmentLab from './InvestmentLab.vue'
 import {investmentIds} from '../investmentUnits.js'
 import {ref,computed,onMounted,onBeforeUnmount,watch,nextTick,provide} from 'vue'
-import {Play,Pause,ArrowLeft,ArrowRight} from 'lucide-vue-next'
+import {Play,Pause} from 'lucide-vue-next'
 import {microIds} from '../microUnits.js'
 import {microExperiments} from '../microModels.js'
 import MicroLab from './MicroLab.vue'

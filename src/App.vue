@@ -1,6 +1,7 @@
 <script setup>
+import {ArrowRight,ArrowUpRight} from './pixelArrows.js'
 import { computed, ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
-import { ArrowUpRight, ArrowRight, Construction, Languages } from 'lucide-vue-next'
+import {Construction,Languages} from 'lucide-vue-next'
 import { fields, parseRoute, routePath } from './catalog.js'
 import { language, t, text, displayText, readStored, writeStored } from './i18n.js'
 import { closeTerm } from './glossary.js'

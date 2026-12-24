@@ -46,6 +46,7 @@ body dialog button,.econ-design summary,.econ-design .brand,.term-popover strong
   font-family:var(--pixel);font-weight:400;letter-spacing:0
 }
 .econ-design button:focus-visible,body dialog button:focus-visible{outline:3px solid #cf771d;outline-offset:2px}
+.pixel-arrow{display:inline-block;flex:none;vertical-align:-.15em}
 .econ-design button svg.lucide,dialog button svg.lucide{stroke-linecap:square;stroke-linejoin:miter}
 
 /* Navigation */

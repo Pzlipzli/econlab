@@ -1,8 +1,9 @@
 <script setup>
+import {ArrowRight} from '../pixelArrows.js'
 import {ref} from 'vue'
 import TutorSettings from './TutorSettings.vue'
 import {configuring,openSettings} from '../ai/session.js'
-import {Settings,X,HelpCircle,ArrowRight,MessagesSquare} from 'lucide-vue-next'
+import {Settings,X,HelpCircle,MessagesSquare} from 'lucide-vue-next'
 import {t} from '../i18n.js'
 import HoverMenu from './HoverMenu.vue'
 import {guideRecord} from '../guideProgress.js'

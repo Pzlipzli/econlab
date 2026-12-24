@@ -1,6 +1,7 @@
 <script setup>
+import {ArrowLeft,ArrowRight} from '../pixelArrows.js'
 import {ref,computed,nextTick,onBeforeUnmount,watch} from 'vue'
-import {ArrowLeft,ArrowRight,X} from 'lucide-vue-next'
+import {X} from 'lucide-vue-next'
 import {t,language} from '../i18n.js'
 import {recordGuide} from '../guideProgress.js'
 import {workbenchGuideSteps} from '../workbenchGuides.js'

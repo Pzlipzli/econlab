@@ -1,9 +1,9 @@
 <script setup>
+import {ArrowRight} from '../pixelArrows.js'
 import PredictionCross from './PredictionCross.vue'
 import {computed} from 'vue'
 import {language,t} from '../i18n.js'
 import {format,pair} from '../predictions/experiment.js'
-import {ArrowRight} from 'lucide-vue-next'
 const props=defineProps({spec:Object,position:Number,enabled:Boolean,explored:Boolean})
 const emit=defineEmits(['adjust'])
 const en=computed(()=>language.value==='en')

@@ -1,6 +1,7 @@
 <script setup>
+import {ArrowLeft,ArrowRight,ArrowUpRight,ChevronRight} from '../pixelArrows.js'
 import {computed,ref,reactive,watch,onMounted,onBeforeUnmount} from 'vue'
-import {Play,Pause,RotateCcw,ArrowLeft,ArrowRight,ChevronRight,BookOpen,FileText,Link,Library,X} from 'lucide-vue-next'
+import {Play,Pause,RotateCcw,BookOpen,FileText,Link,Library,X} from 'lucide-vue-next'
 import {configs,clampState,changed,solve,fmt} from '../classicModels.js'
 import {classicLessons,resources} from '../classicLessons.js'
 import {t,text,language,readStored,writeStored} from '../i18n.js'
@@ -72,8 +73,8 @@ onBeforeUnmount(()=>{clearInterval(timer);document.removeEventListener('visibili
   <nav class="detail-nav"><button v-for="item in menus" :key="item.id" :aria-pressed="detailTab===item.id" @click="detailTab=item.id;closeTerm()">{{ item.label }}</button></nav>
   <div class="detail-content"><template v-if="detailTab==='assumptions'"><ul><li v-for="(item,i) in resources[id].assumptions" :key="i"><EconText :text="text(item)"/></li></ul><p>{{ t('说明由模型方程和规则生成，尚未接入 LLM。','Explanations follow model equations and rules; no LLM is connected.') }}</p></template>
    <template v-else-if="detailTab==='explanation'"><p>{{ t('以下说明随当前参数更新；步骤表示解释顺序。','These explanations update with current parameters; steps show the explanatory sequence.') }}</p><ol><li v-for="(item,i) in allLessons" :key="i"><strong>{{ item.label }}</strong><p><EconText :text="item.explanation"/></p></li></ol></template>
-   <template v-else-if="detailTab==='related'"><a v-for="item in resources[id].related" :key="item[0]" :href="item[0]" class="related-card" @click="closeDetail"><strong>{{ item[0]==='#/micro/supply'?t('供需均衡','Supply & demand'):item[1] }}</strong><span>{{ t('进入实验工作台 →','Open model workbench →') }}</span></a></template>
-   <template v-else><p>{{ t('模型使用教学参数；以下教材和研究提供理论依据。部分论文全文可能需要访问权限。','Parameters are illustrative. These academic sources support the theory; some full texts may require access.') }}</p><a v-for="item in resources[id].references" :key="item[1]" :href="item[1]" class="reference-card" target="_blank" rel="noopener noreferrer"><strong>{{ item[0] }} ↗</strong></a><h3>{{ t('场景素材','Scene credits') }}</h3><p>Modern Exteriors · <a href="https://limezu.itch.io/" target="_blank" rel="noopener noreferrer">LimeZu ↗</a></p></template>
+   <template v-else-if="detailTab==='related'"><a v-for="item in resources[id].related" :key="item[0]" :href="item[0]" class="related-card" @click="closeDetail"><strong>{{ item[0]==='#/micro/supply'?t('供需均衡','Supply & demand'):item[1] }}</strong><span>{{ t('进入实验工作台','Open model workbench') }} <ArrowRight :size="16"/></span></a></template>
+   <template v-else><p>{{ t('模型使用教学参数；以下教材和研究提供理论依据。部分论文全文可能需要访问权限。','Parameters are illustrative. These academic sources support the theory; some full texts may require access.') }}</p><a v-for="item in resources[id].references" :key="item[1]" :href="item[1]" class="reference-card" target="_blank" rel="noopener noreferrer"><strong>{{ item[0] }} <ArrowUpRight :size="14"/></strong></a><h3>{{ t('场景素材','Scene credits') }}</h3><p>Modern Exteriors · <a href="https://limezu.itch.io/" target="_blank" rel="noopener noreferrer">LimeZu <ArrowUpRight :size="14"/></a></p></template>
   </div>
  </dialog>
 </template>

@@ -11,5 +11,9 @@ export const places=[
 {id:'mayaHome',name:'Maya 的家',en:'Maya’s Home',x:555,y:500,type:'home',address:'林荫巷 5 号',description:'Maya 的住所，与面包店分开。',entity:'Maya'},
 {id:'noahHome',name:'Noah 的家',en:'Noah’s Home',x:755,y:500,type:'home',address:'林荫巷 7 号',description:'Noah 的住所，与维修店分开。',entity:'Noah'}]
 export const roads=[{name:'市政大道',d:'M30 190H850'},{name:'商业街',d:'M30 380H850'},{name:'林荫巷',d:'M30 580H850'},{name:'枫叶路',d:'M430 190V580'}]
-export function routeBetween(from,to){const a=places.find(p=>p.id===from),b=places.find(p=>p.id===to);if(!a||!b)return '';const ay=a.y+80,by=b.y+80;return `M${a.x} ${ay}H430V${by}H${b.x}`}
+export function routeBetween(from,to){
+ const a=places.find(p=>p.id===from),b=places.find(p=>p.id===to)
+ if(!a||!b)return []
+ return [{x:a.x,y:a.y+80},{x:430,y:a.y+80},{x:430,y:b.y+80},{x:b.x,y:b.y+80}]
+}
 export function stageCast(l){if(l.cast)return l.cast;const host={bank:'Alice',bakery:'Maya',workshop:'Noah'}[l.scene];return [...new Set([host,'Alice',l.speaker,...(l.payment?[l.payment.from,l.payment.to].filter(n=>people[n]):[])])].filter(Boolean)}

@@ -1,8 +1,9 @@
 <script setup>
+import {ArrowRight} from '../pixelArrows.js'
 import {language} from '../i18n.js'
 import {personName} from '../personNames.js'
 import {ref,computed,onMounted,onBeforeUnmount,nextTick} from 'vue'
-import {X,Check,ArrowRight,BookOpen} from 'lucide-vue-next'
+import {X,Check,BookOpen} from 'lucide-vue-next'
 import {storyJobs,taskState,validateTask} from '../storyTasks.js'
 const props=defineProps({chapter:String,index:Number,completed:Object,drafts:Object,accepted:Boolean})
 const emit=defineEmits(['close','accept','draft','complete','ledger','attempt'])

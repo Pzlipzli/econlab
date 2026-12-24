@@ -1,6 +1,7 @@
 <script setup>
+import {ArrowLeft,ArrowRight} from '../pixelArrows.js'
 import {ref,reactive,computed,onBeforeUnmount,nextTick,watch} from 'vue'
-import {ArrowRight,ArrowLeft,Send,RotateCcw,BookOpen,X,Maximize} from 'lucide-vue-next'
+import {Send,RotateCcw,BookOpen,X,Maximize} from 'lucide-vue-next'
 import {configs,solveISLM,fmt} from '../classicModels.js'
 import {resources} from '../classicLessons.js'
 import {t,text,language} from '../i18n.js'

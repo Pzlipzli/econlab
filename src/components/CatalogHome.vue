@@ -1,6 +1,7 @@
 <script setup>
+import {ArrowUpRight} from '../pixelArrows.js'
 import {ref,computed,watch} from 'vue'
-import {Bookmark,ArrowUpRight} from 'lucide-vue-next'
+import {Bookmark} from 'lucide-vue-next'
 import {fields} from '../catalog.js'
 import {t,text} from '../i18n.js'
 import {learningProgress,isLearningComplete,completedInField} from '../learningProgress.js'

@@ -1,6 +1,7 @@
 <script setup>
+import {ArrowRight,ChevronLeft,ChevronRight} from '../pixelArrows.js'
 import {computed,ref,watch,onMounted,onBeforeUnmount} from 'vue'
-import {Play,Pause,ChevronLeft,ChevronRight,RotateCcw,Maximize,Minimize,BookOpen,X,ArrowRight} from 'lucide-vue-next'
+import {Play,Pause,RotateCcw,Maximize,Minimize,BookOpen,X} from 'lucide-vue-next'
 import {dismissBackdrop} from '../dialogDismiss.js'
 import {t,language} from '../i18n.js'
 import {replayLedger} from '../settlementInfra.js'

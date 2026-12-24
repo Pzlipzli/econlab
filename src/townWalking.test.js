@@ -2,7 +2,7 @@ import test from 'node:test'
 import {mapSize,roadSegments,riverBanks} from './townExterior.js'
 import assert from 'node:assert/strict'
 import {townPeople,townPlaces} from './testTownData.js'
-import {walker,actorImage,placeImage} from './townWalking.js'
+import {walker,walkingPath,alongRoute,actorImage,placeImage} from './townWalking.js'
 import {existsSync} from 'node:fs'
 test('every walker has finite positions and valid direction frames across the complete town',()=>{for(const [i,p] of townPeople.entries()){assert.ok(existsSync('public'+actorImage(p.id,i)));for(const t of [0,1,20,60,150,300]){const w=walker(p,i,townPlaces,t);assert.ok(Number.isFinite(w.x)&&Number.isFinite(w.y));assert.ok(w.x>=0&&w.x<=mapSize.width&&w.y>=0&&w.y<=mapSize.height);assert.ok(w.frame+w.direction<24)}}for(const p of townPlaces)if(p.type!=='park')assert.ok(existsSync('public'+placeImage(p)),p.id)})
 
@@ -46,5 +46,21 @@ test('boulevard journeys use the correct sidewalk and walkers independently rout
   }
   const distance=len(back)/2,actual=walker(person,0,townPlaces,(len(forward)+distance)/32),expected=alongRoute(back,distance)
   assert.ok(Math.abs(actual.x-expected.x)<1e-6&&Math.abs(actual.y-expected.y)<1e-6)
+ }
+})
+
+test('a short lane change moves sideways without flashing a different facing direction',()=>{
+ const points=[{x:0,y:0},{x:100,y:0},{x:100,y:16},{x:160,y:16},{x:160,y:100}]
+ assert.deepEqual(alongRoute(points,108),{x:100,y:8,direction:0})
+ assert.equal(alongRoute(points,182).direction,18)
+ assert.deepEqual(alongRoute(points,260.000001),{x:160,y:100,direction:18})
+})
+
+test('cached commutes give the same sprite and position as a fresh route in both directions',()=>{
+ for(const [i,person] of townPeople.entries()){
+  const path=walkingPath(person,townPlaces)
+  for(const t of [0,12.4,60,150,300]){
+   assert.deepEqual(walker(person,i,townPlaces,t,path),walker(person,i,townPlaces,t))
+  }
  }
 })

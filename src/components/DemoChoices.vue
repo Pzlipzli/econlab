@@ -1,5 +1,6 @@
 <script setup>
-import {BookOpen,ArrowUpRight} from 'lucide-vue-next'
+import {ArrowUpRight} from '../pixelArrows.js'
+import {BookOpen} from 'lucide-vue-next'
 </script>
 <template><section class="chapter-library"><header><small>ECONLAB · INTERNAL PREVIEW</small><h2>每一章，一个完整的学习模块。</h2><p>扮演角色完成故事，再进入同一章的工作台与练习。</p></header><article v-for="c in [{n:2,title:'雨天的早餐订单',subtitle:'宏观经济数据',body:'订单临时减少，早餐已经做好。扮演 Alice，核准付款、整理生产记录、核实涨价与就业，完成五项工作并签发今晚的简报。',module:'#/macro/data/module'},{n:11,title:'柜台另一边',subtitle:'IS–LM：收入与利率',body:'扮演银行客户经理 Alice，为 Maya 与 Noah 测算融资、核对购债与放款，追踪财政与货币政策下的投资变化。',module:'#/macro/islm/module'}]" :key="c.n"><div class="chapter-number"><small>CHAPTER</small><strong>{{String(c.n).padStart(2,'0')}}</strong></div><div class="chapter-copy"><small>{{c.subtitle}}</small><h3>{{c.title}}</h3><p>{{c.body}}</p><p class="chapter-flow">完整角色任务故事 → 工作台 → 练习</p><nav><a :href="c.module"><BookOpen :size="18"/>进入本章学习<ArrowUpRight :size="16"/></a></nav></div></article><p class="internal-setup-note">测试站的数据和设置独立保存。Chapter 2 无需 AI 服务；原 IS–LM 的 AI 教师需在本测试站单独配置。</p></section></template>
 <style>

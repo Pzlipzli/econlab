@@ -1,4 +1,5 @@
 <script setup>
+import {ArrowUpRight} from '../pixelArrows.js'
 import TutorPanel from './TutorPanel.vue'
 import {labSnapshot} from '../ai/client.js'
 import {t} from '../i18n.js'
@@ -43,7 +44,7 @@ const props=defineProps({speaker:String,dialogue:String})
 <WorkbenchPages v-show="rightTab==='resources'" :active="rightTab==='resources'" label="参考资料"><slot name="resources"/></WorkbenchPages>
 <TutorPanel v-show="rightTab==='conversation'" :key="exploration?.key" :lesson="lesson"/>
 
-</div><div class="workbench-test"><button v-if="theory" class="theory-open" @click="theoryDialog.open()">理论推导与计算过程 ↗</button><slot name="test"/></div></aside></div>
+</div><div class="workbench-test"><button v-if="theory" class="theory-open" @click="theoryDialog.open()">理论推导与计算过程 <ArrowUpRight :size="14"/></button><slot name="test"/></div></aside></div>
 <TheoryDialog v-if="theory" ref="theoryDialog" :theory="theory"><slot name="explanation"/></TheoryDialog><slot/></div></div></template>
 <style>
 .tutor-chat-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:3px}.compact-islm-lab .tutor-chat-heading label{margin:0}.tutor-chat-heading .tutor-history-trigger{padding-top:0;padding-bottom:0}

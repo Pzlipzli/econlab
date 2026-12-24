@@ -1,4 +1,5 @@
 <script setup>
+import {ArrowUpRight} from '../pixelArrows.js'
 import {computed,ref} from 'vue'
 import {t,displayText} from '../i18n.js'
 const props=defineProps({config:Object,values:Object,story:Object,design:Object,solve:Function,period:Number})
@@ -17,7 +18,7 @@ function use(p){emit('apply',{...p});dialog.value.close()}
 <template>
 <div class="case-line">
  <strong>{{displayText(design.question)}}</strong>
- <button class="case-open" @click="emit('opening');dialog.showModal()">{{t('并排比较','Compare cases')}} ↗</button>
+ <button class="case-open" @click="emit('opening');dialog.showModal()">{{t('并排比较','Compare cases')}} <ArrowUpRight :size="14"/></button>
 </div>
 <Teleport to="body">
  <dialog class="case-sheet" ref="dialog" aria-labelledby="case-heading" @click.self="dialog.close()" @keydown.stop>

@@ -1,6 +1,7 @@
 <script setup>
+import {ArrowDown,ArrowRight,ArrowUp} from '../pixelArrows.js'
 import {computed,ref,onMounted,onBeforeUnmount} from 'vue'
-import {X,ArrowRight,ArrowDown,ArrowUp,Minus} from 'lucide-vue-next'
+import {X,Minus} from 'lucide-vue-next'
 import {language,displayText,t} from '../i18n.js'
 import {pair,format,options,correct,responseParts,question} from '../predictions/experiment.js'
 import StoryTutorButton from './StoryTutorButton.vue'

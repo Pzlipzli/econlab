@@ -33,3 +33,43 @@ export function projectToRoute(points,point){
  }
  return best
 }
+
+// Merge straight grid cells without cutting across bends or doubling back.
+function corners(points){
+ const out=[]
+ for(const p of points){
+  const a=out.at(-2),b=out.at(-1)
+  if(b&&b.x===p.x&&b.y===p.y)continue
+  if(a&&((a.x===b.x&&b.x===p.x&&(p.y-b.y)*(b.y-a.y)>0)||
+         (a.y===b.y&&b.y===p.y&&(p.x-b.x)*(b.x-a.x)>0)))out.pop()
+  out.push(p)
+ }
+ return out
+}
+const svgPath=points=>points.map((p,i)=>(i?'L':'M')+p.x+','+p.y).join(' ')
+
+export function guideGeometry(points,width){
+ const line=corners(points),end=routeEndpoint(line),arrows=[]
+ if(!end||width<=0)return null
+ const length=pathLength(line)
+ // Count from fixed corners toward the actor. Trimming the travelled path
+ // leaves the position, Vue key and pulse phase of every visible arrow intact.
+ let tail=0
+ for(let i=line.length-1;i>0;i--){
+  const a=line[i-1],b=line[i],dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)
+  const angle=Math.atan2(dy,dx)*180/Math.PI
+  const leg=line.length-1-i
+  for(let slot=0;;slot++){
+   const d=width*((leg?1.45:2.55)+slot*4.5)
+   if(d+width*.85>=len)break
+   const ahead=length-tail-d
+   // Let the nearest mark disappear under the actor, not above their head.
+   const clearance=dy<0?3.4:1.3
+   const opacity=Math.min(1,Math.max(0,ahead/width-clearance))
+   if(opacity>0)arrows.push({key:leg+'-'+slot,x:b.x-d*(dx/len),y:b.y-d*(dy/len),angle,opacity,toEnd:tail+d})
+  }
+  tail+=len
+ }
+ const trim=Math.min(width,Math.hypot(end.x-line.at(-2).x,end.y-line.at(-2).y))
+ return {path:svgPath(line),ribbon:svgPath(routeSlice(line,0,length-trim)),end,arrows}
+}

@@ -1,6 +1,6 @@
 <script setup>
+import {ChevronDown} from '../pixelArrows.js'
 import { ref, nextTick, onMounted, onBeforeUnmount } from 'vue'
-import { ChevronDown } from 'lucide-vue-next'
 defineProps({ label:String, align:{type:String,default:'left'} })
 const open=ref(false), trigger=ref(null), menu=ref(null), root=ref(null)
 let timer, hoverOpened=false

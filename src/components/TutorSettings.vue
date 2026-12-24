@@ -1,4 +1,5 @@
 <script setup>
+import {ArrowUpRight} from '../pixelArrows.js'
 import {tutorMessage} from '../ai/messages.js'
 import {computed,ref,watch,onMounted,onBeforeUnmount} from 'vue'
 import {X, KeyRound, Trash2, Check, LoaderCircle} from 'lucide-vue-next'
@@ -68,7 +69,7 @@ onBeforeUnmount(()=>{secret.value.value=''; dialog.value.close()})
     </label>
     <div class="api-notice">
       <strong>{{t('浏览器直连','Direct from your browser')}} · {{host}}</strong>
-      <p v-if="routed"><a href="https://openrouter.ai/models" target="_blank" rel="noopener noreferrer">{{t('查看模型 ID','Find model IDs')}} ↗</a> · {{t('OpenRouter 会将内容交给下游服务商。','OpenRouter forwards content to its upstream providers.')}}</p>
+      <p v-if="routed"><a href="https://openrouter.ai/models" target="_blank" rel="noopener noreferrer">{{t('查看模型 ID','Find model IDs')}} <ArrowUpRight :size="14"/></a> · {{t('OpenRouter 会将内容交给下游服务商。','OpenRouter forwards content to its upstream providers.')}}</p>
       <p v-if="choice==='qwen'">{{t('使用阿里云百炼北京地域的密钥。','Use a DashScope key for the Beijing region.')}}</p>
       <p>{{t('密钥只在本页内存中使用，刷新即清除。请在可信设备上使用限额密钥。','Keys stay in page memory until reload. Use a limited key on a trusted device.')}}</p>
       <p>{{t('测试与提问可能计费，须遵守服务商的地区和账户条款。','Tests and questions may incur charges. Provider region and account terms apply.')}}</p>

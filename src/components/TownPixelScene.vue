@@ -3,11 +3,20 @@ import {computed} from 'vue'
 import RouteGuide from './RouteGuide.vue'
 import TownMapArtwork from './TownMapArtwork.vue'
 import {mapSize} from '../townExterior.js'
-import {walker,actorImage} from '../townWalking.js'
+import {walker,walkingPath,actorImage} from '../townWalking.js'
 const props=defineProps({places:Array,people:Array,time:Number,selected:String,followed:Object,journey:Array,camera:Object});defineEmits(['select','person','walk'])
 const viewBox=computed(()=>props.camera?`${props.camera.x} ${props.camera.y} ${props.camera.width} ${props.camera.height}`:`0 0 ${mapSize.width} ${mapSize.height}`)
 const displayPlaces=computed(()=>props.places.map(p=>{const [l,t,r,b]=p.artworkBox||[p.x-p.width/2,p.y-p.height/2,p.x+p.width/2,p.y+p.height/2];return {...p,x:(l+r)/2,y:(t+b)/2,width:r-l,height:b-t}}).sort((a,b)=>(a.artworkOrder??0)-(b.artworkOrder??0)))
-const walking=computed(()=>props.people.map((p,i)=>({...walker(p,i,props.places,props.time),...(props.followed?.id===p.id?props.followed:{}),sprite:props.followed?.id===p.id&&props.followed.sprite?props.followed.sprite:actorImage(p.id,i)})).sort((a,b)=>a.y-b.y))
+// Route finding is independent of the animation clock.
+const residents=computed(()=>props.people.map((person,i)=>({
+ person,route:walkingPath(person,props.places),sprite:actorImage(person.id,i)
+})))
+const walking=computed(()=>{
+ if(props.followed)return [{...props.people[0],...props.followed}]
+ return residents.value.map(({person,route,sprite},i)=>({
+  ...walker(person,i,props.places,props.time,route),sprite
+ })).sort((a,b)=>a.y-b.y)
+})
 </script>
 <template><svg @click.self="followed&&$emit('person',null)" :viewBox="viewBox" :width="mapSize.width" :height="mapSize.height" class="pixel-scene" :aria-label="camera?'跟随当前人物的小镇近景地图':'中心商业功能区、外围住宅与绿荫道路的小镇外部地图'">
 <TownMapArtwork @click="followed&&$emit('person',null)"/>

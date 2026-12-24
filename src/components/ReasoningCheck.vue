@@ -1,6 +1,7 @@
 <script setup>
+import {ArrowLeft,ArrowRight} from '../pixelArrows.js'
 import {ref,computed,onMounted,nextTick,watch} from 'vue'
-import {ArrowLeft,ArrowRight,ClipboardPenLine,CircleCheck,MessagesSquare,X} from 'lucide-vue-next'
+import {ClipboardPenLine,CircleCheck,MessagesSquare,X} from 'lucide-vue-next'
 import {language,displayText,t} from '../i18n.js'
 import {connection,openSettings,useModelRequest} from '../ai/session.js'
 import {tutorMessage} from '../ai/messages.js'
