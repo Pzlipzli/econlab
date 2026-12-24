@@ -57,6 +57,14 @@ export function workbenchTheory(key,params,result){
  for(const group of groups)if(group.experiments[id]){config=group.experiments[id][step];entry=group.content[config.kind];source=group.source(id);break}
  if(!entry){entry=macro[key];source=id==='islm'?'曼昆《宏观经济学》第8版，第11–12章：总需求与IS–LM。':id==='data'?reportNotes:'曼昆《宏观经济学》第8版。'+chapterNotes[id];p=macroTheoryState(id,step,params)}
  if(!entry)throw Error('Missing theory content: '+key)
+ if(config?.kind==='settlement'){
+  const brief=p.stage===0?'期初先核对两行的资产、负债与权益，记录存款和准备金的系统合计。':
+   p.stage===1?entry.brief:result.audit.blocked?result.note:
+   p.stage===3?'实际还本额取计划额与可用余额的较小值。银行贷款与客户存款同步减少，准备金不因还本而变。':
+   p.sameBank?'同行支付改变两名客户各自的余额，A 行存款合计不变。支付本身不需要向 B 行转移准备金。':
+   '跨行支付从A行转出准备金、向B行转入准备金，系统存款与系统准备金合计不因此改变。'
+  entry={...entry,brief}
+ }
  let numeric=[...entry.numeric]
  if(config?.kind==='risk'&&p.aversion===0)numeric=[numeric[0],'CE=E[L]={{m:确定性等价损失}}']
  if(config?.kind==='corridor'&&p.access===1)numeric=numeric.slice(0,1)

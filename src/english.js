@@ -1,3 +1,4 @@
+import './moneyQuiz.js'
 import './macroTransfer.js'
 import './dataTransfer.js'
 import './longRunTransfer.js'

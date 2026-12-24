@@ -1,5 +1,7 @@
 <script setup>
-import {language} from '../i18n.js'
+import CaseComparison from './CaseComparison.vue'
+import {moneyCases,moneyResults} from '../moneyCases.js'
+import {language,displayText,t} from '../i18n.js'
 import {ref,computed,watch} from 'vue'
 import ResultVisual from './ResultVisual.vue'
 import {useExploration} from '../useExploration.js'
@@ -7,11 +9,12 @@ import WorkbenchFrame from './WorkbenchFrame.vue'
 import ParameterSlider from './ParameterSlider.vue'
 import MathFormula from './MathFormula.vue'
 import {moneyUnits} from '../moneyUnits.js'
+import {moneyChapters} from '../predictions/moneyChapters.js'
 import {moneyExperiments,initialMoney,solveMoney} from '../moneyModels.js'
 import {moneyBook,moneySources,moneySourceNote} from '../moneySources.js'
-const props=defineProps({id:String}),emit=defineEmits(['test'])
+const props=defineProps({id:String,storyPreset:Object}),emit=defineEmits(['test'])
 const unit=moneyUnits.find(u=>u.id===props.id),tabs=moneyExperiments[props.id]
-const index=ref(0),values=ref(initialMoney(props.id)),prediction=ref(''),checked=ref(false),question=ref(''),reply=ref(''),error=ref(''),busy=ref(false)
+const index=ref(props.storyPreset?.step??0),values=ref({...(props.storyPreset?.params??initialMoney(props.id,index.value))}),prediction=ref(''),checked=ref(false),question=ref(''),reply=ref(''),error=ref(''),busy=ref(false)
 const config=computed(()=>tabs[index.value]),current=computed(()=>solveMoney(config.value.kind,values.value)),base=computed(()=>solveMoney(config.value.kind,exploration.reference.params))
 
 const exploration=useExploration({key:()=>props.id+':'+index.value,title:()=>config.value.name,controls:()=>config.value.controls,read:()=>values.value,initial:()=>initialMoney(props.id,index.value),apply:p=>{values.value=p},solve:p=>solveMoney(config.value.kind,p)})
@@ -21,17 +24,33 @@ const lines=computed(()=>[...base.value.series.map((s,i)=>({...s,baseline:true,c
 const colors=['#356fa3','#b8663e','#77639b']
 const sx=x=>58+x/config.value.axes.x*490,sy=y=>282-y/config.value.axes.y*238
 const path=points=>points.map(([x,y],i)=>`${i?'L':'M'}${sx(x)},${sy(y)}`).join(' ')
-function select(i){index.value=i;values.value=initialMoney(props.id,i);prediction.value='';checked.value=false;reply.value='';error.value=''}
-function preset(type){values.value={...initialMoney(props.id,index.value),...(type==='base'?{}:config.value[type])};checked.value=false;reply.value=''}
+function select(i){index.value=i;values.value=props.storyPreset?.step===i?{...props.storyPreset.params}:initialMoney(props.id,i);prediction.value='';checked.value=false;reply.value='';error.value=''}
+const design=computed(()=>moneyCases[props.id][index.value])
+const comparison=computed(()=>({
+ kind:props.id,name:config.value.name,
+ controls:config.value.controls.map(c=>c.options?{...c,format:v=>displayText(c.options[v])}:c),
+ note:config.value.kind==='settlement'
+  ? t('独立的两行实验，单位为万元。步骤 0 期初，1 放款，2 付款，3 还本。','Separate two-bank exercise in units of 10,000. Steps 0 to 3 show opening balances, lending, payment and repayment.')
+  : t('独立教学情形，试算不改变小镇账本。','Illustrative scenarios. These comparisons do not change the town accounts.')
+}))
+const compareValues=p=>moneyResults(config.value.kind,p)
+const matches=p=>Object.entries(p).every(([k,x])=>Math.abs(values.value[k]-x)<1e-8)
+function applyPlan(p){
+ values.value={...p}
+ prediction.value='';checked.value=false;reply.value='';error.value=''
+ exploration.compare('s0')
+}
 watch(values,()=>{checked.value=false;reply.value=''},{deep:true})
 watch(()=>exploration.reference.id,()=>{reply.value='';error.value=''})
 watch(language,()=>{reply.value='';error.value=''})
 
 </script>
-<template><WorkbenchFrame class="money-lab" :speaker="unit.hero" :dialogue="unit.goal">
+<template><WorkbenchFrame class="money-lab" :speaker="unit.hero" :dialogue="moneyChapters[id].goal">
 <template #steps><div class="lab-steps"><nav aria-label="选择实验"><button v-for="(tab,i) in tabs" :key="tab.kind" :aria-current="i===index?'step':undefined" @click="select(i)">{{tab.name}}</button></nav></div></template>
-<template #chart><section class="lab-main-chart money-chart" :data-experiment="config.kind"><header><div><small>实验 {{index+1}} / {{tabs.length}}</small><h2>{{config.name}}</h2></div><span class="money-simulation">独立试算</span></header>
-<div v-if="config.kind==='settlement'" class="money-booking-steps" aria-label="逐笔记账"><button v-for="(label,i) in ['期初','贷款到账','跨行付款','偿还本金']" :key="label" :aria-pressed="values.stage===i" @click="values.stage=i">{{i}} · {{label}}</button></div>
+<template #chart><section class="lab-main-chart money-chart" :data-experiment="config.kind"><header><div><small>实验 {{index+1}} / {{tabs.length}}</small><h2>{{config.name}}</h2></div><CaseComparison :config="comparison" :values="values" :story="storyPreset" :design="design" :solve="compareValues" @apply="applyPlan"/></header>
+<div v-if="config.kind==='settlement'" class="money-booking-steps" aria-label="逐笔记账"><button v-for="(label,i) in ['期初','贷款到账',values.sameBank?'同行支付':'跨行付款','偿还本金']" :key="label" :aria-pressed="values.stage===i" @click="values.stage=i">{{i}} · {{label}}</button>
+ <strong v-if="current.audit.blocked" role="status" class="money-blocked">{{t('准备金不足，付款暂停','Insufficient reserves. Payment on hold.')}}</strong>
+</div>
 <div class="money-visual">
 <div v-if="current.series.length&&current.flows.length" class="money-flows"><div v-for="(flow,i) in current.flows" :key="i" class="money-flow"><strong>{{flow[0]}}</strong><div><span>{{flow[1]}}</span><svg viewBox="0 0 120 20" aria-hidden="true"><path d="M2 10H114M104 3L114 10L104 17"/></svg></div><strong>{{flow[2]}}</strong></div></div>
 <svg v-if="current.series.length" viewBox="0 0 600 338" class="money-svg" role="img" :aria-label="config.name+'，当前与所选对照'"><defs><clipPath :id="'money-clip-'+id"><rect x="58" y="35" width="490" height="247"/></clipPath></defs><path d="M58 35V282H548" fill="none" stroke="#566e60"/><g v-for="i in 6" :key="i"><path :d="`M58 ${sy((i-1)*config.axes.y/5)}H548`" stroke="#dde4d9"/><text x="50" :y="sy((i-1)*config.axes.y/5)+4" text-anchor="end">{{fmt((i-1)*config.axes.y/5)}}</text><text :x="sx((i-1)*config.axes.x/5)" y="304" text-anchor="middle">{{fmt((i-1)*config.axes.x/5)}}</text></g><text x="58" y="22">{{config.axes.yLabel}}</text><text x="300" y="330" text-anchor="middle">{{config.axes.xLabel}}</text><g :clip-path="`url(#money-clip-${id})`"><path v-for="(s,i) in lines" :key="i" :d="path(s.points)" fill="none" :stroke="colors[s.color%3]" :opacity="s.baseline?.4:1" :stroke-width="s.baseline?2:3" :stroke-dasharray="s.baseline?'7 5':undefined"/><g v-for="p in current.points" :key="p[2]"><circle :cx="sx(p[0])" :cy="sy(p[1])" r="5" fill="#ae482f" stroke="white"/><title>{{p[2]}} · {{fmt(p[0])}}, {{fmt(p[1])}}</title></g></g></svg>
@@ -40,14 +59,14 @@ watch(language,()=>{reply.value='';error.value=''})
 </div>
 <div v-if="current.series.length" class="money-metrics"><article v-for="m in current.metrics" :key="m.label" class="metric-selectable" :class="{'metric-focused':exploration.metric?.label===m.label}" role="button" tabindex="0" :aria-pressed="exploration.metric?.label===m.label" @click="exploration.focusMetric(m.label)" @keydown.enter.prevent="exploration.focusMetric(m.label)" @keydown.space.prevent="exploration.focusMetric(m.label)"><small>{{m.label}}</small><strong>{{fmt(m.value)}} <span>{{m.unit}}</span></strong><small v-if="baselineMetric(m.label)">对照 {{fmt(baselineMetric(m.label).value)}} {{m.unit}}</small><small v-else>对照条件下无此指标</small></article></div>
 </section></template>
-<template #parameters><section class="lab-parameters money-parameters"><header><h3>改变条件，观察机制</h3><button @click="preset('base')">重置本实验</button></header><div class="money-presets"><button @click="preset('change')">主要变化</button><button @click="preset('edge')">边界对照</button></div><div class="lab-slider-grid"><template v-for="control in config.controls" :key="control.key"><label v-if="control.options" class="money-select" @focusin="exploration.focusControl(control.key)">{{control.label}}<select :value="values[control.key]" @change="values[control.key]=Number($event.target.value)"><option v-for="(label,i) in control.options" :key="label" :value="i">{{label}}</option></select></label><ParameterSlider v-else :param="control" :label="control.label" :value="values[control.key]" @change="values[control.key]=$event"/></template></div></section></template>
+<template #parameters><section class="lab-parameters money-parameters"><header><h3>{{t('改变条件','Change conditions')}}</h3><button @click="applyPlan(design.plans[0].params)">{{t('重置','Reset')}}</button></header><div class="money-presets"><button v-for="plan in design.plans" :key="plan.label" class="case-apply" :aria-pressed="matches(plan.params)" @click="applyPlan(plan.params)">{{displayText(plan.label)}}</button></div><div class="lab-slider-grid"><template v-for="control in config.controls" :key="control.key"><label v-if="control.options" class="money-select" @focusin="exploration.focusControl(control.key)">{{control.label}}<select :value="values[control.key]" @change="values[control.key]=Number($event.target.value)"><option v-for="(label,i) in control.options" :key="label" :value="i">{{label}}</option></select></label><ParameterSlider v-else :param="control" :label="control.label" :value="values[control.key]" @change="values[control.key]=$event"/></template></div></section></template>
 <template #chat><section class="lab-chat money-reflection"><h3>先预测，再核对</h3><label for="money-prediction">你预计哪个结果会变，为什么？</label><textarea id="money-prediction" v-model="prediction" rows="2" placeholder="写下变化方向和保持不变的条件"></textarea><button :disabled="!prediction.trim()" @click="checked=true">核对机制</button><p v-if="checked">{{current.note}} 对照初始值检查自己的理由；这里不自动判定自由回答对错。</p></section></template>
 
 
 <template #explanation><p class="money-result" role="status">{{current.note}}</p><details class="money-source"><summary>查看明细与判断依据</summary><div v-if="current.banks.length" class="money-ledgers"><article v-for="bank in current.banks" :key="bank.name"><h3>{{bank.name}}</h3><div class="money-taccounts"><section><h4>资产</h4><p v-for="row in bank.assets" :key="row[0]"><span>{{row[0]}}</span><b>{{fmt(row[1])}}</b></p><footer>合计 <b>{{fmt(bank.assets.reduce((n,r)=>n+r[1],0))}}</b></footer></section><section><h4>负债与权益</h4><p v-for="row in bank.liabilities" :key="row[0]"><span>{{row[0]}}</span><b>{{fmt(row[1])}}</b></p><p :class="{negative:bank.equity<0}"><span>权益</span><b>{{fmt(bank.equity)}}</b></p><footer>合计 <b>{{fmt(bank.liabilities.reduce((n,r)=>n+r[1],bank.equity))}}</b></footer></section></div></article></div>
 <div v-if="current.rows.length" class="money-table-scroll"><table><thead><tr><th v-for="h in current.headers" :key="h">{{h}}</th></tr></thead><tbody><tr v-for="(row,i) in current.rows" :key="i"><td v-for="(cell,j) in row" :key="j">{{fmt(cell)}}</td></tr></tbody></table></div>
 <div class="money-evidence" v-if="current.cards.length"><article v-for="c in current.cards" :key="c.title" :class="c.status"><h3>{{c.title}}</h3><p>{{c.body}}</p></article></div></details><section class="lab-explanation money-explanation"><h3>{{config.formula?'计算与适用条件':'判断依据与适用条件'}}</h3><MathFormula v-if="config.formula" :tex="config.formula"/><p>{{config.assumptions}}</p><p>{{unit.limit}}</p></section></template>
-<template #resources><details class="money-source"><summary>教材依据与剧情对应</summary><p>{{moneyBook}}，{{moneySources[id]}}。</p><p>{{moneySourceNote}}</p><p>本实验对应：</p><ul><li v-for="i in config.beats" :key="i">{{unit.steps[i].title}}</li></ul><p>{{unit.bridge}}</p></details></template>
+<template #resources><details class="money-source"><summary>教材依据与剧情对应</summary><p>{{moneyBook}}，{{moneySources[id]}}。</p><p>{{moneySourceNote}}</p><p>本实验对应：</p><ul><li v-for="i in config.beats" :key="i">{{moneyChapters[id].scenes[i].title}}</li></ul><p>{{unit.bridge}}</p></details></template>
 <template #test><button class="lab-test-button" @click="emit('test')">进入本单元练习 · 5题</button></template>
 </WorkbenchFrame></template>
 <style>

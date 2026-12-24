@@ -208,3 +208,9 @@ html:has(.fixed-workbench),body:has(.fixed-workbench){height:100%;overflow:hidde
 .fixed-workbench .policy-case-copy p{margin:0}
 .learning-module .fixed-workbench .advanced-chart:has(.case-line) .advanced-metrics{grid-template-columns:repeat(3,minmax(0,1fr));padding:2px 0 8px}
 .learning-module .fixed-workbench .advanced-chart:has(.case-line) .advanced-metrics>div{flex-direction:row;align-items:baseline;gap:10px}
+
+.learning-module .fixed-workbench .money-chart:has(.case-line)>header{flex-wrap:wrap;height:auto;flex:none;gap:6px}
+.learning-module .fixed-workbench .money-chart>header>.case-line{flex:1 1 420px;min-width:0}
+.learning-module .fixed-workbench .money-presets button[aria-pressed=true]{background:#295c48;color:#fffdf0}
+.learning-module .fixed-workbench .money-chart:has(.case-line) .money-visual{overflow:auto}
+.money-booking-steps .money-blocked{color:#913d22;align-self:center;font-size:13px}

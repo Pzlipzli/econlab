@@ -29,7 +29,7 @@ test('Only authored chapters change, with a playable bilingual prompt at each st
   assert.ok(!original.steps[0].prompt)
   for(const [i,s] of story.steps.entries()){
    const p=s.prompt
-   if(['data-original-2','consumption-original-1','consumption-original-3'].includes(s.id)){
+   if(['data-original-2','consumption-original-1','consumption-original-3','money-demand-0'].includes(s.id)){
     // Personal budgeting and purchases use the original desk or checkout.
     const target=taskTarget(story,s)
     assert.equal(target.kind,'object')
