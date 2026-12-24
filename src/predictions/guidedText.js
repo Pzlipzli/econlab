@@ -1,6 +1,6 @@
-export const microEnglish={}
+export const guidedEnglish={}
 export function say(zh,en){
- microEnglish[zh]=en
+ guidedEnglish[zh]=en
  return zh
 }
 export const line=(speaker,text)=>({speaker,text})

@@ -1,5 +1,5 @@
 import {storyCase} from '../microComparisons.js'
-import {line,say,unsure} from './microDialogue.js'
+import {line,say,unsure} from './guidedText.js'
 
 export const production = {
   goal:say("替面包房评估加人和换设备的效果，再比较短期接单与长期扩产。", "Test staffing and equipment choices before deciding on tomorrow’s orders and future capacity."),

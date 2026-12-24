@@ -1,5 +1,5 @@
 import {storyCase} from '../microComparisons.js'
-import {line,say,unsure} from './microDialogue.js'
+import {line,say,unsure} from './guidedText.js'
 
 export const allocation = {
   goal:say("替两户人家核实换房的好处，追踪维修市场的回应，再比较两份收费单。", "Assess a housing swap, trace the response in the repair market and compare two quotes."),

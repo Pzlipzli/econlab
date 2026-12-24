@@ -1,5 +1,5 @@
 import {storyCase} from '../microComparisons.js'
-import {line,say,unsure} from './microDialogue.js'
+import {line,say,unsure} from './guidedText.js'
 
 export const competition = {
   goal:say("帮农场判断是否接单，再追踪价格政策会影响哪些买家和卖家。", "Decide whether to harvest. Then trace how price policy affects buyers and sellers."),

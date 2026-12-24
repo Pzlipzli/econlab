@@ -1,5 +1,5 @@
 import {storyCase} from '../microComparisons.js'
-import {line,say,unsure} from './microDialogue.js'
+import {line,say,unsure} from './guidedText.js'
 
 export const risk = {
   goal:say("替工坊评估二手设备，分清签约前的质量信息、风险偏好和签约后的维护激励。", "Evaluate a used machine. Separate hidden quality, risk preferences and maintenance incentives."),

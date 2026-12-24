@@ -1,36 +1,34 @@
 <script setup>
 import {computed,ref} from 'vue'
 import {t,displayText} from '../i18n.js'
-import {solveMicro} from '../microModels.js'
-import {comparisons} from '../microComparisons.js'
-const props=defineProps({config:Object,values:Object,story:Object})
-const emit=defineEmits(['apply'])
+const props=defineProps({config:Object,values:Object,story:Object,design:Object,solve:Function,period:Number})
+const emit=defineEmits(['apply','opening'])
 const dialog=ref(null)
-const design=computed(()=>comparisons[props.config.kind])
 const active=p=>Object.keys(p).every(k=>Math.abs(p[k]-props.values[k])<1e-8)
 const rows=computed(()=>{
- const presets=design.value.plans
+ const presets=props.design.plans
  const plans=presets.some(p=>active(p.params))?presets:
   [...presets,{label:t('我的调整','My settings'),params:props.values}]
- return plans.map(plan=>({...plan,metrics:solveMicro(props.config.kind,plan.params).metrics}))
+ return plans.map(plan=>({...plan,metrics:props.solve(plan.params).metrics}))
 })
-const format=n=>Number(n.toFixed(2)).toLocaleString('en-US')
+const format=n=>typeof n==='string'?n:n==null?t('无唯一值','No unique value'):Number(n.toFixed(2)).toLocaleString('en-US')
 function use(p){emit('apply',{...p});dialog.value.close()}
 </script>
 <template>
 <div class="case-line">
  <strong>{{displayText(design.question)}}</strong>
- <button class="case-open" @click="dialog.showModal()">{{t('并排比较','Compare cases')}} ↗</button>
+ <button class="case-open" @click="emit('opening');dialog.showModal()">{{t('并排比较','Compare cases')}} ↗</button>
 </div>
 <Teleport to="body">
  <dialog class="case-sheet" ref="dialog" aria-labelledby="case-heading" @click.self="dialog.close()" @keydown.stop>
   <article>
    <header><small>{{displayText(config.name)}}</small><button autofocus @click="dialog.close()">{{t('返回图表','Back to graph')}} ×</button></header>
    <h2 id="case-heading">{{displayText(design.question)}}</h2>
-   <p v-if="story?.kind===config.kind && story.review" class="case-story">
+   <p v-if="story?.kind===config.kind && story?.step===design.step && story?.review" class="case-story">
     <b>{{displayText(story.review.title)}}</b> · {{displayText(story.review.logic)}}
    </p>
    <p>{{t('每列从同一起点出发。下划线表示改动的条件。选列名，在主图中继续调整。','Each column starts from the same settings. Underlined inputs changed. Select a column to try it on the graph.')}}</p>
+   <p v-if="period!=null">{{t('按同一月份比较','Compared at month')}} {{period}} · {{t('流量按该月初人数计算','Flows use the opening stocks')}}</p>
    <div class="case-scroll" tabindex="0">
     <table>
      <thead><tr><th scope="col">{{t('条件','Inputs')}}</th>

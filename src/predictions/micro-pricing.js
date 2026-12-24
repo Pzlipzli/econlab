@@ -1,5 +1,5 @@
 import {storyCase} from '../microComparisons.js'
-import {line,say,unsure} from './microDialogue.js'
+import {line,say,unsure} from './guidedText.js'
 
 export const pricing = {
   goal:say("给工坊拟一份巡检报价，分别检查工坊利润和不同客户的年度账单。", "Price the workshop’s inspections. Check profit and the yearly bills of different customers."),

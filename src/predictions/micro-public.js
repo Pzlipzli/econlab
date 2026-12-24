@@ -1,5 +1,5 @@
 import {storyCase} from '../microComparisons.js'
-import {line,say,unsure} from './microDialogue.js'
+import {line,say,unsure} from './guidedText.js'
 
 export const publicGoods = {
   goal:say("为居民比较施工收费、照明筹资与共用水池的不同问题。", "Compare construction charges, lighting finance and access to a shared water supply."),

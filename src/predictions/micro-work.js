@@ -1,5 +1,5 @@
 import {storyCase} from '../microComparisons.js'
-import {line,say,unsure} from './microDialogue.js'
+import {line,say,unsure} from './guidedText.js'
 
 export const work = {
   goal:say("为周六的订单安排工时，再从单个工坊走到整个劳动力市场。", "Schedule Saturday work, then compare the workshop with the wider labor market."),

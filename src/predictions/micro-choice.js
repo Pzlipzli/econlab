@@ -1,5 +1,5 @@
 import {storyCase} from '../microComparisons.js'
-import {line,say,unsure} from './microDialogue.js'
+import {line,say,unsure} from './guidedText.js'
 
 export const choice = {
   goal:say("替 Eric 安排餐食，区分能买到的组合和他愿意选择的组合。", "Plan Eric’s groceries. Distinguish what he can afford from what he would choose."),

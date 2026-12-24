@@ -1,4 +1,4 @@
-import {microChapters} from './predictions/microChapters.js'
+import {guidedChapters} from './predictions/storyReasoning.js'
 import {solowCases,solowPath,townBase,hiringPlan,populationReference} from './solowComparison.js'
 import {strategyQuiz,solowQuiz} from './transferQuestions.js'
 import {modules} from './moduleContent.js'
@@ -23,7 +23,7 @@ const macro=chapter(ids[1]).steps[0].prompt
 test('Only authored chapters change, with a playable bilingual prompt at each stop',()=>{
  for(const [id,original] of Object.entries(townStories)){
   const story=chapter(id)
-  if(!ids.includes(id)&&!microChapters[id]){assert.equal(story,original);continue}
+  if(!ids.includes(id)&&!guidedChapters[id]){assert.equal(story,original);continue}
   assert.equal(story.steps.length,original.steps.length+(ids.includes(id)?1:0))
   assert.equal(new Set(story.steps.map(s=>s.id)).size,story.steps.length)
   assert.ok(!original.steps[0].prompt)

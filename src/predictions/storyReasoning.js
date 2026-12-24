@@ -1,3 +1,5 @@
+import {income} from './macro-income.js'
+import {labor} from './macro-labor.js'
 import {microChapters} from './microChapters.js'
 import {hiringPlan} from '../solowComparison.js'
 // These two chapters use the existing town, clock and journal. Their first
@@ -212,17 +214,18 @@ const chapters = {
   'micro-strategy': [micro,...strategy],
   solow: [growth,...pumps],
 }
+export const guidedChapters={...microChapters,income,labor}
 // Catalog and breadcrumbs must not give away the prediction.
-export const reasoningGoal=id=>microChapters[id]?.goal
-export const reasoningTitle=id=>microChapters[id]?.scenes[0].title??chapters[id]?.[0]?.title
+export const reasoningGoal=id=>guidedChapters[id]?.goal
+export const reasoningTitle=id=>guidedChapters[id]?.scenes[0].title??chapters[id]?.[0]?.title
 
 export function withReasoning(id, story) {
-  const chapter=microChapters[id], encounters=chapter?.scenes??chapters[id]
+  const chapter=guidedChapters[id], encounters=chapter?.scenes??chapters[id]
   if (!Array.isArray(encounters)) return story
   const opening=encounters[0], first=story.steps[0]
   const lead={id:id+'-reasoning',place:first.place,time:'第 1 天',at:first.at-60,
     choices:[{ok:true,label:opening.options[opening.answer],result:opening.logic,payments:[]}]}
-  // The other micro lessons reuse each original stop, including its settlement.
+  // Guided lessons reuse each original stop, including its settlement.
   const stops=chapter?story.steps:[lead,...story.steps]
   const steps=stops.map((step,i)=>{
     const prompt=encounters[i]
