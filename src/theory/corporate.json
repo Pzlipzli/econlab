@@ -75,7 +75,7 @@
     ],
     "numeric": [
       "Cash_{end}=35000+{{m:现金净变动}}={{m:期末现金}}",
-      "\\Delta Cash=2000\\mathbf1_{\\{{{p:stage}}=3\\}}-3000\\mathbf1_{\\{{{p:stage}}\\ge2\\}}+5000\\mathbf1_{\\{{{p:stage}}\\ge1\\}}"
+      "\\Delta Cash={{m:经营现金流}}+({{m:投资现金流}})+{{m:融资现金流}}={{m:现金净变动}}"
     ],
     "steps": [
       {
@@ -300,8 +300,9 @@
       "V_L=FCFF/WACC"
     ],
     "numeric": [
-      "APV=\\frac{{{p:ebit}}(1-{{p:tax}}/100)}{0.1}+\\frac{{{p:tax}}}{100}{{p:debt}}-{{p:investment}}",
-      "V_L=\\frac{{{p:ebit}}(1-{{p:tax}}/100)}{{{m:WACC}}/100}={{m:企业价值}}"
+      "APV=\\frac{{{p:ebit}}(1-{{p:tax}}/100)}{0.1}+\\frac{{{p:tax}}}{100}\\times{{p:debt}}-{{p:investment}}={{m:调整现值 APV}}",
+      "V_L=\\frac{{{p:ebit}}(1-{{p:tax}}/100)}{{{m:WACC}}/100}={{m:企业价值}}",
+      "NPV_{FTE}={{m:股权价值}}-({{p:investment}}-{{p:debt}})={{m:股权现金流法净现值}}"
     ],
     "steps": [
       {
@@ -389,7 +390,8 @@
     ],
     "numeric": [
       "V_{after}=100000-{{p:amount}}={{m:分配后公司股权价值}}",
-      "P_{after}=\\frac{100000-{{p:amount}}}{1000-{{p:method}}\\times{{p:amount}}/100}={{m:每股价格}}"
+      "P_{after}=\\frac{100000-{{p:amount}}}{{{m:流通股数}}}={{m:每股价格}}",
+      "W_{holder}={{m:居民剩余股票价值}}+{{m:居民收到现金}}=10000"
     ],
     "steps": [
       {
@@ -403,7 +405,7 @@
         "text": "合计剩余股票和收到的现金，核对全体股东财富；回购时也包括卖出者收到的钱。"
       }
     ],
-    "definitions": "初始权益100,000元、1,000股、公平价100元；method=0分红、1回购。无税费、无信息效应，投资政策固定。",
+    "definitions": "初始权益100,000元、1,000股、公平价100元；method=0分红、1按比例参加回购、2不参加回购。无税费、无信息效应，投资政策固定。",
     "brief": "先从公司股权价值扣除流出的现金，再按分配方式调整流通股数。"
   },
   "signal": {
