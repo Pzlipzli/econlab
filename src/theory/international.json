@@ -6,7 +6,7 @@
     ],
     "numeric": [
       "CA={{m:CA}},\\quad KA=0",
-      "FA={{m:FA（资产增加−负债增加）}}",
+      "FA={{m:对外资产变动}}-({{m:对外负债变动}})={{m:FA（资产增加−负债增加）}}",
       "CA-FA={{m:CA}}-({{m:FA（资产增加−负债增加）}})={{m:恒等式残差 CA−FA}}"
     ],
     "steps": [
@@ -409,6 +409,7 @@
     ],
     "numeric": [
       "NW=100000+{{p:exchange}}\\times{{p:hedge}}-40000\\times{{p:exchange}}={{m:净资产}}",
+      "\\Delta NW=({{p:exchange}}-1.2)({{p:hedge}}-40000)={{m:相对 E=1.2 的净值变化}}",
       "\\frac{\\partial NW}{\\partial E}={{p:hedge}}-40000"
     ],
     "steps": [
