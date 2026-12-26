@@ -3,11 +3,12 @@ import {ArrowDown,ArrowRight,ArrowUp} from '../pixelArrows.js'
 import {computed,ref,onMounted,onBeforeUnmount} from 'vue'
 import {X,Minus} from 'lucide-vue-next'
 import {language,displayText,t} from '../i18n.js'
+import {predictionContext} from '../ai/curriculum.js'
 import {pair,format,options,correct,responseParts,question} from '../predictions/experiment.js'
 import StoryTutorButton from './StoryTutorButton.vue'
 import PredictionVerdict from './PredictionVerdict.vue'
 import PredictionPlot from './PredictionPlot.vue'
-const props=defineProps({spec:{type:Object,required:true},reason:String,action:String,error:String})
+const props=defineProps({moduleId:String,beat:Number,scene:String,spec:{type:Object,required:true},reason:String,action:String,error:String})
 const emit=defineEmits(['finish','cancel'])
 const dialog=ref(null),position=ref(0),tested=ref(false),revealed=ref(false),scale=ref(1)
 const guesses=ref(props.spec.metrics.map(()=>null))
@@ -41,7 +42,8 @@ function resize(){
 onMounted(()=>{resize();dialog.value.showModal();window.addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',resize)})
 onBeforeUnmount(()=>{dialog.value?.close();window.removeEventListener('resize',resize);window.visualViewport?.removeEventListener('resize',resize)})
 const lesson=computed(()=>({
- task:question(props.spec,en.value),prediction:predictions.value,outcome:outcome.value,reasoning:explanation.value,
+ ...predictionContext(props.moduleId,props.beat,language.value),
+ scene:displayText(props.scene),task:question(props.spec,en.value),prediction:predictions.value,outcome:outcome.value,reasoning:explanation.value,
  change:{parameter:name(props.spec.control),before:amount(0),after:amount(props.spec.count)},
  results:props.spec.metrics.map((m,i)=>({label:name(m),before:format(props.spec.read(0)[i],m,en.value),after:format(props.spec.read(props.spec.count)[i],m,en.value)}))
 }))

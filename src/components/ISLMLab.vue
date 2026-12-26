@@ -48,7 +48,7 @@ const exploration=useExploration({key:()=> 'islm',title:()=> 'IS–LM · '+conte
 watch(()=>exploration.reference.id,()=>{cancelRequest();clearAnswer()})
 </script>
 <template>
-<WorkbenchFrame :speaker="speaker" :dialogue="dialogue"><template #steps>
+<WorkbenchFrame :experiment-index="step" :speaker="speaker" :dialogue="dialogue"><template #steps>
  <div class="lab-steps"><nav :aria-label="t('模型步骤','Model steps')"><button v-for="(l,i) in lessons" :key="i" :aria-current="step===i?'step':undefined" @click="cancelRequest();select(i)">{{i+1}} {{l.label}}</button></nav></div>
  </template><template #chart><div class="lab-main-chart"><header class="chart-toolbar"><span>{{scenarioLabel}}</span><div><button @click="reset"><RotateCcw :size="15"/>{{t('初始状态','Reset')}}</button><button @click="cancelRequest();select((step+1)%3)">{{step===2?t('重新构建','Build again'):t('下一步','Next')}}<ArrowRight :size="15"/></button></div></header>
  <MacroComparison id="islm" :step="step" :controls="cfg.params" :values="params" :story="storyPreset" @apply="applyPlan"/>

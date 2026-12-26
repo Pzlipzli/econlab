@@ -40,8 +40,13 @@ const exploration=useExploration({key:()=>props.id+':'+step.value,title:()=>cfg.
 watch(()=>exploration.metric?.label,label=>{if(dynamic){const k={产出缺口:'gap',实际产出:'Y',通胀率:'pi',实际利率:'r',名义利率:'i'}[label];if(k)metric.value=k}})
 watch(metric,k=>{if(dynamic){exploration.selectedMetric={gap:'产出缺口',Y:'实际产出',pi:'通胀率',r:'实际利率',i:'名义利率'}[k]}})
 if(props.storyPreset)applyPlan(props.storyPreset.params)
+const chartComparison=computed(()=>{
+ if(!dynamic)return undefined
+ const params={...exploration.reference.params,__period:period.value}
+ return {params,result:advancedExploration(props.id,step.value,params)}
+})
 </script>
-<template><WorkbenchFrame speaker="Emily Davis" :dialogue="cfg.dialogue[step]" class="advanced-lab">
+<template><WorkbenchFrame :chart-comparison="chartComparison" speaker="Emily Davis" :dialogue="cfg.dialogue[step]" class="advanced-lab">
 <template #steps><div class="lab-steps"><nav aria-label="章内实验"><button v-for="(name,i) in cfg.tabs" :key="name" :aria-current="step===i?'step':undefined" @click="select(i)">{{i+1}} · {{name}}</button></nav></div></template>
 <template #chart><section class="lab-main-chart advanced-chart"><header><strong>{{cfg.tabs[step]}}</strong><small>{{dynamic?'模型路径 · 一步一期':policy?'条件与证据比较':'独立情景 · 同一基准'}}</small>
 <MacroComparison :id="id" :step="step" :controls="cfg.controls[step]" :values="planValues" :period="period" :story="storyPreset" @opening="stop" @apply="applyPlan($event,true)"/></header>

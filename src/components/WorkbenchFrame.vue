@@ -1,8 +1,8 @@
 <script setup>
 import {ArrowUpRight} from '../pixelArrows.js'
 import TutorPanel from './TutorPanel.vue'
-import {labSnapshot} from '../ai/client.js'
-import {t} from '../i18n.js'
+import {workbenchLesson} from '../ai/curriculum.js'
+import {language,t} from '../i18n.js'
 import {inject,ref,computed,onMounted,onBeforeUnmount} from 'vue'
 import TheoryExplanation from './TheoryExplanation.vue'
 import TheoryDialog from './TheoryDialog.vue'
@@ -29,10 +29,10 @@ onMounted(()=>{
 })
 onBeforeUnmount(()=>{resizeObserver?.disconnect();cancelAnimationFrame(frame);window.removeEventListener('resize',scheduleFit);window.visualViewport?.removeEventListener('resize',scheduleFit);window.visualViewport?.removeEventListener('scroll',scheduleFit);document.removeEventListener('fullscreenchange',scheduleFit)})
 function revealGuideTarget(){rightTab.value='explanation'}
-const lesson=computed(()=>exploration ? labSnapshot(exploration,theory.value) : {experiment:props.dialogue})
+const lesson=computed(()=>exploration && workbenchLesson(exploration,theory.value,language.value,props.experimentIndex,props.chartComparison))
 const navigation=inject('moduleNavigation',null)
 
-const props=defineProps({speaker:String,dialogue:String})
+const props=defineProps({speaker:String,dialogue:String,experimentIndex:Number,chartComparison:Object})
 </script>
 <template><div ref="host" class="workbench-stage-host"><div class="islm-module-lab adaptive-workbench fixed-workbench" :style="{transform:`scale(${scale})`,visibility:scale?'visible':'hidden','--workbench-width':designWidth+'px'}" @workbench-guide-target="revealGuideTarget">
 <header class="workbench-toolbar" :class="{'with-stage-tools':navigation}"><slot name="steps"/><div class="workbench-tools-end" aria-hidden="true"></div></header>
@@ -42,7 +42,7 @@ const props=defineProps({speaker:String,dialogue:String})
 <TheoryExplanation v-if="theory" v-show="rightTab==='explanation'" :theory="theory"/>
 <WorkbenchPages v-else v-show="rightTab==='explanation'" :active="rightTab==='explanation'" label="解读"><slot name="explanation"/></WorkbenchPages>
 <WorkbenchPages v-show="rightTab==='resources'" :active="rightTab==='resources'" label="参考资料"><slot name="resources"/></WorkbenchPages>
-<TutorPanel v-show="rightTab==='conversation'" :key="exploration?.key" :lesson="lesson"/>
+<TutorPanel v-if="lesson" v-show="rightTab==='conversation'" :key="exploration?.key" :lesson="lesson"/>
 
 </div><div class="workbench-test"><button v-if="theory" class="theory-open" @click="theoryDialog.open()">理论推导与计算过程 <ArrowUpRight :size="14"/></button><slot name="test"/></div></aside></div>
 <TheoryDialog v-if="theory" ref="theoryDialog" :theory="theory"><slot name="explanation"/></TheoryDialog><slot/></div></div></template>

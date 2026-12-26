@@ -69,8 +69,13 @@ const path=computed(()=>laborModel(v.value,60).series.map((u,i)=>`${i?'L':'M'}${
 const incomeRows=computed(()=>[['消费 C',m.value.C,'#976321'],['投资 I',m.value.I,'#326e60'],['政府购买 G',m.value.G,'#596594']])
 const docs={income:['同一期资源规划','假设封闭经济、价格灵活、K和L充分利用；消费C=100+0.6(Y−T)，投资I=I₀−20r。r使用实际利率百分点，允许为负；它不是原故事贷款合同的名义报价。','生产页只比较技术和要素投入，不将其参数带入财政页。后两页固定Y=1000。切换实验均回到共同基准；所有数值均为教学设计。'],labor:['月度名册与局部用工市场','固定L=1000。s和f由本月期初人数分别计算，下一月同时净额更新；曲线为确定性的期望路径，不是1000个随机个体。','稳态条件sE=fU。只有s+f>0时u*=s/(s+f)。工资页是另一个市场；工资下限低于5时不约束，高于5时按需求量雇佣。找工率变化的效果不是某项招聘政策的实证估计。']}
 const exploration=useExploration({key:()=>props.id+':'+step.value,title:()=>names[step.value],controls:()=>controls.value,read:()=>({...v.value,__month:month.value}),initial:()=>({...income?incomeBase:laborBase,__month:0}),apply:p=>{stop();const {__month,...params}=p;v.value=params;month.value=__month;revealed.value=false},solve:p=>longRunExploration(income,step.value,p),context:()=>!income&&step.value<2?'第 '+month.value+' 月 · 条件预测':'独立试算'})
+const chartComparison=computed(()=>{
+ if(income||step.value===2)return undefined
+ const params={...exploration.reference.params,__month:month.value}
+ return {params,result:longRunExploration(false,step.value,params)}
+})
 </script>
-<template><WorkbenchFrame speaker="Emily Davis" :dialogue="context" class="long-run-lab">
+<template><WorkbenchFrame :chart-comparison="chartComparison" speaker="Emily Davis" :dialogue="context" class="long-run-lab">
 <template #steps><div class="lab-steps"><nav aria-label="章内实验"><button v-for="(name,i) in names" :key="name" :aria-current="step===i?'step':undefined" @click="select(i)">{{i+1}} · {{name}}</button></nav></div></template>
 <template #chart><section class="lab-main-chart"><header class="lr-chart-title"><strong>{{names[step]}}</strong><span>{{income?'实际产出指数／期':step===2?'局部市场 · 独立样本':'固定劳动力 1000 人'}}</span></header>
 <CaseComparison :config="{kind:id,name:names[step],controls:controls.map(c=>({...c,value:design.plans[0].params[c.key]}))}" :values="v" :design="design" :story="storyPreset" :solve="compareResult" :period="!income&&step<2?month:undefined" @opening="stop" @apply="applyCase($event,true)"/>

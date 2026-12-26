@@ -2,7 +2,8 @@
 import {ArrowDown,ArrowRight,ArrowUp} from '../pixelArrows.js'
 import {computed,ref,onMounted,onBeforeUnmount} from 'vue'
 import {X,Minus} from 'lucide-vue-next'
-import {t} from '../i18n.js'
+import {language,displayText,t} from '../i18n.js'
+import {predictionContext} from '../ai/curriculum.js'
 import {marketPoint,signLabel} from '../marketDay.js'
 import StoryTutorButton from './StoryTutorButton.vue'
 import PredictionVerdict from './PredictionVerdict.vue'
@@ -45,7 +46,11 @@ function fit(){
 onMounted(()=>{fit();dialog.value.showModal();window.addEventListener('resize',fit);window.visualViewport?.addEventListener('resize',fit)})
 onBeforeUnmount(()=>{dialog.value?.close();window.removeEventListener('resize',fit);window.visualViewport?.removeEventListener('resize',fit)})
 const lesson=computed(()=>({
- task:props.step.question, prediction:predictions.value, outcome:props.step.answer, reasoning:props.step.reason,
+ ...predictionContext('micro-market',0,language.value),
+ scene:displayText(props.step.title),context:displayText(props.step.preparation),
+ task:displayText(props.step.question), prediction:predictions.value,
+ outcome:displayText(props.step.answer), reasoning:displayText(props.step.reason),
+ change:{parameter:displayText(props.step.control),before:0,after:props.step.max},
  before:initial.value, after:result.value
 }))
 </script>

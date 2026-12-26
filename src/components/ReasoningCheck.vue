@@ -6,9 +6,10 @@ import {language,displayText,t} from '../i18n.js'
 import {connection,openSettings,useModelRequest} from '../ai/session.js'
 import {tutorMessage} from '../ai/messages.js'
 import {providerFor} from '../ai/client.js'
+import {storyContext} from '../ai/curriculum.js'
 import {reviewPrompt} from '../predictions/storyReasoning.js'
 
-const props=defineProps({prompt:Object, response:Object, action:String, error:String})
+const props=defineProps({moduleId:{type:String,required:true},prompt:Object, response:Object, action:String, error:String})
 const emit=defineEmits(['submit','cancel','finish','update:response'])
 const dialog=ref(null), tutorPanel=ref(null), tutorOpen=ref(false), reply=ref('')
 const {busy,error:aiError,send,cancel}=useModelRequest()
@@ -29,7 +30,8 @@ const labLabel=computed(()=>{
 function update(key,value){emit('update:response',{...props.response,[key]:value})}
 async function analyze(){
  if(!review.value||!connection.value||busy.value)return
- const result=await send(reviewPrompt(props.prompt,props.response,displayText,language.value==='en'))
+ const lesson=storyContext(props.moduleId,props.prompt,language.value)
+ const result=await send(reviewPrompt(props.prompt,props.response,displayText,language.value==='en',lesson))
  if(result)reply.value=result
 }
 watch([language,connection],()=>{cancel();reply.value=''})
@@ -76,7 +78,7 @@ onMounted(()=>dialog.value.showModal())
         <h3>{{t('复盘初判','Review prediction')}}<button class="et-link" @click="openSettings">{{connection?providerFor(connection.provider).name:t('配置助教','Set up AI')}}</button></h3>
         <p v-if="!connection">{{t('如需分析自己的推理，请先配置个人模型。','Configure a personal model to review your reasoning.')}}</p>
         <template v-else>
-          <p class="et-disclosure">{{t('点击发送后，将把本题、初判原文、剧情证据与参考答案发送给 ','Sending shares this question, your response, story evidence and the answer with ')}}{{providerFor(connection.provider).name}}{{t('，可能计费。请勿填写个人信息。','. Charges may apply. Omit personal information.')}}</p>
+          <p class="et-disclosure">{{t('点击发送后，将把教学目标、本题、初判原文、剧情证据与参考答案发送给 ','Sending shares the lesson objective, this question, your response, story evidence and the answer with ')}}{{providerFor(connection.provider).name}}{{t('，可能计费。请勿填写个人信息。','. Charges may apply. Omit personal information.')}}</p>
           <p v-if="reply" aria-live="polite" :textContent="reply"></p>
           <small v-if="reply">{{t('AI 建议仅供参考，请对照题目条件核实。','Check AI feedback against the assumptions.')}}</small>
           <p v-if="aiError" role="alert">{{tutorMessage(aiError)}}</p>

@@ -37,7 +37,7 @@ async function ask(){
   const text=draft.value.trim()
   if(!text || busy.value || !connection.value)return
   question.value=text
-  const response=send(lessonPrompt(language.value,props.lesson,text,thread.value))
+  const response=send(lessonPrompt(language.value,props.lesson,text,thread.value,props.story?'prediction':'workbench'))
   scrollEnd()
   const answer=await response
   if(answer){
@@ -76,7 +76,7 @@ function enter(e){
     </div>
     <div>
       <p v-if="error" class="ai-error" role="alert">{{tutorMessage(error)}}</p>
-      <small>{{story?t('发送本题、预测与最近两轮对话，勿填个人信息。','Shares this prediction and two recent turns. Omit personal data.'):t('发送本实验数据与最近两轮对话，勿填个人信息。','Shares the experiment and two recent turns. Omit personal data.')}}</small>
+      <small>{{story?t('发送教学目标、本题、预测与最近两轮对话，勿填个人信息。','Shares the objective, prediction and two recent turns. Omit personal data.'):t('发送教学目标、实验数据与最近两轮对话，勿填个人信息。','Shares the objective, experiment and two recent turns. Omit personal data.')}}</small>
       <div class="ai-compose">
         <textarea ref="input" rows="2" v-model="draft" :disabled="busy" maxlength="1200" :aria-label="t('向助教提问','Ask the tutor')" :placeholder="t('输入问题…','Ask a question…')" @keydown.enter="enter"></textarea>
         <button v-if="busy" @click="cancel" :aria-label="t('停止','Stop')"><Square :size="16"/></button>

@@ -20,7 +20,17 @@ const v=ref({...initial(),...startup()}),names=tech?['技术与口径','两镇�
 const research=computed(()=>tech&&step.value===2),evidence=computed(()=>tech&&step.value===3),m=computed(()=>research.value?researchModel(v.value,year.value):growthModel(v.value,year.value)),acct=computed(()=>growthAccounting(v.value)),fmt=x=>x===null?'无有限稳态':Number(x.toFixed(2)).toLocaleString('zh-CN')
 const hiring=computed(()=>!tech&&step.value===2)
 const reference=computed(()=>hiring.value?populationReference(v.value):{...v.value,s:referenceSaving.value,n:0})
-const baseSeries=computed(()=>research.value?researchModel({...v.value,u:10},80).series:growthModel(tech?(step.value===1?{...v.value,k0:1,s:neighborSaving.value??v.value.s}:{...v.value,g:0}):reference.value,80).series)
+// The dashed line compares both economies in the selected year, even when
+// the saved exploration reference is the opening year.
+const solowReference=computed(()=>step.value===0?townBase:reference.value)
+const comparisonParams=computed(()=>research.value?{...v.value,u:10}:!tech?solowReference.value:
+ step.value===1?{...v.value,k0:1,s:neighborSaving.value??v.value.s}:{...v.value,g:0})
+const baseSeries=computed(()=>(research.value?researchModel:growthModel)(comparisonParams.value,80).series)
+const chartComparison=computed(()=>{
+ if(evidence.value)return undefined
+ const params={...comparisonParams.value,__year:year.value}
+ return {params,result:growthExploration(tech,step.value,params)}
+})
 const series=computed(()=>research.value?researchModel(v.value,80).series:growthModel(v.value,80).series)
 const metric=computed(()=>tech&&step.value===1?'k':!tech&&step.value===1?'c':'perWorker')
 const yLabel=computed(()=>metric.value==='k'?'资本／有效劳动':metric.value==='c'?'消费／劳动者':'产出／劳动者')
@@ -62,10 +72,10 @@ const evidenceCard=ref(0),card=computed(()=>claims[evidenceCard.value])
 const exploration=useExploration({key:()=>props.id+':'+step.value,title:()=>names[step.value],controls:()=>controls.value,read:()=>({...v.value,__year:year.value,__reference:hiring.value?v.value.s:referenceSaving.value,__neighbor:neighborSaving.value??-1}),initial:()=>({...initial(),__year:0,__reference:hiring.value?hiringPlan.s:!tech&&step.value===0?30:20,__neighbor:-1}),apply:p=>{stop();const {__year,__reference,__neighbor,...params}=p;v.value=params;year.value=__year;referenceSaving.value=__reference;neighborSaving.value=__neighbor===-1?null:__neighbor;revealed.value=false},solve:p=>growthExploration(tech,step.value,p),context:()=>evidence.value?'增长核算':'第 '+year.value+' 年 · 条件预测'})
 if(tech&&props.storyPreset)applyPlan(props.storyPreset.params)
 </script>
-<template><WorkbenchFrame :speaker="speaker" :dialogue="dialogue" class="growth-lab">
+<template><WorkbenchFrame :chart-comparison="chartComparison" :speaker="speaker" :dialogue="dialogue" class="growth-lab">
 <template #steps><div class="lab-steps"><nav aria-label="章内实验"><button v-for="(name,i) in names" :key="name" :aria-current="step===i?'step':undefined" @click="select(i)">{{i+1}} · {{name}}</button></nav></div></template>
 <template #chart>
-<SolowComparison v-if="!tech" :key="step" :step="step" :reference="step===0?townBase:reference" :params="v" :year="year" :playing="playing" @year="jumpYear" @play="playing=!playing"/>
+<SolowComparison v-if="!tech" :key="step" :step="step" :reference="solowReference" :params="v" :year="year" :playing="playing" @year="jumpYear" @play="playing=!playing"/>
 <section v-else class="lab-main-chart growth-chart"><header><strong>{{names[step]}}</strong><small>{{evidence?'年增长贡献 · 百分点':'实际资源指数 · 一步一年'}}</small></header>
 <MacroComparison :id="id" :step="step" :values="planValues" :controls="controls" :period="year" :story="storyPreset" @opening="stop" @apply="applyPlan($event,true)"/>
 <template v-if="!evidence"><div class="growth-stats"><div><small>第 {{year}} 年 · {{yLabel}}</small><strong>{{fmt(now[metric])}}</strong></div><div><small>{{research?'知识年增长率':tech?'每位劳动者消费':'人均资本'}}</small><strong>{{research?fmt(m.g*100)+'%':fmt(tech?m.c:m.k)}}</strong></div><div><small>{{research?'生产劳动比例':tech?'效率 E':'稳态人均资本'}}</small><strong>{{research?(100-v.u)+'%':tech?fmt(m.E):fmt(m.steady)}}</strong></div></div>

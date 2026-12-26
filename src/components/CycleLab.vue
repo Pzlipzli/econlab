@@ -13,7 +13,13 @@ const props=defineProps({id:String,storyPreset:Object}),emit=defineEmits(['test'
 const step=ref(props.storyPreset?.step??0),v=ref({...cycleBase}),horizon=ref('short'),year=ref(0),playing=ref(false),prediction=ref(''),revealed=ref(false),detail=ref(''),dialog=ref(null),mechanism=ref('sticky'),evidence=ref('orders'),judgment=ref(''),judged=ref(false)
 const names=inflation?['价格与预期','通胀与失业','反通胀路径']:['需求与时间','成本冲击','景气与就业']
 const timeline=computed(()=>inflation&&step.value===2),empirical=computed(()=>!inflation&&step.value===2),m=computed(()=>inflation?(step.value===0?supplyModel(v.value):step.value===1?phillipsModel(v.value):disinflation(v.value)):(empirical.value?okunModel(v.value):demandSupply(v.value,horizon.value==='long')))
-const current=computed(()=>timeline.value?m.value.series[year.value]:m.value),comparison=computed(()=>disinflation({...v.value,credibility:0,firstShock:0})),fmt=n=>n===null?'不适用':Number(n.toFixed(2)).toLocaleString('zh-CN')
+const referencePath=computed(()=>({...v.value,credibility:0,firstShock:0}))
+const chartComparison=computed(()=>{
+ if(!timeline.value)return undefined
+ const params={...referencePath.value,__year:year.value}
+ return {params,result:cycleExploration(true,step.value,params)}
+})
+const current=computed(()=>timeline.value?m.value.series[year.value]:m.value),comparison=computed(()=>disinflation(referencePath.value)),fmt=n=>n===null?'不适用':Number(n.toFixed(2)).toLocaleString('zh-CN')
 const param=(key,label,min,max,increment=1,symbol=key)=>({key,label,min,max,step:increment,symbol})
 const controls=computed(()=>inflation?(step.value===0?[param('P','实际物价水平',.8,1.3,.02),param('Pe','预期物价水平',.8,1.3,.02,'Pᵉ'),param('alpha','产出响应系数',20,80,10,'α')]:step.value===1?[param('expected','预期通胀（%）',0,8,.5,'πᵉ'),param('u','失业率（%）',3,8,.5),param('shock','供给冲击（百分点）',-2,3,.5,'v')]:[param('target','目标年通胀（%）',0,4,.5,'π目标'),param('years','下降过程（年）',2,8,1,'T'),param('credibility','预期配合路径的权重（%）',0,100,25,'权重'),param('firstShock','首年供给冲击（百分点）',0,2,.5,'v₁')]):empirical.value?[param('growth','实际产出年增长（%）',-3,7,.5,'gY')]:[param('demand','名义总支出 D=MV',80,120,1,'D'),...(step.value===1?[param('cost','短期成本涨价（%）',0,20,1,'冲击')]:[])] )
 function stop(){playing.value=false}
@@ -51,7 +57,7 @@ const card=computed(()=>cards[evidence.value])
 const exploration=useExploration({key:()=>props.id+':'+step.value,title:()=>names[step.value],controls:()=>controls.value,read:()=>({...v.value,__year:year.value,__horizon:horizon.value}),initial:()=>({...cycleBase,__year:0,__horizon:'short'}),apply:p=>{stop();const {__year,__horizon,...params}=p;v.value=params;year.value=Math.min(__year,params.years+2);horizon.value=__horizon;revealed.value=false},solve:p=>cycleExploration(inflation,step.value,p),context:()=>timeline.value?'第 '+year.value+' 年 · 条件预测':(!inflation&&step.value<2?(horizon.value==='long'?'长期条件':'短期条件'):'独立试算')})
 if(props.storyPreset)applyPlan(props.storyPreset.params)
 </script>
-<template><WorkbenchFrame speaker="Emily Davis" :dialogue="dialogue" class="cycle-lab">
+<template><WorkbenchFrame :chart-comparison="chartComparison" speaker="Emily Davis" :dialogue="dialogue" class="cycle-lab">
 <template #steps><div class="lab-steps"><nav aria-label="章内实验"><button v-for="(name,i) in names" :key="name" :aria-current="step===i?'step':undefined" @click="select(i)">{{i+1}} · {{name}}</button></nav></div></template>
 <template #chart><section class="lab-main-chart cycle-chart"><header><strong>{{names[step]}}</strong><small>{{timeline?'条件路径 · 一步一年':empirical?'经验关系 · 教学系数':inflation&&step===1?'通胀与失业均为百分比':'物价与实际产出指数'}}</small></header>
 <MacroComparison :id="id" :step="step" :controls="controls" :values="planValues" :period="year" :story="storyPreset" @opening="stop" @apply="applyPlan($event,true)"/>
