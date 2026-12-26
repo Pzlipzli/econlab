@@ -1,3 +1,4 @@
+import './investmentQuiz.js'
 import './corporateQuiz.js'
 import './internationalQuiz.js'
 import './moneyQuiz.js'

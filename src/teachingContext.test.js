@@ -51,19 +51,11 @@ test('Every chapter and experiment has bilingual economics goals and a specific 
  }
 })
 
-test('Every story review uses the current scene, and legacy predictions use the matching lab topic',()=>{
+test('Every story review uses the current scene and chapter objective',()=>{
  for(const language of ['zh','en']){
-  let reviews=0,predictions=0
+  let reviews=0
   for(const {id} of models)for(const [beat,prompt] of scenes(id).entries()){
-   if(!prompt){
-    const ctx=predictionContext(id,beat,language)
-    check(ctx,language,['model','learningObjective'])
-    assert.equal(ctx.chapterId,id)
-    const expected=investmentExperiments[id].find(t=>t.beats.includes(beat)).name
-    assert.equal(ctx.model,language==='en'?translateEnglish(expected):expected)
-    predictions++
-    continue
-   }
+   assert.ok(prompt,id+' scene '+beat)
    const lesson=storyContext(id,prompt,language)
    check(lesson,language,['model','scene','learningObjective','focusQuestion'])
    const display=v=>language==='en'?translateEnglish(v):v
@@ -79,8 +71,7 @@ test('Every story review uses the current scene, and legacy predictions use the 
    assert.doesNotMatch(JSON.stringify(request),/not sent/)
    reviews++
   }
-  assert.equal(reviews,239)
-  assert.equal(predictions,32)
+  assert.equal(reviews,271)
   assert.match(predictionContext('micro-market',0,'en').chapterTask,/bread/)
  }
 })

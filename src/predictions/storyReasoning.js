@@ -1,3 +1,4 @@
+import {investmentChapters} from './investmentChapters.js'
 import {tutorInstructions} from '../ai/teaching.js'
 import {corporateChapters} from './corporateChapters.js'
 import {internationalChapters} from './internationalChapters.js'
@@ -227,7 +228,7 @@ const chapters = {
   'micro-strategy': [micro,...strategy],
   solow: [growth,...pumps],
 }
-export const guidedChapters={...corporateChapters,...internationalChapters,...moneyChapters,...microChapters,data,income,labor,technology,fluctuations,inflation,dynamics,consumption,investment,stabilization}
+export const guidedChapters={...investmentChapters,...corporateChapters,...internationalChapters,...moneyChapters,...microChapters,data,income,labor,technology,fluctuations,inflation,dynamics,consumption,investment,stabilization}
 // Catalog and breadcrumbs must not give away the prediction.
 export const reasoningGoal=id=>id==='islm'?islm.goal:guidedChapters[id]?.goal
 export const reasoningTitle=id=>id==='islm'?islm.title:guidedChapters[id]?.scenes[0].title??chapters[id]?.[0]?.title
