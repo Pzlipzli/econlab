@@ -1,56 +1,72 @@
-# EconLab
+[![EconLab · 在 Willow Creek 小镇里体验经济学。六个领域，58 个交互工作台，中英文双语。](docs/images/banner.png)](https://econlab-42p.pages.dev/)
 
-经济学互动学习网站。此仓库维护 Cloudflare Pages 纯静态版，覆盖六个领域的 58 个工作台，包含小镇、剧情、练习和中英文界面。每个浏览器首次进入任一工作台会自动播放一次引导，之后可从设置中重新打开。
+<p align="center">
+  <strong><a href="https://econlab-42p.pages.dev/">在线体验 EconLab</a></strong>　·　
+  <a href="https://econlab-42p.pages.dev/#/micro/micro-strategy/game">开始第一段剧情</a>　·　
+  <a href="README.en.md">English</a>
+</p>
+
+# 在小镇里做一次经济学实验
+
+明早，两家店要卖同款早餐。你和隔壁的 Maya 都知道，备货越多，市场售价越低。今晚交单时，谁也看不到对方写了什么。**如果两家都能从减产中多赚一笔，为什么还会有人偷偷多做五份？**
+
+EconLab 是一个中英双语的经济学互动学习网站。你可以扮演店主、借款人或投资者，先写下判断，再用图表和数字检验自己的理由。打开浏览器即可开始，全部课程和练习都无需注册或填写 API 密钥。
+
+## 先试一堂课 · 古诺竞争
+
+| [① 接下店主的工作](https://econlab-42p.pages.dev/#/micro/micro-strategy/game) | [② 改一张备货单](https://econlab-42p.pages.dev/#/micro/micro-strategy/lab) |
+| --- | --- |
+| [![George 接到早餐备货任务](docs/images/story.png)](https://econlab-42p.pages.dev/#/micro/micro-strategy/game) | [![古诺工作台展示两家店的最佳反应曲线与利润](docs/images/duopoly.png)](https://econlab-42p.pages.dev/#/micro/micro-strategy/lab) |
+| 听完两位店主的计划，选出还缺哪条证据。把你的理由写下来，再看 Maya 如何回应。 | 选择「合计利润最高」，让两家各做 15 份。固定 Maya 的数量，把 George 的备货量调到 20 份。谁多赚了？谁少赚了？ |
+
+<details>
+<summary><strong>做完再看 · 为什么两家合计少赚了，George 却想多做？</strong></summary>
+
+各做 15 份时，单价是 80 元，每份成本 20 元，两家各赚 900 元。George 多做 5 份后，单价降到 70 元。
+
+| 备货方案 | George 利润 | Maya 利润 | 两家合计 |
+| --- | ---: | ---: | ---: |
+| 各做 15 份 | 900 元 | 900 元 | 1,800 元 |
+| George 做 20 份，Maya 做 15 份 | 1,000 元 | 750 元 | 1,750 元 |
+
+George 多赚 100 元，Maya 少赚 150 元。合计利润最高的方案，仍可能给一家店留下单独改变数量的动机。点击「互为最佳反应」，再试着让其中一家单独改量，看看还能不能多赚。
+
+</details>
+
+**[③ 换个场景检验理解 →](https://econlab-42p.pages.dev/#/micro/micro-strategy/quiz)**　两家水厂同时报产量。如果对手多供了水，要找出自己的最佳反应，应该固定什么，又该比较什么？
+
+## 六个领域，58 个工作台
+
+每个问题都可以直接进入。想先看模型，也可以跳过剧情，直接在工作台里调整参数。
+
+| 领域 | 工作台 | 从一个问题开始 | 直接做实验 |
+| --- | ---: | --- | --- |
+| 微观经济学 | 10 | [番茄为什么涨价？](https://econlab-42p.pages.dev/#/micro/micro-market/game) | [供给与需求](https://econlab-42p.pages.dev/#/micro/micro-market/lab) |
+| 宏观经济学 | 12 | [多买设备，增长会一直更快吗？](https://econlab-42p.pages.dev/#/macro/solow/game) | [索洛增长模型](https://econlab-42p.pages.dev/#/macro/solow/lab) |
+| 货币银行学 | 10 | [晚收两年，还值这个价吗？](https://econlab-42p.pages.dev/#/money/money-bonds/game) | [贴现与现值](https://econlab-42p.pages.dev/#/money/money-bonds/lab) |
+| 国际金融 | 11 | [钱没跨境，货算出口吗？](https://econlab-42p.pages.dev/#/international/intl-13/game) | [国际收支](https://econlab-42p.pages.dev/#/international/intl-13/lab) |
+| 公司金融 | 7 | [维修合同该由谁签？](https://econlab-42p.pages.dev/#/corporate/corp-forms/game) | [企业组织形式](https://econlab-42p.pages.dev/#/corporate/corp-forms/lab) |
+| 投资与资产定价 | 8 | [学费能按平均数来安排吗？](https://econlab-42p.pages.dev/#/investment/invest-risk/game) | [风险与收益](https://econlab-42p.pages.dev/#/investment/invest-risk/lab) |
+
+## 带进课堂
+
+- **课前**　把一条剧情链接发给学生，请每人写一句预测和理由。
+- **课中**　投屏打开工作台，让两组同学各改变一个条件，比较结果。首次打开有引导，之后可从「设置 → 引导」重看。
+- **课后**　让学生做一道新情境练习，再回到最初的预测，说说哪一步判断变了。
+
+界面右上角可以切换中英文。**AI 助教可选**，启用时使用个人密钥，由浏览器向所选服务商发送问题和相关教学数据，可能产生费用。请勿输入个人敏感信息或共享密钥。[查看发送范围与隐私说明](docs/guide.md#个人-ai-助教)
 
 ## 本地运行
 
-使用 Node.js 22 或 24，在仓库根目录执行以下命令。
+使用 Node.js 22 或 24，在仓库根目录运行以下命令。
 
 ```sh
 npm ci
-npm test
-npm run build
-npm run preview
+npm run dev
 ```
 
-## Cloudflare Pages
+[运行、测试与部署](docs/guide.md) · [课程目录](src/catalog.js) · [教学目标](src/ai/objectives.js)
 
-选择私有仓库 Pzlipzli/econlab，生产分支为 main，根目录保持默认，构建命令为 npm run build，输出目录为 dist。使用 Cloudflare 分配的 pages.dev 地址和托管 HTTPS 证书。启用 Git 集成后，推送到 main 会触发生产部署。
+## 美术与字体
 
-只发布 dist 目录。server 目录保留给测试使用。公开版不部署账号系统、模型代理或校内接口。不要向仓库提交密钥、.env 或校内配置。
-
-## 个人 AI 助教
-
-从「设置 → AI 助教」选择 DeepSeek、OpenAI、Anthropic、Google Gemini、通义千问（百炼北京）或 OpenRouter。可以编辑模型 ID。OpenRouter 使用其目录中的厂商/模型 ID 和 OpenRouter 密钥。所有地区使用相同菜单。网络、账户、地区政策、浏览器跨域权限和模型可用性由相应服务商及实际环境决定。
-
-选择「在本页使用」只在当前页面内存中配置个人密钥。刷新、离开页面或断开连接后清除。浏览器插件及本机调试工具可能读取密钥，请只在可信设备上使用低额度个人密钥。不要使用学校或团队共享密钥。
-
-点击「测试连接」会发送固定短请求，点击「发送」会提交问题、当前实验或已揭晓的预测数据以及至多两轮近期对话。两者均可能计费。请求由浏览器直接发往所选服务商，OpenRouter 会再交给下游供应商。EconLab 不持久化对话或密钥，不自动切换服务商。服务商的数据留存以其协议和账户设置为准。所有课程、计算与判分都可独立使用。
-
-直连接口见 src/ai/client.js。新增接口时同步修改 public/_headers 中的连接白名单。
-
-### 教学提示词与随题上下文
-
-静态站在浏览器中为每次教学请求重新组装上下文。六种服务商共用[助教指令](src/ai/teaching.js)、[中英学习目标](src/ai/objectives.js)和[课程映射](src/ai/curriculum.js)。系统指令限定为面向初学者的大学经济学教学，要求根据题设、证据和计算结果解释机制、说明适用条件。模型必须区分模拟推论和现实证据。模型名、鉴权和请求格式由[接入层](src/ai/client.js)处理。
-
-| 入口 | 随题发送的教学内容 | 期望反馈 |
-|---|---|---|
-| 剧情揭晓后「请 AI 看看我的思路」 | 本幕对话、题干、所选项、学生提交的理由、已公开的答案和证据 | 分别判断选择和推理，指出有证据支持的一步或第一处推断缺口。猜测时追问，不打分 |
-| 已揭晓的方向预测「问 AI」 | 当前情境、题目、预测、干预前后的结果、课程解释和提问 | 对比预测和结果，用机制解释差异，不从一个选项猜测动机 |
-| 工作台「AI 解答」 | 当前实验、比较问题、假设与公式、控件及选项含义、对照和当前读数、适用的时间或政策条件、提问 | 直接回答，说明哪项条件发生了变化，引用图中证据，建议一个可操作的检验 |
-
-三种入口都包含学科、章节主题、任务和具体学习目标。例如，在供需章要用价格和成交量检验两种涨价解释。若学生只看到涨价就认定需求增加，助教应说明还需要哪些证据，以及一次只改变一条曲线的假设。改变参数后以上下文中的新读数为准。
-
-点击发送后才会请求模型。剧情初判复盘不附加其他题的记录，自由问答最多附带当前会话的前两轮。工作台不自动转发剧情中的个人理由或练习答案。练习由本地程序判分，未开放 AI 代答。不同服务商得到相同的教学要求，但回答质量需通过真实模型和学生试学另行评估。
-
-维护课程时同步检查目标与题目映射。运行 `node --test src/teachingContext.test.js src/directTutor.test.js` 可以用模拟响应检查覆盖范围、上下文和各服务商的请求格式。
-
-## 发布检查
-
-打开首页，进入第一个工作台，跳过引导，再切换到其他工作台。确认引导不会重复弹出，并可从设置重新打开。检查剧情、练习、手机布局、控制台和网络请求。确认页面没有向本站的 /api/ 发送请求。未手动测试或发送提问前，不应有模型请求。切换提供商后检查密钥输入框已清空。
-
-## 界面与字体
-
-小镇的配色、按钮、弹窗和排版在 `src/willow.css`。标题、菜单和剧情使用 [Fusion Pixel 12px Proportional 简体中文](https://github.com/TakWolf/fusion-pixel-font/releases/tag/2026.11.10)，同一字体包含英文。字体原文件及各来源的授权文件随站点放在 `public/fonts/fusion-pixel/`。正文、账本和图表使用同一像素字体，理论推导正文保留系统字体，公式由 KaTeX 排版。
-
-地图的地点列表与地图本身都从 `townPlaces` 生成。建筑外观通过 `exteriorImage` 读取。
+像素场景使用 [LimeZu](https://limezu.itch.io/) 的 Modern Exteriors 与 Modern Interiors、[Kenney](https://kenney.nl/) 的 Tiny Town 以及项目自制美术。界面使用 [Fusion Pixel](https://github.com/TakWolf/fusion-pixel-font)。第三方素材遵循各自授权，截图用于展示教学场景。仓库公开不代表授予独立提取或再分发这些素材的权利。
